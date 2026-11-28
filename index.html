@@ -797,6 +797,33 @@ header>.bal{grid-area:balance;white-space:nowrap}
 }
 @media(max-width:380px){.upgrade-side .grid.sc{grid-template-columns:1fr}.upgrade-center{grid-template-columns:96px minmax(0,1fr)}.upgrade-gauge{width:92px;height:92px}}
 
+
+/* Refined upgrader chance dial + clearly visible rolling needle */
+.upgrade-gauge{
+  width:176px;height:176px;overflow:visible;
+  background:conic-gradient(from -90deg,#35f0a0 0%,#00c982 var(--chance),#38265e var(--chance),#24163f 100%);
+  box-shadow:0 0 0 5px #1a1030,0 0 0 7px #8e6ac2,0 0 28px #8d5cff55,inset 0 0 22px #0009;
+}
+.upgrade-gauge:before{inset:12px;background:radial-gradient(circle at 50% 35%,#302052,#100a20 75%);border:1px solid #b18bff;box-shadow:inset 0 0 18px #000b}
+.upgrade-gauge:after{inset:-5px;border:2px solid #ffd45a55;border-top-color:#ffd45a;border-right-color:#a47aff;animation:upgradeOrbit 8s linear infinite}
+.upgrade-gauge-inner{z-index:3}
+.upgrade-gauge-value{font-size:38px;letter-spacing:-1.5px;text-shadow:0 0 8px #fff8,0 0 22px #9d7bff99}
+.upgrade-gauge-caption{color:#c6b8e8;letter-spacing:.14em}
+.upgrade-needle{position:absolute;z-index:2;left:calc(50% - 2px);top:22px;width:4px;height:66px;border-radius:5px;background:linear-gradient(to top,#ffd45a,#fff4b0);transform-origin:50% 100%;transform:rotate(0deg);box-shadow:0 0 9px #ffd45a,0 0 18px #ffbd3c}
+.upgrade-needle:after{content:'';position:absolute;top:-5px;left:-4px;width:12px;height:12px;border-radius:50%;background:#fff1b8;border:2px solid #ffbd3c;box-shadow:0 0 10px #ffd45a}
+.upgrade-gauge.spinning{filter:drop-shadow(0 0 16px #a77aff99)}
+.upgrade-gauge.spinning:after{animation-duration:1.15s;border-color:#ffd45a}
+.upgrade-arrow{font-size:25px;color:#ffd33d;text-shadow:0 0 12px #ffd33d88}
+.case-choice .q button.case-keep,.case-choice .q button.case-sell{
+  background:linear-gradient(180deg,#30204f,#211536)!important;color:#f4edff!important;
+  border:1px solid #7656a7!important;border-bottom:3px solid #4d3672!important;
+  border-radius:12px!important;box-shadow:inset 0 1px #ffffff12,0 5px 14px #0004!important;
+  font-weight:900;letter-spacing:.035em;transition:transform .16s,border-color .16s,background .16s;
+}
+.case-choice .q button.case-keep{border-color:#39c995!important;border-bottom-color:#197c62!important}
+.case-choice .q button.case-sell{border-color:#e5ad4e!important;border-bottom-color:#956326!important}
+.case-choice .q button.case-keep:hover,.case-choice .q button.case-sell:hover{transform:translateY(-2px);background:linear-gradient(180deg,#403064,#2a1b45)!important}
+.case-choice .q button:active{transform:translateY(1px)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -864,7 +891,7 @@ header>.bal{grid-area:balance;white-space:nowrap}
   <div class="upgrade-side"><h4>🎒 ТВОЙ ПРЕДМЕТ</h4><p class="mut">Выбери конфеты</p><div id="ugrid" class="grid sc"></div></div>
   <div class="upgrade-center">
    <div class="upgrade-gauge" id="upgradeGauge" style="--chance:0%">
-    <div class="upgrade-gauge-inner"><strong class="upgrade-gauge-value" id="upgradeChance">0%</strong><span class="upgrade-gauge-caption">ШАНС УСПЕХА</span></div>
+    <div class="upgrade-needle" id="upgradeNeedle" aria-hidden="true"></div><div class="upgrade-gauge-inner"><strong class="upgrade-gauge-value" id="upgradeChance">0%</strong><span class="upgrade-gauge-caption">ШАНС УСПЕХА</span></div>
    </div>
    <div class="upgrade-center-copy"><div class="upgrade-arrow">➜</div><p id="uinfo" class="upgrade-summary">Выбери исходный предмет и цель</p></div>
    <button id="ugo" class="big" disabled>АПГРЕЙД ⬆️</button>
@@ -1620,7 +1647,7 @@ $('#invLock').onclick=async()=>{if(!SEL.size)return toast('Сначала выб
 function iSum(){$('#isum').textContent=`Склад: ${INV.length} шт · 🍬 ${fmt(INV.reduce((s,o)=>s+o.c.p,0))} | выбрано ${SEL.size} · 🍬 ${fmt(val(SEL))}`}
 $('#isell').onclick=async()=>{const ids=[...SEL];if(!ids.length)return toast('Выбери предметы');if(authUser){try{const result=await cloudRpc('fantik_sell_items',{p_item_ids:ids,p_request_id:crypto.randomUUID()});await refreshEconomy();SEL.clear();ACC.stats.itemsSold=(ACC.stats.itemsSold||0)+Number(result.sold||0);recordAction('sell','Продажа конфет',Number(result.credited));coin();toast('Продано за 🍬 '+fmt(result.credited));save()}catch(e){toast('Не удалось продать: '+e.message)}return}const blocked=INV.filter(o=>SEL.has(o.u)&&(ACC.lockedItems||[]).includes(o.u));if(blocked.length)return toast('Сними защиту с предметов перед продажей');const base=val(SEL);if(!base)return;const v=Math.floor(base*(1+(ACC?.upgrades?.resale||0)*.03));INV=INV.filter(o=>!SEL.has(o.u));SEL.clear();setBal(v);ACC.stats=ACC.stats||{};ACC.stats.itemsSold=(ACC.stats.itemsSold||0)+1;recordAction('sell','Продажа конфет',v);coin();toast('Продано за 🍬 '+fmt(v));rInv();save()};
 $('#iall').onclick=async()=>{if(!INV.length)return;if(authUser){const ids=INV.map(o=>o.u);try{const result=await cloudRpc('fantik_sell_items',{p_item_ids:ids,p_request_id:crypto.randomUUID()});await refreshEconomy();SEL.clear();ACC.stats.itemsSold=(ACC.stats.itemsSold||0)+Number(result.sold||0);recordAction('sell','Продажа всего склада',Number(result.credited));coin();toast('Продано всё за 🍬 '+fmt(result.credited));save()}catch(e){toast('Не удалось продать: '+e.message)}return}if((ACC.lockedItems||[]).some(u=>INV.some(o=>o.u===u)))return toast('Сначала сними защиту с ценных предметов');const base=INV.reduce((s,o)=>s+o.c.p,0);if(!base)return;const v=Math.floor(base*(1+(ACC?.upgrades?.resale||0)*.03));INV=[];SEL.clear();setBal(v);ACC.stats=ACC.stats||{};ACC.stats.itemsSold=(ACC.stats.itemsSold||0)+1;recordAction('sell','Продажа всего склада',v);coin();toast('Продано всё за 🍬 '+fmt(v));rInv();save()};
-function rUp(){const available=INV;USEL.forEach(u=>{if(!available.some(o=>o.u==u))USEL.delete(u)});const el=$('#ugrid');el.innerHTML=available.length?available.map(o=>card(o.c,'',`data-u='${o.u}'`)).join(''):"<p class='mut'>Нет предметов для апгрейда. Авторские десерты, даже выключенные, можно использовать как исходные предметы.</p>";bindSel(el,USEL,uCalc);uCalc()}
+function rUp(){const available=INV;USEL.forEach(u=>{if(!available.some(o=>o.u==u))USEL.delete(u)});const el=$('#ugrid');el.innerHTML=available.length?available.map(o=>card(o.c,'',`data-u='${o.u}'`)).join(''):"<p class='mut'>Нет предметов для апгрейда.</p>";bindSel(el,USEL,uCalc);uCalc()}
 function uCalc(){const v=val(USEL),g=$('#utg');if(TG&&TG.p<=v)TG=null;
  if(authUser&&!UPGRADE_TARGETS){
    g.innerHTML=UPGRADE_TARGETS_ERROR?`<p class='mut'>Не удалось загрузить список целей с сервера: ${UPGRADE_TARGETS_ERROR}</p><button id='retryUpgradeTargets'>Повторить загрузку</button>`:"<p class='mut'>Загружаем каталог целей с сервера…</p>";
@@ -1645,8 +1672,8 @@ function uInfo(){
  $('#uinfo').textContent=TG&&v?`🍬 ${fmt(v)} → ${TG.e} ${TG.n} · цена цели 🍬 ${fmt(TG.p)}`:'Выбери исходный предмет и цель';
 }
 $('#ugo').onclick=async()=>{ac();if(ubusy)return;const v=val(USEL);if(!v||!TG){toast('Выбери конфеты и цель');return}
- const T=TG,m=$('#umark'),gauge=$('#upgradeGauge');let r,ch,serverResult=null;ubusy=true;if(gauge)gauge.classList.add('spinning');$('#ugo').disabled=true;
- if(authUser){try{serverResult=await cloudRpc('fantik_upgrade_candies',{p_item_instance_ids:[...USEL],p_target_item_id:T.id,p_request_id:crypto.randomUUID()});r=Number(serverResult.roll);ch=Number(serverResult.chance);}catch(e){ubusy=false;if(gauge)gauge.classList.remove('spinning');uInfo();toast('Сервер не выполнил апгрейд: '+e.message);return}}
+ const T=TG,m=$('#umark'),gauge=$('#upgradeGauge'),needle=$('#upgradeNeedle');let r,ch,serverResult=null,needleAnimation=null;ubusy=true;if(gauge)gauge.classList.add('spinning');if(needle&&needle.animate)needleAnimation=needle.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:850,iterations:Infinity,easing:'linear'});$('#ugo').disabled=true;
+ if(authUser){try{serverResult=await cloudRpc('fantik_upgrade_candies',{p_item_instance_ids:[...USEL],p_target_item_id:T.id,p_request_id:crypto.randomUUID()});r=Number(serverResult.roll);ch=Number(serverResult.chance);}catch(e){ubusy=false;if(needleAnimation)needleAnimation.cancel();if(needle)needle.style.transform='rotate(0deg)';if(gauge)gauge.classList.remove('spinning');uInfo();toast('Сервер не выполнил апгрейд: '+e.message);return}}
  else{ch=Math.min(95,v/T.p*95+(ACC?.upgrades?.luck||0));r=rnd()*100;}
  m.style.transition='none';m.style.left='0%';void m.offsetWidth;swell(220,4,'triangle',.06,0,1200);
  let upgradeMarkAnimation=null;
@@ -1654,7 +1681,7 @@ $('#ugo').onclick=async()=>{ac();if(ubusy)return;const v=val(USEL);if(!v||!TG){t
   upgradeMarkAnimation=m.animate([{left:'0%'},{left:'100%'}],{duration:1400,easing:'linear',fill:'forwards'});
   upgradeMarkAnimation.onfinish=()=>{m.style.left='100%';upgradeMarkAnimation?.cancel();upgradeMarkAnimation=m.animate([{left:'100%'},{left:r+'%'}],{duration:2600,easing:'cubic-bezier(.1,.7,.1,1)',fill:'forwards'});upgradeMarkAnimation.onfinish=()=>{m.style.left=r+'%';upgradeMarkAnimation?.cancel();upgradeMarkAnimation=null}};
  }else{m.style.transition='left 1.4s linear';m.style.left='100%';setTimeout(()=>{m.style.transition='left 2.6s cubic-bezier(.1,.7,.1,1)';m.style.left=r+'%'},1400)}
- setTimeout(async()=>{if(authUser){try{await refreshEconomy()}catch(e){toast('Не удалось обновить инвентарь: '+e.message)}}else INV=INV.filter(o=>!USEL.has(o.u));USEL.clear();ubusy=false;TG=null;if(gauge)gauge.classList.remove('spinning');ACC.stats=ACC.stats||{};const success=serverResult?!!serverResult.success:r<ch;if(success){ACC.stats.upgradesWon=(ACC.stats.upgradesWon||0)+1; if(!authUser)giveItem(T);addXP(45);recordAction('upgrade','Улучшение до '+T.n,T.p);publishActivity(crypto.randomUUID(),'upgrade','успешно улучшил конфету','Улучшение до '+T.n,T.p,null,T);celebrate(T.p,T.p-v);toast('✅ Апгрейд удался: '+T.n)}else{ACC.stats.upgradesLost=(ACC.stats.upgradesLost||0)+1;addXP(8);recordAction('upgrade','Неудачный апгрейд',0);lose();toast('❌ Не повезло, конфеты сгорели')}rUp();save()},4200)};
+ setTimeout(async()=>{if(authUser){try{await refreshEconomy()}catch(e){toast('Не удалось обновить инвентарь: '+e.message)}}else INV=INV.filter(o=>!USEL.has(o.u));USEL.clear();ubusy=false;TG=null;if(needleAnimation)needleAnimation.cancel();if(needle)needle.style.transform='rotate(0deg)';if(gauge)gauge.classList.remove('spinning');ACC.stats=ACC.stats||{};const success=serverResult?!!serverResult.success:r<ch;if(success){ACC.stats.upgradesWon=(ACC.stats.upgradesWon||0)+1; if(!authUser)giveItem(T);addXP(45);recordAction('upgrade','Улучшение до '+T.n,T.p);publishActivity(crypto.randomUUID(),'upgrade','успешно улучшил конфету','Улучшение до '+T.n,T.p,null,T);celebrate(T.p,T.p-v);toast('✅ Апгрейд удался: '+T.n)}else{ACC.stats.upgradesLost=(ACC.stats.upgradesLost||0)+1;addXP(8);recordAction('upgrade','Неудачный апгрейд',0);lose();toast('❌ Не повезло, конфеты сгорели')}rUp();save()},4200)};
 const TH={cases:()=>{if(!cbusy){rCases();if(pendingCaseItem){$('#cgrid').hidden=true;$('#cview').hidden=false;$('#cchoice').hidden=false}else{$('#cgrid').hidden=false;$('#cview').hidden=true}}},inv:rInv,up:()=>{rUp();renderAccountUpgrades();},shop:renderShop,profile:renderProfile,admin:renderAdmin};
 $$('.tab').forEach(b=>b.addEventListener('click',()=>TH[b.dataset.t]&&TH[b.dataset.t]()));
 /* ===== боты: «живой» сайт ===== */
