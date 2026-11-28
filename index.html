@@ -762,6 +762,41 @@ header>.bal{grid-area:balance;white-space:nowrap}
   #cgrid .cs .case-art { border-radius: 9px; }
 }
 
+
+/* Upgrader: inventory — chance — target */
+.upgrade-workbench{display:grid;grid-template-columns:minmax(0,1fr) 220px minmax(0,1fr);gap:12px;align-items:stretch;margin:12px 0}
+.upgrade-side{min-width:0;padding:12px;background:linear-gradient(155deg,#211448,#120b2c);border:1px solid #57427e;border-radius:16px}
+.upgrade-side h4{margin:0 0 7px;font-size:15px}
+.upgrade-side .grid.sc{max-height:340px;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:7px}
+.upgrade-side .ci{min-height:110px}
+.upgrade-center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px 8px;background:radial-gradient(circle at 50% 35%,#38205f,#170d35 72%);border:1px solid #7250a8;border-radius:18px;text-align:center;min-width:0}
+.upgrade-gauge{--chance:0%;width:164px;height:164px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(#00e676 var(--chance),#35245c var(--chance));box-shadow:0 0 24px #8a45ff33,inset 0 0 18px #0008;transition:background .25s}
+.upgrade-gauge:before{content:'';position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle,#241447,#100923);border:2px solid #8d65c5}
+.upgrade-gauge:after{content:'';position:absolute;inset:2px;border-radius:50%;border:2px dashed #ffd40066;animation:upgradeOrbit 12s linear infinite}
+@keyframes upgradeOrbit{to{transform:rotate(360deg)}}
+.upgrade-gauge-inner{position:relative;z-index:1;display:grid;gap:1px;justify-items:center}
+.upgrade-gauge-value{font-size:36px;font-weight:950;line-height:1;color:#fff;text-shadow:0 0 14px #00e67688}
+.upgrade-gauge-caption{font-size:11px;color:var(--mut);font-weight:800;letter-spacing:.12em}
+.upgrade-gauge.spinning:after{animation-duration:1.1s;border-color:#ffd400}
+.upgrade-gauge.spinning{filter:drop-shadow(0 0 12px #ffd40066)}
+.upgrade-arrow{font-size:23px;color:var(--ac);line-height:1}
+.upgrade-summary{font-size:12px;color:var(--mut);min-height:34px}
+.upgrade-center .big{width:100%;font-size:16px;padding:13px 8px}
+.upgrade-legacy{display:none}
+@media(max-width:680px){
+ .upgrade-workbench{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+ .upgrade-center{grid-column:1/-1;grid-row:1;display:grid;grid-template-columns:112px minmax(0,1fr);justify-items:center;text-align:left;padding:10px;gap:8px}
+ .upgrade-gauge{width:108px;height:108px}
+ .upgrade-gauge:before{inset:7px}
+ .upgrade-gauge-value{font-size:27px}
+ .upgrade-center-copy{min-width:0;width:100%}
+ .upgrade-center .big{grid-column:1/-1}
+ .upgrade-side{padding:9px}
+ .upgrade-side .grid.sc{grid-template-columns:repeat(2,minmax(0,1fr));max-height:310px}
+ .upgrade-side .ci{min-height:100px}
+}
+@media(max-width:380px){.upgrade-side .grid.sc{grid-template-columns:1fr}.upgrade-center{grid-template-columns:96px minmax(0,1fr)}.upgrade-gauge{width:92px;height:92px}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -824,10 +859,19 @@ header>.bal{grid-area:balance;white-space:nowrap}
 </section>
 <section id="up" hidden>
  <div class="progress-panel"><div class="progress-top"><div><h3>Развитие аккаунта</h3><p id="progressInfo" class="mut">Уровень 1 · 0 XP</p></div><span id="levelBadge">УРОВЕНЬ 1</span></div><div class="bar xpbar"><div id="xpZone"></div></div><div id="accountUpgrades" class="account-upgrades"></div></div>
- <h4>Улучшение конфет</h4><h4>1. Твои конфеты (со склада)</h4><div id="ugrid" class="grid sc"></div>
- <h4>2. Цель</h4><div id="utg" class="grid sc"></div>
- <div class="bar"><div id="uzone"></div><i id="umark"></i></div>
- <p id="uinfo" class="mut">Выбери цель</p><button id="ugo" class="big">АПГРЕЙД ⬆️</button>
+ <div class="upgrade-heading"><h3>Апгрейдер конфет</h3><p class="mut">Выбери предмет из склада и цель, которую хочешь получить</p></div>
+ <div class="upgrade-workbench">
+  <div class="upgrade-side"><h4>🎒 ТВОЙ ПРЕДМЕТ</h4><p class="mut">Выбери конфеты</p><div id="ugrid" class="grid sc"></div></div>
+  <div class="upgrade-center">
+   <div class="upgrade-gauge" id="upgradeGauge" style="--chance:0%">
+    <div class="upgrade-gauge-inner"><strong class="upgrade-gauge-value" id="upgradeChance">0%</strong><span class="upgrade-gauge-caption">ШАНС УСПЕХА</span></div>
+   </div>
+   <div class="upgrade-center-copy"><div class="upgrade-arrow">➜</div><p id="uinfo" class="upgrade-summary">Выбери исходный предмет и цель</p></div>
+   <button id="ugo" class="big" disabled>АПГРЕЙД ⬆️</button>
+   <div class="bar upgrade-legacy"><div id="uzone"></div><i id="umark"></i></div>
+  </div>
+  <div class="upgrade-side"><h4>🎯 ЖЕЛАЕМАЯ ЦЕЛЬ</h4><p class="mut">Предмет дороже выбранного</p><div id="utg" class="grid sc"></div></div>
+ </div>
 </section>
 <section id="inv" hidden>
  <p id="isum" class="mut"></p><div class="inv-tools"><input id="invSearch" type="search" placeholder="Поиск по названию предмета…"><select id="invSort"><option value="new">Сначала новые</option><option value="high">Сначала дорогие</option><option value="low">Сначала дешёвые</option><option value="name">По названию</option></select><select id="invFilter"><option value="all">Все предметы</option><option value="favorite">Избранное</option><option value="locked">Защищённые</option><option value="dessert">Десерты</option></select><div class="q"><button id="invFav">☆ В избранное</button><button id="invLock">🔒 Защитить</button></div></div><div id="igrid" class="grid"></div>
@@ -1324,7 +1368,7 @@ function setPos(i,j,anim){
  DS={i,j}
 }
 setPos(22,0,false);addEventListener('resize',()=>setPos(DS.i,DS.j,false));
-const D={b:{b:0,g:0,y:0},busy:false,current:null};let dRevealT=0,selectedDoubleColor=null,pendingDoubleStake=0,doubleAudioBus=null,doubleAudioStopTimer=0;function playDoubleSpinAudio(){if($("#double").hidden||muted)return;const a=ac(),g=a.createGain(),previous=dest;g.gain.value=1;g.connect(a.destination);dest=g;try{noise(3.2,.07);tone(200,3.2,"sine",.055,0,60)}finally{dest=previous}doubleAudioBus=g;clearTimeout(doubleAudioStopTimer);doubleAudioStopTimer=setTimeout(()=>{if(doubleAudioBus===g){try{g.disconnect()}catch(e){}doubleAudioBus=null}},3800)}function stopDoubleAudio(){if(!doubleAudioBus||!AC)return;try{doubleAudioBus.gain.cancelScheduledValues(AC.currentTime);doubleAudioBus.gain.setTargetAtTime(0,AC.currentTime,.015)}catch(e){}clearTimeout(doubleAudioStopTimer);const g=doubleAudioBus;doubleAudioBus=null;doubleAudioStopTimer=setTimeout(()=>{try{g.disconnect()}catch(e){}},120)}
+const D={b:{b:0,g:0,y:0},busy:false,current:null};let dRevealT=0,selectedDoubleColor=null,pendingDoubleStake=0,doubleBetConfirmed=false,doubleAudioBus=null,doubleAudioStopTimer=0;function playDoubleSpinAudio(){if($("#double").hidden||muted)return;const a=ac(),g=a.createGain(),previous=dest;g.gain.value=1;g.connect(a.destination);dest=g;try{noise(3.2,.07);tone(200,3.2,"sine",.055,0,60)}finally{dest=previous}doubleAudioBus=g;clearTimeout(doubleAudioStopTimer);doubleAudioStopTimer=setTimeout(()=>{if(doubleAudioBus===g){try{g.disconnect()}catch(e){}doubleAudioBus=null}},3800)}function stopDoubleAudio(){if(!doubleAudioBus||!AC)return;try{doubleAudioBus.gain.cancelScheduledValues(AC.currentTime);doubleAudioBus.gain.setTargetAtTime(0,AC.currentTime,.015)}catch(e){}clearTimeout(doubleAudioStopTimer);const g=doubleAudioBus;doubleAudioBus=null;doubleAudioStopTimer=setTimeout(()=>{try{g.disconnect()}catch(e){}},120)}
 function upB(){for(const c in D.b){const shown=D.b[c]+(selectedDoubleColor===c?pendingDoubleStake:0);$('#b-'+c).textContent=shown?fmt(shown):''}}
 function payoutDouble(round){return (round.wagers[round.color]||0)*D_COLORS[round.color].coef*round.multiplier}
 function settleDouble(round,offline=false){if(!round||!ACC)return;const total=Object.values(round.wagers).reduce((a,b)=>a+b,0),pay=payoutDouble(round),profit=pay-total;if(round.serverBalance!==undefined){bal=Math.max(0,Math.floor(Number(round.serverBalance)||0));}else{bal=Math.max(0,bal+pay)}$('#bal').textContent=fmt(bal);$('#balRub').textContent=rubLabel(bal);ACC.pendingDouble=null;ACC.stats=ACC.stats||{};ACC.stats.doubleRounds=(ACC.stats.doubleRounds||0)+1;if(profit>0)ACC.stats.doubleWins=(ACC.stats.doubleWins||0)+1;recordAction('double',`Дабл: ${D_COLORS[round.color].label}${round.multiplier>1?' · множитель ×'+round.multiplier:''}`,pay);if(profit>0)publishActivity(crypto.randomUUID(),'double','выиграл в Дабл',`${D_COLORS[round.color].label}${round.multiplier>1?' · ×'+round.multiplier:''}`,pay);addXP(Math.max(8,Math.floor(total/100)));if(!offline){chip('#dhist',D_COLORS[round.color].mark,round.color);D.b={b:0,g:0,y:0};D.busy=false;D.current=null;upB();$('#dgo').disabled=false;$('#dgo').textContent='КРУТИТЬ 🎲';$('#dmult').hidden=true;if(profit>0){if(!$('#double').hidden)celebrate(pay,profit);else toast('Дабл: выигрыш +'+fmt(profit)+' 🍬')}else{toast(`Выпало ${D_COLORS[round.color].label}${profit<0?' · −'+fmt(-profit):''}`);if(!$('#double').hidden)lose()}}else toast(`Незавершённый раунд Дабла восстановлен: ${D_COLORS[round.color].label}`);save();}
@@ -1338,9 +1382,9 @@ function settlePendingDouble(round){
  round.rulesVersion=2;
  settleDouble(round,true);
 }
-$$('.col').forEach(btn=>btn.onclick=()=>{if(D.busy||AUTO_DOUBLE.phase!=='betting'){toast('Ставки закрыты до следующего раунда');return}const amount=getBet('#double');if(!amount)return;const color=btn.dataset.c,committed=Object.values(D.b).reduce((a,v)=>a+v,0),nextPending=(selectedDoubleColor===color?pendingDoubleStake:0)+amount;if(authUser&&committed+nextPending>bal){toast('Сумма ставок превышает баланс');return}if(selectedDoubleColor!==color)pendingDoubleStake=0;selectedDoubleColor=color;pendingDoubleStake=nextPending;$$('.col').forEach(x=>x.classList.toggle('selected',x===btn));upB();$('#dgo').disabled=false;$('#dgo').textContent='ПОДТВЕРДИТЬ СТАВКУ · '+fmt(pendingDoubleStake);$('#dphase').textContent='Предварительная ставка '+fmt(pendingDoubleStake)+' 🍬 на '+D_COLORS[selectedDoubleColor].label+'. Нажми ещё раз на цвет, чтобы добавить сумму, или подтверди ставку.'});
-$('#dclr').onclick=()=>{if(D.busy||AUTO_DOUBLE.phase!=='betting')return toast('Ставки уже закрыты');const refund=Object.values(D.b).reduce((a,b)=>a+b,0);if(refund&&!authUser)changeLocalBalance(refund);D.b={b:0,g:0,y:0};pendingDoubleStake=0;AUTO_DOUBLE.requestId=null;selectedDoubleColor=null;$$('.col').forEach(x=>x.classList.remove('selected'));ACC.stagedDouble=null;save();upB();$('#dgo').textContent='ПОДТВЕРДИТЬ СТАВКУ';$('#dphase').textContent='Ставки сброшены';live($('#dlive'),DB,1)};
-$('#dgo').onclick=()=>{if(AUTO_DOUBLE.phase!=='betting'||D.busy){toast('Приём ставок закрыт');return}if(!selectedDoubleColor||pendingDoubleStake<1){toast('Сначала выбери цвет ставки');return}const b=pendingDoubleStake,committed=Object.values(D.b).reduce((a,v)=>a+v,0);if(authUser&&committed+b>bal){toast('Сумма ставок превышает баланс');return}if(!authUser&&!changeLocalBalance(-b))return;if(!Object.values(D.b).some(v=>v>0))AUTO_DOUBLE.requestId=crypto.randomUUID();const color=selectedDoubleColor;D.b[color]+=b;pendingDoubleStake=0;selectedDoubleColor=null;$$('.col').forEach(x=>x.classList.remove('selected'));ACC.stagedDouble={...D.b};save();upB();live($('#dlive'),DB,1);$('#dgo').textContent='ВЫБЕРИ ЦВЕТ';$('#dphase').textContent='✓ Ставка '+fmt(b)+' 🍬 подтверждена на '+D_COLORS[color].label+'. Можно добавить ставку на другой цвет.';};
+$$('.col').forEach(btn=>btn.onclick=()=>{if(D.busy||AUTO_DOUBLE.phase!=='betting'||doubleBetConfirmed){toast(doubleBetConfirmed?'Ставка на этот раунд уже подтверждена':'Ставки закрыты до следующего раунда');return}const amount=getBet('#double');if(!amount)return;const color=btn.dataset.c,committed=Object.values(D.b).reduce((a,v)=>a+v,0),nextPending=(selectedDoubleColor===color?pendingDoubleStake:0)+amount;if(authUser&&committed+nextPending>bal){toast('Сумма ставок превышает баланс');return}if(selectedDoubleColor!==color)pendingDoubleStake=0;selectedDoubleColor=color;pendingDoubleStake=nextPending;$$('.col').forEach(x=>x.classList.toggle('selected',x===btn));upB();$('#dgo').disabled=false;$('#dgo').textContent='ПОДТВЕРДИТЬ СТАВКУ · '+fmt(pendingDoubleStake);$('#dphase').textContent='Предварительная ставка '+fmt(pendingDoubleStake)+' 🍬 на '+D_COLORS[selectedDoubleColor].label+'. Нажми ещё раз на цвет, чтобы добавить сумму, или подтверди ставку.'});
+$('#dclr').onclick=()=>{if(D.busy||AUTO_DOUBLE.phase!=='betting'||doubleBetConfirmed)return toast('Ставка уже подтверждена или приём закрыт');const refund=Object.values(D.b).reduce((a,b)=>a+b,0);if(refund&&!authUser)changeLocalBalance(refund);D.b={b:0,g:0,y:0};pendingDoubleStake=0;AUTO_DOUBLE.requestId=null;selectedDoubleColor=null;$$('.col').forEach(x=>x.classList.remove('selected'));ACC.stagedDouble=null;save();upB();$('#dgo').textContent='ПОДТВЕРДИТЬ СТАВКУ';$('#dphase').textContent='Ставки сброшены';live($('#dlive'),DB,1)};
+$('#dgo').onclick=()=>{if(AUTO_DOUBLE.phase!=='betting'||D.busy){toast('Приём ставок закрыт');return}if(!selectedDoubleColor||pendingDoubleStake<1){toast('Сначала выбери цвет ставки');return}const b=pendingDoubleStake,committed=Object.values(D.b).reduce((a,v)=>a+v,0);if(authUser&&committed+b>bal){toast('Сумма ставок превышает баланс');return}if(!authUser&&!changeLocalBalance(-b))return;if(!Object.values(D.b).some(v=>v>0))AUTO_DOUBLE.requestId=crypto.randomUUID();const color=selectedDoubleColor;D.b[color]+=b;pendingDoubleStake=0;selectedDoubleColor=null;$$('.col').forEach(x=>x.classList.remove('selected'));ACC.stagedDouble={...D.b};save();upB();live($('#dlive'),DB,1);doubleBetConfirmed=true;$('#dgo').disabled=true;$('#dgo').textContent='СТАВКА ПРИНЯТА ✓';$('#dphase').textContent='✓ Ставка '+fmt(b)+' 🍬 подтверждена на '+D_COLORS[color].label+'. Кнопка снова станет активной с открытием следующего приёма ставок.';};
 async function autoDoubleSpin(){
  // Неподтверждённая сумма не участвует в раунде.
  pendingDoubleStake=0;selectedDoubleColor=null;$$('.col').forEach(x=>x.classList.remove('selected'));upB();
@@ -1591,10 +1635,18 @@ function uCalc(){const v=val(USEL),g=$('#utg');if(TG&&TG.p<=v)TG=null;
  g.innerHTML=!v?"<p class='mut'>Сначала выбери свои конфеты</p>":available.map(c=>card(c,Math.min(95,v/c.p*95+(ACC?.upgrades?.luck||0)).toFixed(1)+'% шанс',`data-target-id='${String(c.id).replace(/'/g,'&#39;')}'`)).join('')||"<p class='mut'>Дороже уже нечего 😎</p>";
  const hl=()=>g.querySelectorAll('.ci').forEach(x=>x.classList.toggle('sel',!!TG&&x.dataset.targetId===TG.id));
  g.querySelectorAll('.ci').forEach(d=>d.onclick=()=>{TG=targets.find(c=>c.id===d.dataset.targetId)||null;hl();uInfo()});hl();uInfo()}
-function uInfo(){const v=val(USEL),ch=TG&&v?Math.min(95,v/TG.p*95+(ACC?.upgrades?.luck||0)):0;$('#uzone').style.width=ch+'%';$('#uinfo').textContent=TG&&v?`🍬 ${fmt(v)} → ${TG.e} ${TG.n} (🍬 ${fmt(TG.p)}): шанс ${ch.toFixed(1)}%`:'Выбери конфеты и цель'}
+function uInfo(){
+ const v=val(USEL),ch=TG&&v?Math.min(95,v/TG.p*95+(ACC?.upgrades?.luck||0)):0;
+ const gauge=$('#upgradeGauge'),chance=$('#upgradeChance'),go=$('#ugo');
+ if($('#uzone'))$('#uzone').style.width=ch+'%';
+ if(gauge)gauge.style.setProperty('--chance',ch+'%');
+ if(chance)chance.textContent=ch.toFixed(1)+'%';
+ if(go)go.disabled=ubusy||!v||!TG;
+ $('#uinfo').textContent=TG&&v?`🍬 ${fmt(v)} → ${TG.e} ${TG.n} · цена цели 🍬 ${fmt(TG.p)}`:'Выбери исходный предмет и цель';
+}
 $('#ugo').onclick=async()=>{ac();if(ubusy)return;const v=val(USEL);if(!v||!TG){toast('Выбери конфеты и цель');return}
- const T=TG,m=$('#umark');let r,ch,serverResult=null;ubusy=true;
- if(authUser){try{serverResult=await cloudRpc('fantik_upgrade_candies',{p_item_instance_ids:[...USEL],p_target_item_id:T.id,p_request_id:crypto.randomUUID()});r=Number(serverResult.roll);ch=Number(serverResult.chance);}catch(e){ubusy=false;toast('Сервер не выполнил апгрейд: '+e.message);return}}
+ const T=TG,m=$('#umark'),gauge=$('#upgradeGauge');let r,ch,serverResult=null;ubusy=true;if(gauge)gauge.classList.add('spinning');$('#ugo').disabled=true;
+ if(authUser){try{serverResult=await cloudRpc('fantik_upgrade_candies',{p_item_instance_ids:[...USEL],p_target_item_id:T.id,p_request_id:crypto.randomUUID()});r=Number(serverResult.roll);ch=Number(serverResult.chance);}catch(e){ubusy=false;if(gauge)gauge.classList.remove('spinning');uInfo();toast('Сервер не выполнил апгрейд: '+e.message);return}}
  else{ch=Math.min(95,v/T.p*95+(ACC?.upgrades?.luck||0));r=rnd()*100;}
  m.style.transition='none';m.style.left='0%';void m.offsetWidth;swell(220,4,'triangle',.06,0,1200);
  let upgradeMarkAnimation=null;
@@ -1602,7 +1654,7 @@ $('#ugo').onclick=async()=>{ac();if(ubusy)return;const v=val(USEL);if(!v||!TG){t
   upgradeMarkAnimation=m.animate([{left:'0%'},{left:'100%'}],{duration:1400,easing:'linear',fill:'forwards'});
   upgradeMarkAnimation.onfinish=()=>{m.style.left='100%';upgradeMarkAnimation?.cancel();upgradeMarkAnimation=m.animate([{left:'100%'},{left:r+'%'}],{duration:2600,easing:'cubic-bezier(.1,.7,.1,1)',fill:'forwards'});upgradeMarkAnimation.onfinish=()=>{m.style.left=r+'%';upgradeMarkAnimation?.cancel();upgradeMarkAnimation=null}};
  }else{m.style.transition='left 1.4s linear';m.style.left='100%';setTimeout(()=>{m.style.transition='left 2.6s cubic-bezier(.1,.7,.1,1)';m.style.left=r+'%'},1400)}
- setTimeout(async()=>{if(authUser){try{await refreshEconomy()}catch(e){toast('Не удалось обновить инвентарь: '+e.message)}}else INV=INV.filter(o=>!USEL.has(o.u));USEL.clear();ubusy=false;TG=null;ACC.stats=ACC.stats||{};const success=serverResult?!!serverResult.success:r<ch;if(success){ACC.stats.upgradesWon=(ACC.stats.upgradesWon||0)+1; if(!authUser)giveItem(T);addXP(45);recordAction('upgrade','Улучшение до '+T.n,T.p);publishActivity(crypto.randomUUID(),'upgrade','успешно улучшил конфету','Улучшение до '+T.n,T.p,null,T);celebrate(T.p,T.p-v);toast('✅ Апгрейд удался: '+T.n)}else{ACC.stats.upgradesLost=(ACC.stats.upgradesLost||0)+1;addXP(8);recordAction('upgrade','Неудачный апгрейд',0);lose();toast('❌ Не повезло, конфеты сгорели')}rUp();save()},4200)};
+ setTimeout(async()=>{if(authUser){try{await refreshEconomy()}catch(e){toast('Не удалось обновить инвентарь: '+e.message)}}else INV=INV.filter(o=>!USEL.has(o.u));USEL.clear();ubusy=false;TG=null;if(gauge)gauge.classList.remove('spinning');ACC.stats=ACC.stats||{};const success=serverResult?!!serverResult.success:r<ch;if(success){ACC.stats.upgradesWon=(ACC.stats.upgradesWon||0)+1; if(!authUser)giveItem(T);addXP(45);recordAction('upgrade','Улучшение до '+T.n,T.p);publishActivity(crypto.randomUUID(),'upgrade','успешно улучшил конфету','Улучшение до '+T.n,T.p,null,T);celebrate(T.p,T.p-v);toast('✅ Апгрейд удался: '+T.n)}else{ACC.stats.upgradesLost=(ACC.stats.upgradesLost||0)+1;addXP(8);recordAction('upgrade','Неудачный апгрейд',0);lose();toast('❌ Не повезло, конфеты сгорели')}rUp();save()},4200)};
 const TH={cases:()=>{if(!cbusy){rCases();if(pendingCaseItem){$('#cgrid').hidden=true;$('#cview').hidden=false;$('#cchoice').hidden=false}else{$('#cgrid').hidden=false;$('#cview').hidden=true}}},inv:rInv,up:()=>{rUp();renderAccountUpgrades();},shop:renderShop,profile:renderProfile,admin:renderAdmin};
 $$('.tab').forEach(b=>b.addEventListener('click',()=>TH[b.dataset.t]&&TH[b.dataset.t]()));
 /* ===== боты: «живой» сайт ===== */
@@ -1729,11 +1781,11 @@ setInterval(()=>{
  }
  if(AUTO_DOUBLE.phase==='betting'){
   const left=Math.max(0,Math.ceil((AUTO_DOUBLE.endsAt-now)/1000));
-  if(!D.busy){$('#dphase').textContent=`🎲 Приём ставок · закрытие через ${left} сек`;$('#dgo').disabled=false;if(!selectedDoubleColor)$('#dgo').textContent='ПОДТВЕРДИТЬ СТАВКУ';}
+  if(!D.busy){$('#dphase').textContent=`🎲 Приём ставок · закрытие через ${left} сек`;$('#dgo').disabled=doubleBetConfirmed;if(!doubleBetConfirmed&&!selectedDoubleColor)$('#dgo').textContent='ПОДТВЕРДИТЬ СТАВКУ';}
   if(now>=AUTO_DOUBLE.endsAt){AUTO_DOUBLE.phase='running';autoDoubleSpin()}
  }else if(AUTO_DOUBLE.phase==='intermission'){
   const left=Math.max(0,Math.ceil((AUTO_DOUBLE.endsAt-now)/1000));$('#dphase').textContent=`Новый раунд через ${left} сек · ставки закрыты`;$('#dgo').disabled=true;$('#dgo').textContent='ОЖИДАНИЕ РАУНДА…';
-  if(now>=AUTO_DOUBLE.endsAt){AUTO_DOUBLE.phase='betting';AUTO_DOUBLE.endsAt=now+8000;D.b={b:0,g:0,y:0};pendingDoubleStake=0;selectedDoubleColor=null;$$('.col').forEach(x=>x.classList.remove('selected'));upB();$('#dgo').disabled=false;$('#dgo').textContent='ПОДТВЕРДИТЬ СТАВКУ';$('#dphase').textContent='Приём ставок открыт';live($('#dlive'),DB,1)}
+  if(now>=AUTO_DOUBLE.endsAt){AUTO_DOUBLE.phase='betting';AUTO_DOUBLE.endsAt=now+8000;doubleBetConfirmed=false;D.b={b:0,g:0,y:0};pendingDoubleStake=0;selectedDoubleColor=null;$$('.col').forEach(x=>x.classList.remove('selected'));upB();$('#dgo').disabled=false;$('#dgo').textContent='ПОДТВЕРДИТЬ СТАВКУ';$('#dphase').textContent='Приём ставок открыт';live($('#dlive'),DB,1)}
  }else if(AUTO_DOUBLE.phase==='running'){$('#dphase').textContent='🎲 Вращение · ставки закрыты';$('#dgo').disabled=true;$('#dgo').textContent='РАУНД ИДЁТ…'}
 },200);
 setInterval(()=>{
