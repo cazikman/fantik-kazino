@@ -823,6 +823,46 @@ header>.bal{grid-area:balance;white-space:nowrap}
 }
 @media(max-width:380px){.upgrade-side .grid.sc{grid-template-columns:1fr}.upgrade-center{grid-template-columns:96px minmax(0,1fr)}.upgrade-gauge{width:92px;height:92px}.upgrade-needle:before{height:35px}.upgrade-needle:after{bottom:31px}}
 
+/* Large marketplace-style selected item panels. The actual selection lists stay below. */
+.upgrade-workbench{grid-template-columns:minmax(0,1fr) 220px minmax(0,1fr);align-items:stretch}
+.upgrade-side{display:flex;flex-direction:column;min-height:100%;}
+.upgrade-selected-item{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:210px;height:210px;overflow:hidden;border:1px solid #3b4960;border-radius:4px;background:linear-gradient(145deg,#101a29,#080e18 70%);box-shadow:inset 0 0 30px #0008;margin:2px 0 10px}
+.upgrade-selected-item:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(145deg,transparent 0 38px,#ffffff04 39px 41px);pointer-events:none}
+.upgrade-selected-empty{position:relative;z-index:1;display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px;text-align:center;color:#8e9bad}
+.upgrade-selected-empty>span{display:grid;place-items:center;width:42px;height:42px;border:1px dashed #596779;border-radius:50%;font-size:23px;color:#aab7c8}
+.upgrade-selected-empty b{font-size:13px;color:#c5cfdb;letter-spacing:.02em}
+.upgrade-selected-empty small{max-width:230px;font-size:10px;line-height:1.45;color:#78879a}
+.upgrade-selected-filled{position:relative;z-index:1;display:grid;grid-template-rows:minmax(0,1fr) auto;height:100%;min-height:0}
+.upgrade-selected-art{display:grid;place-items:center;min-height:0;padding:8px 18px 2px;background:radial-gradient(ellipse at 50% 55%,#5a78902b,transparent 68%)}
+.upgrade-selected-art img{display:block;width:100%;height:145px;object-fit:contain;filter:drop-shadow(0 10px 12px #000b)}
+.upgrade-selected-details{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:end;padding:9px 12px 10px;border-top:1px solid #ffffff16;background:linear-gradient(90deg,#0b111cdd,#121b28ee)}
+.upgrade-selected-details b{min-width:0;font-size:13px;line-height:1.2;color:#e4ebf3;overflow-wrap:anywhere}
+.upgrade-selected-details .upgrade-price{font-size:14px;font-weight:900;color:#e7a65d;white-space:nowrap}
+.upgrade-selected-details small{grid-column:1/-1;color:#93a1b2;font-size:10px}
+.upgrade-source-side .upgrade-selected-item{border-bottom:3px solid #7652a9}
+.upgrade-target-side .upgrade-selected-item{border-bottom:3px solid #b64d9b}
+.upgrade-picker-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 1px 8px;font-size:11px}
+.upgrade-picker-head small{color:var(--mut);font-size:10px}
+.upgrade-picker{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:7px;max-height:300px;overflow-y:auto;padding:2px 2px 5px}
+.upgrade-picker .ci{min-width:0;min-height:104px;padding:7px 5px;gap:4px;border-radius:5px;background:linear-gradient(160deg,#182334,#0b121e);border:1px solid #344256}
+.upgrade-picker .ci .candy-art{width:100%;height:58px;object-fit:contain}
+.upgrade-picker .ci b{font-size:10px;line-height:1.2;overflow-wrap:anywhere}
+.upgrade-picker .ci .pr{font-size:10px;color:#e6a45e}.upgrade-picker .ci .pr small{display:none}
+.upgrade-picker .ci>small{font-size:9px;line-height:1.2;color:#8d9bad}
+.upgrade-picker .ci.sel{border-color:#e7b45b;box-shadow:0 0 0 1px #e7b45b88;background:linear-gradient(160deg,#2c2b32,#121b27)}
+.upgrade-target-side .upgrade-picker .ci.sel{border-color:#d66db6;box-shadow:0 0 0 1px #d66db688}
+@media(max-width:680px){
+ .upgrade-workbench{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+ .upgrade-center{grid-column:1/-1;grid-row:1}
+ .upgrade-selected-item{height:172px;min-height:172px}
+ .upgrade-selected-art img{height:112px}
+ .upgrade-selected-details{padding:7px}.upgrade-selected-details b{font-size:11px}.upgrade-selected-details .upgrade-price{font-size:11px}
+ .upgrade-picker{grid-template-columns:repeat(2,minmax(0,1fr));max-height:290px;gap:5px}
+ .upgrade-picker .ci{min-height:95px;padding:6px 3px}.upgrade-picker .ci .candy-art{height:48px}
+}
+@media(max-width:380px){.upgrade-selected-item{height:150px;min-height:150px}.upgrade-selected-art img{height:90px}.upgrade-picker .ci .candy-art{height:42px}}
+
+
 .case-choice .q button.case-keep,.case-choice .q button.case-sell{
   background:linear-gradient(180deg,#30204f,#211536)!important;color:#f4edff!important;
   border:1px solid #7656a7!important;border-bottom:3px solid #4d3672!important;
@@ -903,7 +943,7 @@ header>.bal{grid-area:balance;white-space:nowrap}
  <div class="progress-panel"><div class="progress-top"><div><h3>Развитие аккаунта</h3><p id="progressInfo" class="mut">Уровень 1 · 0 XP</p></div><span id="levelBadge">УРОВЕНЬ 1</span></div><div class="bar xpbar"><div id="xpZone"></div></div><div id="accountUpgrades" class="account-upgrades"></div></div>
  <div class="upgrade-heading"><h3>Апгрейдер конфет</h3><p class="mut">Выбери предмет из склада и цель, которую хочешь получить</p></div>
  <div class="upgrade-workbench">
-  <div class="upgrade-side"><h4>🎒 ТВОЙ ПРЕДМЕТ</h4><p class="mut">Выбери конфеты</p><div id="ugrid" class="grid sc"></div></div>
+  <div class="upgrade-side upgrade-source-side"><h4>🎒 ТВОЙ ПРЕДМЕТ</h4><div class="upgrade-selected-item" id="uSelectedMine"><div class="upgrade-selected-empty"><span>＋</span><b>Выбери предмет</b><small>Предмет появится здесь с изображением и информацией</small></div></div><div class="upgrade-picker-head"><b>Мои предметы</b><small id="uMineCount">0 предметов</small></div><div id="ugrid" class="grid sc upgrade-picker"></div></div>
   <div class="upgrade-center">
    <div class="upgrade-gauge" id="upgradeGauge" style="--chance:0%">
     <i class="upgrade-needle" id="upgradeNeedle" aria-hidden="true"></i>
@@ -914,7 +954,7 @@ header>.bal{grid-area:balance;white-space:nowrap}
    <label class="upgrade-spin-mode" for="upgradeSpinMode"><span>ТИП ПРОКРУТКИ</span><select id="upgradeSpinMode"><option value="v1">v.1 Обычная</option><option value="v2" selected>v.2 Азартная</option></select></label>
    <button id="ugo" class="big" disabled>АПГРЕЙД ⬆️</button>
   </div>
-  <div class="upgrade-side"><h4>🎯 ЖЕЛАЕМАЯ ЦЕЛЬ</h4><p class="mut">Предмет дороже выбранного</p><div id="utg" class="grid sc"></div></div>
+  <div class="upgrade-side upgrade-target-side"><h4>🎯 ЖЕЛАЕМАЯ ЦЕЛЬ</h4><div class="upgrade-selected-item" id="uSelectedTarget"><div class="upgrade-selected-empty"><span>✦</span><b>Выбери цель</b><small>Здесь появится предмет, который хочешь получить</small></div></div><div class="upgrade-picker-head"><b>Доступные предметы</b><small>Дороже выбранных</small></div><div id="utg" class="grid sc upgrade-picker"></div></div>
  </div>
 </section>
 <section id="inv" hidden>
@@ -1362,9 +1402,9 @@ function rcrash(){
  R.m=Math.max(1,Math.min(1000,Number(R.crash)||1));R.crash=R.m;R.t=Math.log(R.crash)/.15;R.serverT=R.t;R.serverSyncMono=performance.now();
  if(!R.cashed){ACC.pendingRocket=null;recordAction('rocket','Ракета упала',0);addXP(3);save()}else ACC.pendingRocket=null;
  botEnd();$('#mult').textContent=R.crash.toFixed(2)+'x';$('#mult').classList.add('dead');draw(R.t,R.m,true);
- const st=$('#stage');st.classList.remove('boom');void st.offsetWidth;st.classList.add('boom');noise(.6,.3);tone(300,.6,'sawtooth',.15,0,40);
+ const st=$('#stage');st.classList.remove('boom');void st.offsetWidth;st.classList.add('boom');if(!$('#rocket').hidden){noise(.6,.3);tone(300,.6,'sawtooth',.15,0,40);}
  chip('#rhist',R.crash.toFixed(2)+'x',R.crash<2?'lo':R.crash<10?'mid':'hi');
- if(R.bet>0&&!R.cashed){$('#rmsg').textContent='💥 Улетела на '+R.crash.toFixed(2)+'x. −'+fmt(R.bet)+' 🍬';lose()}
+ if(R.bet>0&&!R.cashed){$('#rmsg').textContent='💥 Улетела на '+R.crash.toFixed(2)+'x. −'+fmt(R.bet)+' 🍬';if(!$('#rocket').hidden)lose()}
  else $('#rmsg').textContent='Раунд завершён на '+R.crash.toFixed(2)+'x';
  $('#rgo').classList.remove('pulse');$('#rgo').disabled=false;$('#rgo').textContent=AUTO_ROUND_MODE?'ПРИЁМ СТАВОК…':'СТАРТ 🚀';
  if(AUTO_ROUND_MODE){AUTO_ROCKET.phase='intermission';AUTO_ROCKET.endsAt=Date.now()+3500;AUTO_ROCKET.queuedBet=0;}
@@ -1393,7 +1433,7 @@ $('#rgo').onclick=async()=>{
  if(authUser){bal=startingBalance;paintLocalBalance();ACC.pendingRocket=null}else ACC.pendingRocket={bet:b,crash:R.crash,auto:R.auto,startedAt:Date.now()};
  ACC.stats=ACC.stats||{};ACC.stats.rocketRounds=(ACC.stats.rocketRounds||0)+1;save();
  $('#mult').classList.remove('dead');botStart();$('#rmsg').textContent='Ставка '+fmt(b)+' 🍬 — взлетаем!';$('#rgo').classList.add('pulse');
- tone(120,.8,'sawtooth',.12,0,500);startRocketLoop();
+ if(!$('#rocket').hidden)tone(120,.8,'sawtooth',.12,0,500);startRocketLoop();
 };
 /* ---------- double ---------- */
 /* 12 секторов: синий 6, зелёный 5, жёлтый 1. Два базовых цвета дают ×2, жёлтый — ×14. */
@@ -1716,8 +1756,18 @@ $('#invLock').onclick=async()=>{if(!SEL.size)return toast('Сначала выб
 function iSum(){$('#isum').textContent=`Склад: ${INV.length} шт · 🍬 ${fmt(INV.reduce((s,o)=>s+o.c.p,0))} | выбрано ${SEL.size} · 🍬 ${fmt(val(SEL))}`}
 $('#isell').onclick=async()=>{const ids=[...SEL];if(!ids.length)return toast('Выбери предметы');if(authUser){try{const result=await cloudRpc('fantik_sell_items',{p_item_ids:ids,p_request_id:crypto.randomUUID()});await refreshEconomy();SEL.clear();ACC.stats.itemsSold=(ACC.stats.itemsSold||0)+Number(result.sold||0);recordAction('sell','Продажа конфет',Number(result.credited));coin();toast('Продано за 🍬 '+fmt(result.credited));save()}catch(e){toast('Не удалось продать: '+e.message)}return}const blocked=INV.filter(o=>SEL.has(o.u)&&(ACC.lockedItems||[]).includes(o.u));if(blocked.length)return toast('Сними защиту с предметов перед продажей');const base=val(SEL);if(!base)return;const v=Math.floor(base*(1+(ACC?.upgrades?.resale||0)*.03));INV=INV.filter(o=>!SEL.has(o.u));SEL.clear();setBal(v);ACC.stats=ACC.stats||{};ACC.stats.itemsSold=(ACC.stats.itemsSold||0)+1;recordAction('sell','Продажа конфет',v);coin();toast('Продано за 🍬 '+fmt(v));rInv();save()};
 $('#iall').onclick=async()=>{if(!INV.length)return;if(authUser){const ids=INV.map(o=>o.u);try{const result=await cloudRpc('fantik_sell_items',{p_item_ids:ids,p_request_id:crypto.randomUUID()});await refreshEconomy();SEL.clear();ACC.stats.itemsSold=(ACC.stats.itemsSold||0)+Number(result.sold||0);recordAction('sell','Продажа всего склада',Number(result.credited));coin();toast('Продано всё за 🍬 '+fmt(result.credited));save()}catch(e){toast('Не удалось продать: '+e.message)}return}if((ACC.lockedItems||[]).some(u=>INV.some(o=>o.u===u)))return toast('Сначала сними защиту с ценных предметов');const base=INV.reduce((s,o)=>s+o.c.p,0);if(!base)return;const v=Math.floor(base*(1+(ACC?.upgrades?.resale||0)*.03));INV=[];SEL.clear();setBal(v);ACC.stats=ACC.stats||{};ACC.stats.itemsSold=(ACC.stats.itemsSold||0)+1;recordAction('sell','Продажа всего склада',v);coin();toast('Продано всё за 🍬 '+fmt(v));rInv();save()};
-function rUp(){const available=INV;USEL.forEach(u=>{if(!available.some(o=>o.u==u))USEL.delete(u)});const el=$('#ugrid');el.innerHTML=available.length?available.map(o=>card(o.c,'',`data-u='${o.u}'`)).join(''):"<p class='mut'>Нет предметов для апгрейда.</p>";bindSel(el,USEL,uCalc);uCalc()}
-function uCalc(){const v=val(USEL),g=$('#utg');if(TG&&TG.p<=v)TG=null;
+function upgradeSelectedCard(c,subline=''){
+ if(!c)return '<div class="upgrade-selected-empty"><span>＋</span><b>Предмет не выбран</b><small>Выбери предмет в списке ниже</small></div>';
+ return `<div class="upgrade-selected-filled"><div class="upgrade-selected-art"><img src="${escHtml(candyArt(c))}" alt="${escHtml(c.n)}"></div><div class="upgrade-selected-details"><b>${escHtml(c.n)}</b><span class="upgrade-price">🍬 ${fmt(c.p)}</span><small>${escHtml(c.r||'Предмет')} ${subline}</small></div></div>`;
+}
+function renderUpgradePreviews(){
+ const mine=INV.filter(o=>USEL.has(o.u)),total=val(USEL),hero=mine[0]?.c;
+ const mineEl=$('#uSelectedMine');if(mineEl)mineEl.innerHTML=hero?upgradeSelectedCard(hero,mine.length>1?`+ ещё ${mine.length-1} предмет(ов) · всего ${fmt(total)} 🍬`:`Стоимость предмета`):'<div class="upgrade-selected-empty"><span>＋</span><b>Выбери предмет</b><small>Предмет появится здесь с изображением и информацией</small></div>';
+ const targetEl=$('#uSelectedTarget');if(targetEl)targetEl.innerHTML=TG?upgradeSelectedCard(TG,'Желаемая цель'):'<div class="upgrade-selected-empty"><span>✦</span><b>Выбери цель</b><small>Здесь появится предмет, который хочешь получить</small></div>';
+ const count=$('#uMineCount');if(count)count.textContent=`${INV.length} предметов · выбрано ${mine.length}`;
+}
+function rUp(){const available=INV;USEL.forEach(u=>{if(!available.some(o=>o.u==u))USEL.delete(u)});const el=$('#ugrid');el.innerHTML=available.length?available.map(o=>card(o.c,'',`data-u='${o.u}'`)).join():"<p class='mut'>Нет предметов для апгрейда.</p>";bindSel(el,USEL,()=>{renderUpgradePreviews();uCalc()});renderUpgradePreviews();uCalc()}
+ function uCalc(){const v=val(USEL),g=$('#utg');if(TG&&TG.p<=v)TG=null;
  if(authUser&&!UPGRADE_TARGETS){
    g.innerHTML=UPGRADE_TARGETS_ERROR?`<p class='mut'>Не удалось загрузить список целей с сервера: ${UPGRADE_TARGETS_ERROR}</p><button id='retryUpgradeTargets'>Повторить загрузку</button>`:"<p class='mut'>Загружаем каталог целей с сервера…</p>";
    const retry=$('#retryUpgradeTargets');if(retry)retry.onclick=()=>{UPGRADE_TARGETS_ERROR=null;UPGRADE_TARGETS_PROMISE=null;uCalc()};
@@ -1730,7 +1780,7 @@ function uCalc(){const v=val(USEL),g=$('#utg');if(TG&&TG.p<=v)TG=null;
  const available=targets.filter(c=>(!c.custom||c.enabled!==false)&&Number(c.p)>v).sort((a,b)=>Number(a.p)-Number(b.p));
  g.innerHTML=!v?"<p class='mut'>Сначала выбери свои конфеты</p>":available.map(c=>card(c,Math.min(95,v/c.p*95+(ACC?.upgrades?.luck||0)).toFixed(1)+'% шанс',`data-target-id='${String(c.id).replace(/'/g,'&#39;')}'`)).join('')||"<p class='mut'>Дороже уже нечего 😎</p>";
  const hl=()=>g.querySelectorAll('.ci').forEach(x=>x.classList.toggle('sel',!!TG&&x.dataset.targetId===TG.id));
- g.querySelectorAll('.ci').forEach(d=>d.onclick=()=>{TG=targets.find(c=>c.id===d.dataset.targetId)||null;hl();uInfo()});hl();uInfo()}
+ g.querySelectorAll('.ci').forEach(d=>d.onclick=()=>{TG=targets.find(c=>c.id===d.dataset.targetId)||null;hl();renderUpgradePreviews();uInfo()});hl();renderUpgradePreviews();uInfo()}
 function uInfo(){
  const v=val(USEL),ch=TG&&v?Math.min(95,v/TG.p*95+(ACC?.upgrades?.luck||0)):0;
  const gauge=$('#upgradeGauge'),chance=$('#upgradeChance'),go=$('#ugo');
@@ -1868,7 +1918,7 @@ async function startAutoRocketRound(bet,now){
   }else if(bet){ACC.pendingRocket={bet,crash:R.crash,auto:R.auto,startedAt:Date.now()};}
   if(bet){ACC.stats=ACC.stats||{};ACC.stats.rocketRounds=(ACC.stats.rocketRounds||0)+1;$('#rmsg').textContent='🚀 Раунд начался! Твоя ставка: '+fmt(bet)+' 🍬';$('#rgo').textContent='ЗАБРАТЬ ВЫИГРЫШ';$('#rgo').classList.add('pulse');}
   else{$('#rmsg').textContent='Раунд начался — можно наблюдать';$('#rgo').textContent='РАУНД ИДЁТ';}
-  $('#rgo').disabled=!bet;$('#mult').classList.remove('dead');botStart();save();tone(120,.8,'sawtooth',.12,0,500);startRocketLoop();
+  $('#rgo').disabled=!bet;$('#mult').classList.remove('dead');botStart();save();if(!$('#rocket').hidden)tone(120,.8,'sawtooth',.12,0,500);startRocketLoop();
  }catch(e){
   if(authUser){
    try{const state=await refreshEconomy();if(state?.active_rocket?.round_id){resumeCloudRocket(state.active_rocket);return;}}catch(syncError){console.warn('Rocket recovery:',syncError.message)}
