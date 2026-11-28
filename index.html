@@ -780,6 +780,10 @@ header>.bal{grid-area:balance;white-space:nowrap}
 .upgrade-needle{position:absolute;z-index:2;left:50%;top:50%;width:0;height:0;transform:rotate(0deg);transform-origin:50% 50%;pointer-events:none}
 .upgrade-needle:before{content:'';position:absolute;left:-1.5px;bottom:0;width:3px;height:69px;border-radius:3px;background:linear-gradient(to top,#ffd45a,#fff4b0);box-shadow:0 0 7px #ffd45a,0 0 13px #ffbd3c}
 .upgrade-needle:after{content:'';position:absolute;left:-5px;bottom:64px;width:10px;height:11px;background:linear-gradient(180deg,#fff7c8,#ffbf36);clip-path:polygon(50% 0,100% 100%,50% 78%,0 100%);filter:drop-shadow(0 0 4px #ffd45a)}
+.upgrade-spin-mode{display:grid;gap:5px;width:100%;text-align:left}
+.upgrade-spin-mode span{font-size:9px;letter-spacing:.13em;font-weight:900;color:#b9a7dc}
+.upgrade-spin-mode select{width:100%;min-width:0;padding:9px 11px;border:1px solid #684b91;border-radius:10px;background:#1a1030;color:#f5edff;font:700 12px inherit;outline:none}
+.upgrade-spin-mode select:focus{border-color:#b58aff;box-shadow:0 0 0 2px #a77aff33}
 .upgrade-gauge.spinning{filter:drop-shadow(0 0 16px #a77aff99)}
 .upgrade-summary{font-size:12px;color:var(--mut);min-height:34px}
 .upgrade-center .big{width:100%;font-size:16px;padding:13px 8px}
@@ -880,6 +884,7 @@ header>.bal{grid-area:balance;white-space:nowrap}
     <div class="upgrade-gauge-inner"><strong class="upgrade-gauge-value" id="upgradeChance">0%</strong><span class="upgrade-gauge-caption">ШАНС УСПЕХА</span></div>
    </div>
    <div class="upgrade-center-copy"><div class="upgrade-arrow">➜</div><p id="uinfo" class="upgrade-summary">Выбери исходный предмет и цель</p></div>
+   <label class="upgrade-spin-mode" for="upgradeSpinMode"><span>ТИП ПРОКРУТКИ</span><select id="upgradeSpinMode"><option value="v1">v.1 Обычная</option><option value="v2" selected>v.2 Азартная</option></select></label>
    <button id="ugo" class="big" disabled>АПГРЕЙД ⬆️</button>
   </div>
   <div class="upgrade-side"><h4>🎯 ЖЕЛАЕМАЯ ЦЕЛЬ</h4><p class="mut">Предмет дороже выбранного</p><div id="utg" class="grid sc"></div></div>
@@ -1662,30 +1667,26 @@ $('#ugo').onclick=async()=>{ac();if(ubusy)return;const v=val(USEL);if(!v||!TG){t
  const T=TG,needle=$('#upgradeNeedle'),gauge=$('#upgradeGauge');let r,ch,serverResult=null,needleAnimation=null;ubusy=true;if(gauge)gauge.classList.add('spinning');$('#ugo').disabled=true;
  if(authUser){try{serverResult=await cloudRpc('fantik_upgrade_candies',{p_item_instance_ids:[...USEL],p_target_item_id:T.id,p_request_id:crypto.randomUUID()});ch=Number(serverResult.chance);r=Number(serverResult.roll);if(Number.isFinite(r)&&r>=0&&r<=1&&ch>1)r*=100;if(!Number.isFinite(ch)||!Number.isFinite(r))throw new Error('Сервер вернул некорректный шанс или результат прокрутки');ch=Math.max(0,Math.min(100,ch));r=((r%100)+100)%100;if(gauge)gauge.style.setProperty('--chance',ch+'%');const chanceLabel=$('#upgradeChance');if(chanceLabel)chanceLabel.textContent=ch.toFixed(1)+'%';}catch(e){ubusy=false;if(needleAnimation)needleAnimation.cancel();if(needle)needle.style.transform='rotate(0deg)';if(gauge)gauge.classList.remove('spinning');uInfo();toast('Сервер не выполнил апгрейд: '+e.message);return}}
  else{ch=Math.min(95,v/T.p*95+(ACC?.upgrades?.luck||0));r=rnd()*100;}
- // Randomized visual spin: speed profile and number of turns vary, but the final angle is always the exact server roll.
+ // Animation mode changes only the presentation. The endpoint remains the exact server roll.
  const normalizedRoll=((Number(r)||0)%100+100)%100;
  const finalAngle=normalizedRoll*3.6;
- const spinTurns=3+Math.floor(Math.random()*6); // 3–8 full turns
- const spinDuration=3400+Math.floor(Math.random()*2601); // 3.4–6.0 seconds
+ const spinMode=$('#upgradeSpinMode')?.value||'v2';
+ const spinTurns=spinMode==='v1'?3:5+Math.floor(Math.random()*5); // v1: fixed classic spin; v2: 5–9 turns
+ const spinDuration=spinMode==='v1'?3600:5200+Math.floor(Math.random()*2301); // v2: 5.2–7.5 sec
  const totalAngle=spinTurns*360+finalAngle;
+ const spinEasing=spinMode==='v1'?'cubic-bezier(.12,.72,.18,1)':'cubic-bezier(.075,.86,.12,1)';
  if(needle){
   needleAnimation?.cancel();
   needle.style.transition='none';
   needle.style.transform='rotate(0deg)';void needle.offsetWidth;
   if(typeof needle.animate==='function'){
-   const fastPoint=.16+Math.random()*.12;
-   const coastPoint=.68+Math.random()*.12;
-   const earlyAngle=totalAngle*(.18+Math.random()*.08);
-   const coastAngle=totalAngle*(.78+Math.random()*.08);
-   needleAnimation=needle.animate([
-    {transform:'rotate(0deg)',offset:0,easing:'cubic-bezier(.2,.7,.25,1)'},
-    {transform:`rotate(${earlyAngle}deg)`,offset:fastPoint,easing:'cubic-bezier(.15,.85,.25,1)'},
-    {transform:`rotate(${coastAngle}deg)`,offset:coastPoint,easing:'cubic-bezier(.25,.65,.3,1)'},
-    {transform:`rotate(${totalAngle}deg)`,offset:1,easing:'cubic-bezier(.08,.72,.16,1)'}
-   ],{duration:spinDuration,fill:'forwards'});
+   needleAnimation=needle.animate(
+    [{transform:'rotate(0deg)'},{transform:`rotate(${totalAngle}deg)`}],
+    {duration:spinDuration,easing:spinEasing,fill:'forwards'}
+   );
    needleAnimation.onfinish=()=>{needle.style.transform=`rotate(${finalAngle}deg)`;needleAnimation=null};
   }else{
-   needle.style.transition=`transform ${spinDuration}ms cubic-bezier(.08,.72,.16,1)`;
+   needle.style.transition=`transform ${spinDuration}ms ${spinEasing}`;
    needle.style.transform=`rotate(${totalAngle}deg)`;
    setTimeout(()=>{needle.style.transition='none';needle.style.transform=`rotate(${finalAngle}deg)`},spinDuration+50);
   }
