@@ -798,8 +798,8 @@ header>.bal{grid-area:balance;white-space:nowrap}
 .upgrade-gauge-caption{font-size:11px;color:#c6b8e8;font-weight:800;letter-spacing:.14em}
 /* The needle pivots at the exact centre and points radially to the server roll. */
 .upgrade-needle{position:absolute;z-index:2;left:50%;top:50%;width:0;height:0;transform:rotate(0deg);transform-origin:50% 50%;pointer-events:none}
-.upgrade-needle:before{content:'';position:absolute;left:-1.5px;bottom:0;width:3px;height:69px;border-radius:3px;background:linear-gradient(to top,#ffd45a,#fff4b0);box-shadow:0 0 7px #ffd45a,0 0 13px #ffbd3c}
-.upgrade-needle:after{content:'';position:absolute;left:-5px;bottom:64px;width:10px;height:11px;background:linear-gradient(180deg,#fff7c8,#ffbf36);clip-path:polygon(50% 0,100% 100%,50% 78%,0 100%);filter:drop-shadow(0 0 4px #ffd45a)}
+.upgrade-needle:before{content:'';position:absolute;left:-1px;bottom:0;width:2px;height:82px;border-radius:3px;background:linear-gradient(to top,#ffd45a,#fff4b0);box-shadow:0 0 5px #ffd45a,0 0 9px #ffbd3c}
+.upgrade-needle:after{content:'';position:absolute;left:-4px;bottom:77px;width:8px;height:9px;background:linear-gradient(180deg,#fff7c8,#ffbf36);clip-path:polygon(50% 100%,100% 0,50% 22%,0 0);filter:drop-shadow(0 0 4px #ffd45a)}
 .upgrade-spin-mode{display:grid;gap:5px;width:100%;text-align:left}
 .upgrade-spin-mode span{font-size:9px;letter-spacing:.13em;font-weight:900;color:#b9a7dc}
 .upgrade-spin-mode select{width:100%;min-width:0;padding:9px 11px;border:1px solid #684b91;border-radius:10px;background:#1a1030;color:#f5edff;font:700 12px inherit;outline:none}
@@ -813,8 +813,8 @@ header>.bal{grid-area:balance;white-space:nowrap}
  .upgrade-gauge{width:108px;height:108px}
  .upgrade-gauge:before{inset:7px}
  .upgrade-gauge-value{font-size:27px}
- .upgrade-needle:before{height:42px}
- .upgrade-needle:after{bottom:38px;width:8px;height:9px;left:-4px}
+ .upgrade-needle:before{height:48px}
+ .upgrade-needle:after{bottom:44px;width:8px;height:9px;left:-4px}
  .upgrade-center-copy{min-width:0;width:100%}
  .upgrade-center .big{grid-column:1/-1}
  .upgrade-side{padding:9px}
@@ -909,6 +909,7 @@ header>.bal{grid-area:balance;white-space:nowrap}
     <i class="upgrade-needle" id="upgradeNeedle" aria-hidden="true"></i>
     <div class="upgrade-gauge-inner"><strong class="upgrade-gauge-value" id="upgradeChance">0%</strong><span class="upgrade-gauge-caption">ШАНС УСПЕХА</span></div>
    </div>
+   <div id="upgradeRollReadout" class="mut" style="font-size:12px;text-align:center;min-height:18px;margin-top:5px">Число прокрутки появится после апгрейда</div>
    <div class="upgrade-center-copy"><div class="upgrade-arrow">➜</div><p id="uinfo" class="upgrade-summary">Выбери исходный предмет и цель</p></div>
    <label class="upgrade-spin-mode" for="upgradeSpinMode"><span>ТИП ПРОКРУТКИ</span><select id="upgradeSpinMode"><option value="v1">v.1 Обычная</option><option value="v2" selected>v.2 Азартная</option></select></label>
    <button id="ugo" class="big" disabled>АПГРЕЙД ⬆️</button>
@@ -1740,21 +1741,21 @@ function uInfo(){
  $('#uinfo').textContent=TG&&v?`🍬 ${fmt(v)} → ${TG.e} ${TG.n} · цена цели 🍬 ${fmt(TG.p)}`:'Выбери исходный предмет и цель';
 }
 $('#ugo').onclick=async()=>{ac();if(ubusy)return;const v=val(USEL);if(!v||!TG){toast('Выбери конфеты и цель');return}
- const T=TG,needle=$('#upgradeNeedle'),gauge=$('#upgradeGauge');let r,ch,serverResult=null,needleAnimation=null;ubusy=true;if(gauge)gauge.classList.add('spinning');$('#ugo').disabled=true;
+ const T=TG,needle=$('#upgradeNeedle'),gauge=$('#upgradeGauge'),rollReadout=$('#upgradeRollReadout');let r,ch,serverResult=null,needleAnimation=null;ubusy=true;if(rollReadout)rollReadout.textContent='Получаем результат…';if(gauge)gauge.classList.add('spinning');$('#ugo').disabled=true;
  if(authUser){try{serverResult=await cloudRpc('fantik_upgrade_candies',{p_item_instance_ids:[...USEL],p_target_item_id:T.id,p_request_id:crypto.randomUUID()});ch=Number(serverResult.chance);r=Number(serverResult.roll);if(!Number.isFinite(ch)||!Number.isFinite(r))throw new Error('Сервер вернул некорректный шанс или результат прокрутки');
-  // API may return chance/roll either as percentages (0..100) or fractions (0..1).
-  // Normalize both independently so the dial and the result comparison use one scale.
-  if(ch>=0&&ch<=1)ch*=100;
-  if(r>=0&&r<=1)r*=100;
-  ch=Math.max(0,Math.min(100,ch));r=((r%100)+100)%100;
+  // fantik_upgrade_candies returns BOTH values as percentages:
+  // chance is 0..95 and roll is 0..100 (random()*100, rounded to 3 decimals).
+  // Never reinterpret values <= 1 as fractions: 0.7 is a valid 0.7% chance/roll.
+  if(ch<0||ch>100||r<0||r>100)throw new Error('Сервер вернул значения вне диапазона процентов');
   if(gauge)gauge.style.setProperty('--chance',ch+'%');const chanceLabel=$('#upgradeChance');if(chanceLabel)chanceLabel.textContent=ch.toFixed(1)+'%';
  }catch(e){ubusy=false;if(needleAnimation)needleAnimation.cancel();if(needle)needle.style.transform='rotate(0deg)';if(gauge)gauge.classList.remove('spinning');uInfo();toast('Сервер не выполнил апгрейд: '+e.message);return}}
  else{ch=Math.min(95,v/T.p*95+(ACC?.upgrades?.luck||0));r=rnd()*100;}
- // Animation mode changes only the presentation. The endpoint remains the exact server roll.
- const normalizedRoll=((Number(r)||0)%100+100)%100;
+ // Gauge starts at 12 o'clock and advances clockwise, matching conic-gradient(from -90deg). The needle uses that exact server roll; no client-side random landing is generated.
+ const normalizedRoll=Math.max(0,Math.min(100,Number(r)||0));
  const expectedSuccess=normalizedRoll<ch;
+ if(rollReadout)rollReadout.textContent=`Выпало: ${normalizedRoll.toFixed(3)}% · ${expectedSuccess?'внутри':'вне'} зоны выигрыша`;
  const serverVisualMismatch=!!serverResult&&(!!serverResult.success!==expectedSuccess);
- const finalAngle=normalizedRoll*3.6;
+ const finalAngle=Math.min(normalizedRoll,99.999)*3.6;
  const spinMode=$('#upgradeSpinMode')?.value||'v2';
  const spinTurns=spinMode==='v1'?3:5+Math.floor(Math.random()*5); // v1: fixed classic spin; v2: 5–9 turns
  const spinDuration=spinMode==='v1'?3600:5200+Math.floor(Math.random()*2301); // v2: 5.2–7.5 sec
@@ -1776,7 +1777,7 @@ $('#ugo').onclick=async()=>{ac();if(ubusy)return;const v=val(USEL);if(!v||!TG){t
    setTimeout(()=>{needle.style.transition='none';needle.style.transform=`rotate(${finalAngle}deg)`},spinDuration+50);
   }
  }
- setTimeout(async()=>{if(authUser){try{await refreshEconomy()}catch(e){toast('Не удалось обновить инвентарь: '+e.message)}}else INV=INV.filter(o=>!USEL.has(o.u));USEL.clear();ubusy=false;TG=null;if(gauge)gauge.classList.remove('spinning');if(needle)needle.style.filter=serverResult?(serverResult.success?'drop-shadow(0 0 5px #62ffb2)':'drop-shadow(0 0 5px #ff7189)'):'';ACC.stats=ACC.stats||{};const success=serverResult?!!serverResult.success:normalizedRoll<ch;if(success){ACC.stats.upgradesWon=(ACC.stats.upgradesWon||0)+1; if(!authUser)giveItem(T);addXP(45);recordAction('upgrade','Улучшение до '+T.n,T.p);publishActivity(crypto.randomUUID(),'upgrade','успешно улучшил конфету','Улучшение до '+T.n,T.p,null,T);celebrate(T.p,T.p-v);toast('✅ Апгрейд удался: '+T.n)}else{ACC.stats.upgradesLost=(ACC.stats.upgradesLost||0)+1;addXP(8);recordAction('upgrade','Неудачный апгрейд',0);lose();toast(serverVisualMismatch?`⚠️ Несовпадение шкалы и сервера: шанс ${ch.toFixed(1)}%, прокрутка ${normalizedRoll.toFixed(1)}%. Нужна проверка серверной функции.`:'❌ Не повезло, конфеты сгорели')}rUp();save()},spinDuration+300)};
+ setTimeout(async()=>{if(authUser){try{await refreshEconomy()}catch(e){toast('Не удалось обновить инвентарь: '+e.message)}}else INV=INV.filter(o=>!USEL.has(o.u));USEL.clear();ubusy=false;TG=null;if(gauge)gauge.classList.remove('spinning');if(needle)needle.style.filter=serverResult?(serverResult.success?'drop-shadow(0 0 5px #62ffb2)':'drop-shadow(0 0 5px #ff7189)'):'';ACC.stats=ACC.stats||{};const success=serverResult?!!serverResult.success:normalizedRoll<ch;if(success){ACC.stats.upgradesWon=(ACC.stats.upgradesWon||0)+1; if(!authUser)giveItem(T);addXP(45);recordAction('upgrade','Улучшение до '+T.n,T.p);publishActivity(crypto.randomUUID(),'upgrade','успешно улучшил конфету','Улучшение до '+T.n,T.p,null,T);celebrate(T.p,T.p-v);toast(serverVisualMismatch?`⚠️ Сервер и шкала расходятся: шанс ${ch.toFixed(3)}%, число ${normalizedRoll.toFixed(3)}%, сервер: выигрыш.`:'✅ Апгрейд удался: '+T.n)}else{ACC.stats.upgradesLost=(ACC.stats.upgradesLost||0)+1;addXP(8);recordAction('upgrade','Неудачный апгрейд',0);lose();toast(serverVisualMismatch?`⚠️ Сервер и шкала расходятся: шанс ${ch.toFixed(3)}%, число ${normalizedRoll.toFixed(3)}%, сервер: проигрыш.`:'❌ Не повезло, конфеты сгорели')}rUp();save()},spinDuration+300)};
 const TH={cases:()=>{if(!cbusy){rCases();if(pendingCaseItem){$('#cgrid').hidden=true;$('#cview').hidden=false;$('#cchoice').hidden=false}else{$('#cgrid').hidden=false;$('#cview').hidden=true}}},inv:rInv,up:()=>{rUp();renderAccountUpgrades();},shop:renderShop,profile:renderProfile,admin:renderAdmin};
 $$('.tab').forEach(b=>b.addEventListener('click',()=>TH[b.dataset.t]&&TH[b.dataset.t]()));
 /* ===== боты: «живой» сайт ===== */
