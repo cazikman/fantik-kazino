@@ -42,7 +42,7 @@ input{font:inherit;font-size:18px;font-weight:700;color:#fff;background:#0b0524;
 .col{padding:14px 4px;font-size:14px;display:grid;gap:4px}.col small{font-size:16px;color:#ffe600;min-height:18px}
 .col.r{background:var(--red)}.col.b{background:linear-gradient(145deg,#2589ff,#132e78)}.col.g{background:var(--grn)}
 footer{max-width:720px;margin:0 auto;padding:0 14px 24px;color:var(--mut);font-size:12px;text-align:center}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);transform:translate(-50%,-30px);background:#000d;border:2px solid var(--ac);padding:10px 18px;border-radius:30px;font-weight:800;opacity:0;transition:.25s;z-index:400;pointer-events:none;text-align:center;max-width:92vw}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);transform:translate(-50%,-30px);background:#000d;border:2px solid var(--ac);padding:10px 18px;border-radius:30px;font-weight:800;opacity:0;transition:.25s;z-index:1200;pointer-events:none;text-align:center;max-width:92vw}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:200}
 #mega{position:fixed;inset:0;z-index:100;display:none;place-items:center;text-align:center;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#34104f 0%,#16072c 50%,#05010d 100%);opacity:0}
@@ -111,6 +111,13 @@ footer{max-width:720px;margin:0 auto;padding:0 14px 24px;color:var(--mut);font-s
 @media(prefers-reduced-motion:reduce){#cchoice,#cchoice:before{animation:none!important}}
 
 .wheel.cw{height:150px}#cstrip{display:flex;align-items:center;height:100%;width:max-content}#cstrip .ci{flex:0 0 120px;margin:0 2px;height:130px;cursor:default}#cstrip .ci small{display:none}
+#cstrip .ci{position:relative;transform:scale(.94);transform-origin:center;transition:transform .16s cubic-bezier(.2,.8,.2,1),filter .16s,box-shadow .16s,border-color .16s;will-change:transform}
+#cstrip .ci.case-pointer-active{z-index:3;transform:scale(1.075);filter:brightness(1.22);border-color:#fff;box-shadow:0 0 0 2px #ffffffaa,0 0 22px #fff9,0 8px 24px #0009}
+#cstrip .ci.case-pointer-active.t1{box-shadow:0 0 0 2px #8fc0ff,0 0 22px #4b8dffbb}
+#cstrip .ci.case-pointer-active.t2{box-shadow:0 0 0 2px #d5a2ff,0 0 24px #a24bffcc}
+#cstrip .ci.case-pointer-active.t3{box-shadow:0 0 0 2px #ffb5ec,0 0 26px #ff4bd2cc}
+#cstrip .ci.case-pointer-active.t4{box-shadow:0 0 0 2px #fff0a6,0 0 30px #ffc933dd}
+
 .bar{position:relative;height:30px;border-radius:15px;background:#3a1230;overflow:hidden;margin:12px 0;border:2px solid #3b2a7a}#uzone{height:100%;background:linear-gradient(90deg,#00c853,#76ff03);width:0}#umark{position:absolute;top:-2px;bottom:-2px;left:0;width:5px;margin-left:-2px;background:#fff;box-shadow:0 0 12px #fff}
 /* — исправление переполнений текста — */
 button,.ci,.cs{overflow-wrap:anywhere;min-width:0}
@@ -1578,7 +1585,7 @@ async function loadCustomCases(){
  }
 }
 
-let INV=[],uid=0,CUR=null,cbusy=false,ubusy=false,TG=null,pendingCaseItem=null;const SEL=new Set(),USEL=new Set();
+let INV=[],uid=0,CUR=null,cbusy=false,ubusy=false,TG=null,pendingCaseItem=null,activeCaseRollAbort=null;const SEL=new Set(),USEL=new Set();
 const giveItem=c=>{if(!c)return null;const item={u:++uid,c};INV.push(item);ACC.collection=ACC.collection||[];if(!ACC.collection.includes(c.id))ACC.collection.push(c.id);queueSave();return item},val=S=>INV.filter(o=>S.has(o.u)).reduce((s,o)=>s+o.c.p,0);
 const caseDiscount=()=>Math.min(.15,(ACC?.upgrades?.caseSaver||0)*.03),casePrice=k=>Math.max(5,Math.ceil(k.pr*(1-caseDiscount())/5)*5);
 function escHtml(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
@@ -1617,11 +1624,20 @@ function rCases(){
  $$('.cs:not(:disabled)').forEach(b=>b.onclick=()=>openView(+b.dataset.i));
  updateCollectionCountdowns();if(collectionCountdownTimer)clearInterval(collectionCountdownTimer);collectionCountdownTimer=setInterval(updateCollectionCountdowns,1000);
 }
-function openView(i){if(pendingCaseItem){toast('Сначала реши, что сделать с выпавшим предметом');return}CUR=CS[i];if(!CUR)return;const state=collectionState(CUR);if(state!=='active'){toast(state==='upcoming'?'Коллекция ещё не опубликована':state==='archived'?'Событие завершено — кейс находится в архиве':'Коллекция отключена');return;}$('#cgrid').hidden=true;$('#cview').hidden=false;$('#cview').dataset.skin=CUR.skin;$('#caseHero').dataset.skin=CUR.skin;const art=CUR.imageUrl||(CUR.staticIndex!==undefined?CASE_ART[CUR.staticIndex]:null);$('#caseHeroImage').hidden=!art;$('#caseHeroEmoji').hidden=!!art;if(art){$('#caseHeroImage').src=art;$('#caseHeroImage').alt='Кейс: '+CUR.n}else $('#caseHeroEmoji').textContent=CUR.e||'📦';$('#caseHeroSerial').textContent='CASE FILE / '+CUR.serial;$('#caseHeroTag').textContent=CUR.rarity;$('#caseHeroDesc').textContent=CASE_LORE[CUR.skin]||CUR.description||'Новая авторская серия ФАНТИК-КАЗИНО.';$('#cname').textContent=CUR.n;$('#cchoice').hidden=true;$('#copen').disabled=false;$('#cback').disabled=false;$('#copen').textContent='ОТКРЫТЬ за 🍬 '+fmt(casePrice(CUR))+' · '+rubLabel(casePrice(CUR));$('#cres').textContent='';$('#ccont').innerHTML=[...CUR.it].sort((a,b)=>b.p-a.p).map(c=>{const q=c.w/CUR.W*100;return card(c,q.toFixed(q<1?2:1)+'%')}).join('');const st=$('#cstrip');st.style.transition='none';st.style.transform='none';st.innerHTML=Array.from({length:12},()=>card(roll(CUR))).join('')} $('#cback').onclick=()=>{if(cbusy||pendingCaseItem)return;$('#cgrid').hidden=false;$('#cview').hidden=true};
+function openView(i){if(pendingCaseItem){toast('Сначала реши, что сделать с выпавшим предметом');return}CUR=CS[i];if(!CUR)return;const state=collectionState(CUR);if(state!=='active'){toast(state==='upcoming'?'Коллекция ещё не опубликована':state==='archived'?'Событие завершено — кейс находится в архиве':'Коллекция отключена');return;}$('#cgrid').hidden=true;$('#cview').hidden=false;$('#cview').dataset.skin=CUR.skin;$('#caseHero').dataset.skin=CUR.skin;const art=CUR.imageUrl||(CUR.staticIndex!==undefined?CASE_ART[CUR.staticIndex]:null);$('#caseHeroImage').hidden=!art;$('#caseHeroEmoji').hidden=!!art;if(art){$('#caseHeroImage').src=art;$('#caseHeroImage').alt='Кейс: '+CUR.n}else $('#caseHeroEmoji').textContent=CUR.e||'📦';$('#caseHeroSerial').textContent='CASE FILE / '+CUR.serial;$('#caseHeroTag').textContent=CUR.rarity;$('#caseHeroDesc').textContent=CASE_LORE[CUR.skin]||CUR.description||'Новая авторская серия ФАНТИК-КАЗИНО.';$('#cname').textContent=CUR.n;$('#cchoice').hidden=true;$('#copen').disabled=false;$('#cback').disabled=false;$('#copen').textContent='ОТКРЫТЬ за 🍬 '+fmt(casePrice(CUR))+' · '+rubLabel(casePrice(CUR));$('#cres').textContent='';$('#ccont').innerHTML=[...CUR.it].sort((a,b)=>b.p-a.p).map(c=>{const q=c.w/CUR.W*100;return card(c,q.toFixed(q<1?2:1)+'%')}).join('');const st=$('#cstrip');st.querySelectorAll('.case-pointer-active').forEach(el=>el.classList.remove('case-pointer-active'));st.style.transition='none';st.style.transform='none';st.innerHTML=Array.from({length:12},()=>card(roll(CUR))).join('')} $('#cback').onclick=async()=>{
+ if(activeCaseRollAbort){
+  const stop=activeCaseRollAbort;
+  activeCaseRollAbort=null;
+  stop();
+  return;
+ }
+ if(cbusy||pendingCaseItem)return;
+ $('#cgrid').hidden=false;$('#cview').hidden=true;document.body.classList.remove('case-page-open');
+};
 function awardPendingCase(id,offline=false){const pending=ACC?.pendingReward;if(!pending||pending.id!==id)return null;if((ACC.claimedRewards||[]).includes(id)){ACC.pendingReward=null;save();return null}const c=CD.find(x=>x.id===pending.itemId);let awarded=null;if(c){awarded=giveItem(c);ACC.claimedRewards=ACC.claimedRewards||[];ACC.claimedRewards.push(id);ACC.claimedRewards=ACC.claimedRewards.slice(-80);ACC.caseCounts=ACC.caseCounts||{};ACC.caseCounts[pending.caseId]=(ACC.caseCounts[pending.caseId]||0)+1;ACC.stats=ACC.stats||{};ACC.stats.casesOpened=(ACC.stats.casesOpened||0)+1;addXP(35+Math.min(100,Math.floor(c.p/2500)));recordAction('case',`Кейс: ${c.n}`,c.p);if(offline)toast(`Награда за открытие восстановлена: ${c.n}`)}ACC.pendingReward=null;save();return awarded;}
 async function finishCaseChoice(action){const item=pendingCaseItem;if(!item)return;if(action==='sell'){const index=INV.findIndex(o=>o.u===item.u);if(index<0){toast('Предмет уже отсутствует на складе');pendingCaseItem=null}else if(authUser){try{const result=await cloudRpc('fantik_sell_items',{p_item_ids:[item.u],p_request_id:crypto.randomUUID()});bal=Number(result.balance);await refreshEconomy();ACC.stats=ACC.stats||{};ACC.stats.itemsSold=(ACC.stats.itemsSold||0)+1;recordAction('sell',`Продажа из кейса: ${item.c.n}`,Number(result.credited));coin();toast('Продано за 🍬 '+fmt(result.credited));pendingCaseItem=null}catch(e){toast('Не удалось продать: '+e.message);return}}else{const base=INV[index].c.p,v=Math.floor(base*(1+(ACC?.upgrades?.resale||0)*.03));INV.splice(index,1);SEL.delete(item.u);setBal(v);ACC.stats=ACC.stats||{};ACC.stats.itemsSold=(ACC.stats.itemsSold||0)+1;recordAction('sell',`Продажа из кейса: ${item.c.n}`,v);coin();toast('Продано за 🍬 '+fmt(v));rInv();pendingCaseItem=null}}else{toast(item.c.n+' оставлен на складе');pendingCaseItem=null}$('#cchoice').hidden=true;$('#copen').disabled=false;$('#cback').disabled=false;if(CUR)$('#copen').textContent='ОТКРЫТЬ за 🍬 '+fmt(casePrice(CUR))+' · '+rubLabel(casePrice(CUR));save()}
 $('#ckeep').onclick=()=>finishCaseChoice('keep');$('#csell').onclick=()=>finishCaseChoice('sell');
-$('#copen').onclick=async()=>{ac();if(cbusy||pendingCaseItem||!CUR)return;if(collectionState(CUR)!=='active'){toast('Это событие сейчас недоступно для открытия');return}const cost=casePrice(CUR);if(bal<cost){toast('Не хватает фантиков — сходи к бабушке 👵');return}
+$('#copen').onclick=async()=>{ac();if(cbusy||pendingCaseItem||!CUR)return;if(collectionState(CUR)!=='active'){toast('Это событие сейчас недоступно для открытия');return}const cost=casePrice(CUR);if(bal<cost){toast(`Не хватает ${fmt(cost-bal)} 🍬. Нужно ${fmt(cost)}, у тебя ${fmt(bal)}.`);return}
  cbusy=true;$('#copen').disabled=true;$('#copen').textContent='СЕРВЕР ВЫБИРАЕТ ПРЕДМЕТ…';const k=CUR,caseRequestId=authUser?crypto.randomUUID():null;let win,awarded,charged=cost,localRewardId=null,openedNewCase=false;
  try{
    if(authUser){const result=await cloudRpc('fantik_open_case',{p_case_id:k.id,p_request_id:caseRequestId});
@@ -1634,21 +1650,62 @@ $('#copen').onclick=async()=>{ac();if(cbusy||pendingCaseItem||!CUR)return;if(col
      addXP(35+Math.min(100,Math.floor(win.p/2500)));recordAction('case',`Кейс: ${win.n}`,win.p);if(openedNewCase)publishActivity(caseRequestId,'case','Открыл кейс',`Выпал предмет: ${win.n}`,win.p,k,win);save();
    }else{setBal(-cost);win=roll(k);const id='case-'+Date.now()+'-'+Math.floor(rnd()*1e6);localRewardId=id;ACC.pendingReward={id,caseId:k.id,itemId:win.id,createdAt:Date.now()};save();}
  }catch(e){cbusy=false;$('#copen').disabled=false;$('#copen').textContent='ОТКРЫТЬ за 🍬 '+fmt(casePrice(CUR))+' · '+rubLabel(casePrice(CUR));toast('Не удалось открыть кейс: '+e.message);if(authUser){try{await refreshEconomy()}catch{}}return}
- const W=$('#cview .wheel').clientWidth,j=(rnd()-.5)*70,st=$('#cstrip');
+ const W=$('#cview .wheel').clientWidth,j=(rnd()-.5)*70,st=$('#cstrip');st.querySelectorAll('.case-pointer-active').forEach(el=>el.classList.remove('case-pointer-active'));
  st.style.transition='none';st.style.transform='none';st.innerHTML=Array.from({length:38},(_,i)=>card(i==34?win:roll(k))).join('');void st.offsetWidth;
  $('#copen').textContent='ПРОКРУТКА…';
  const caseTarget=`translateX(${-(34*124+62+j-W/2)}px)`,caseDuration=ACC.settings.quickOpen?550:3400;
  st.style.transition='none';st.style.transform='translateX(0px)';void st.offsetWidth;
- let caseSpinAnimation=null;
+ let caseSpinAnimation=null,caseHighlightFrame=0,highlightedCaseCard=null;
+ const trackCasePointer=()=>{
+  const wheel=$('#cview .wheel'),wr=wheel.getBoundingClientRect(),sr=st.getBoundingClientRect(),pointerX=wr.left+wr.width/2;
+  const idx=Math.max(0,Math.min(st.children.length-1,Math.floor((pointerX-sr.left)/124)));
+  const next=st.children[idx];
+  if(next!==highlightedCaseCard){
+   if(highlightedCaseCard)highlightedCaseCard.classList.remove('case-pointer-active');
+   highlightedCaseCard=next||null;
+   if(highlightedCaseCard)highlightedCaseCard.classList.add('case-pointer-active');
+  }
+  caseHighlightFrame=requestAnimationFrame(trackCasePointer);
+ };
  if(typeof st.animate==='function'){
   caseSpinAnimation=st.animate([{transform:'translateX(0px)'},{transform:caseTarget}],{duration:caseDuration,easing:'cubic-bezier(.08,.6,.12,1)',fill:'forwards'});
   caseSpinAnimation.onfinish=()=>{st.style.transform=caseTarget;caseSpinAnimation?.cancel()};
  }else{st.style.transition=`transform ${caseDuration/1000}s cubic-bezier(.08,.6,.12,1)`;st.style.transform=caseTarget}
+ trackCasePointer();
  caseSpinSound();
- setTimeout(()=>{if(caseSpinAnimation){st.style.transform=caseTarget;caseSpinAnimation.cancel();caseSpinAnimation=null}clearCaseRollAudio();caseStopSound();if(!authUser)awarded=awardPendingCase(localRewardId,false);cbusy=false;const pr=win.p-charged;
+ let caseRollTimeout=null,caseRollCompleted=false;
+ const completeCaseRoll=(autoKeep=false)=>{
+  if(caseRollCompleted)return;
+  caseRollCompleted=true;
+  if(caseRollTimeout!==null)clearTimeout(caseRollTimeout);
+  activeCaseRollAbort=null;
+  cancelAnimationFrame(caseHighlightFrame);
+  if(highlightedCaseCard)highlightedCaseCard.classList.remove('case-pointer-active');
+  highlightedCaseCard=st.children[34]||null;
+  if(highlightedCaseCard)highlightedCaseCard.classList.add('case-pointer-active');
+  if(caseSpinAnimation){st.style.transform=caseTarget;caseSpinAnimation.cancel();caseSpinAnimation=null}
+  else{st.style.transform=caseTarget}
+  clearCaseRollAudio();caseStopSound();
+  if(!authUser)awarded=awardPendingCase(localRewardId,false);
+  cbusy=false;const pr=win.p-charged;
   $('#cres').textContent=`Выпало: ${win.n} — 🍬 ${fmt(win.p)} (${pr>=0?'+':''}${fmt(pr)}). Выбери, что сделать с предметом.`;
-  if(awarded){pendingCaseItem=awarded;const resale=Math.floor(awarded.c.p*(1+(ACC?.upgrades?.resale||0)*.03));const rewardTier=awarded.c.p>=18000?'legendary':awarded.c.p>=3500?'epic':awarded.c.p>=500?'rare':'common';$('#cchoice').dataset.tier=rewardTier;$('#cprize').innerHTML=`<span class="reward-rarity">${rewardTier==='legendary'?'✦ ЛЕГЕНДАРНЫЙ':rewardTier==='epic'?'◆ ЭПИЧЕСКИЙ':rewardTier==='rare'?'◇ РЕДКИЙ':'ОБЫЧНЫЙ'}</span><br><span class="reward-title">${escHtml(awarded.c.e+' '+awarded.c.n)}</span><br><span>Стоимость 🍬 ${fmt(awarded.c.p)}</span>`;$('#csellvalue').textContent=fmt(resale);$('#cchoice').hidden=false;$('#copen').disabled=true;$('#copen').textContent='ПРЕДМЕТ ВЫПАЛ';$('#cback').disabled=true;rInv() }else{$('#copen').disabled=false}
-  caseDropSound(win);if(pr>0)celebrate(win.p,pr);else if(win.p>=1500)medSound();else lose()},ACC.settings.quickOpen?700:3600)};
+  if(awarded){
+   pendingCaseItem=awarded;
+   const resale=Math.floor(awarded.c.p*(1+(ACC?.upgrades?.resale||0)*.03));
+   const rewardTier=awarded.c.p>=18000?'legendary':awarded.c.p>=3500?'epic':awarded.c.p>=500?'rare':'common';
+   $('#cchoice').dataset.tier=rewardTier;
+   $('#cprize').innerHTML=`<span class="reward-rarity">${rewardTier==='legendary'?'✦ ЛЕГЕНДАРНЫЙ':rewardTier==='epic'?'◆ ЭПИЧЕСКИЙ':rewardTier==='rare'?'◇ РЕДКИЙ':'ОБЫЧНЫЙ'}</span><br><span class="reward-title">${escHtml(awarded.c.e+' '+awarded.c.n)}</span><br><span>Стоимость 🍬 ${fmt(awarded.c.p)}</span>`;
+   $('#csellvalue').textContent=fmt(resale);$('#cchoice').hidden=false;$('#copen').disabled=true;$('#copen').textContent='ПРЕДМЕТ ВЫПАЛ';$('#cback').disabled=true;rInv();
+  }else{$('#copen').disabled=false}
+  caseDropSound(win);if(pr>0)celebrate(win.p,pr);else if(win.p>=1500)medSound();else lose();
+  if(autoKeep){
+   Promise.resolve(pendingCaseItem?finishCaseChoice('keep'):null).finally(()=>{
+    $('#cgrid').hidden=false;$('#cview').hidden=true;document.body.classList.remove('case-page-open');
+   });
+  }
+ };
+ activeCaseRollAbort=()=>completeCaseRoll(true);
+ caseRollTimeout=setTimeout(()=>completeCaseRoll(false),ACC.settings.quickOpen?700:3600)};
 const invHTML=S=>INV.length?INV.map(o=>card(o.c,'',`data-u='${o.u}'`)).join(''):"<p class='mut'>Пусто. Открой кейс!</p>";
 function bindSel(el,S,cb){el.querySelectorAll('.ci').forEach(d=>{const u=+d.dataset.u;d.classList.toggle('sel',S.has(u));d.onclick=()=>{S.has(u)?S.delete(u):S.add(u);d.classList.toggle('sel');cb()}})}
 function rInv(){const el=$('#igrid');SEL.forEach(u=>{if(!INV.some(o=>o.u==u))SEL.delete(u)});if(!ACC)return;const q=($('#invSearch')?.value||'').trim().toLowerCase(),filter=$('#invFilter')?.value||'all',sort=$('#invSort')?.value||'new';let rows=INV.filter(o=>o.c.n.toLowerCase().includes(q));if(filter==='favorite')rows=rows.filter(o=>(ACC.favorites||[]).includes(o.u));if(filter==='locked')rows=rows.filter(o=>(ACC.lockedItems||[]).includes(o.u));if(filter==='dessert')rows=rows.filter(o=>o.c.t.includes('d'));rows.sort((a,b)=>sort==='high'?b.c.p-a.c.p:sort==='low'?a.c.p-b.c.p:sort==='name'?a.c.n.localeCompare(b.c.n,'ru'):b.u-a.u);el.innerHTML=rows.length?rows.map(o=>card(o.c,`${(ACC.favorites||[]).includes(o.u)?'★ Избранное · ':''}${(ACC.lockedItems||[]).includes(o.u)?'🔒 Защищён':'Нажми, чтобы выбрать'}`,`data-u='${o.u}'`)).join(''):"<p class='mut'>Ничего не найдено.</p>";bindSel(el,SEL,iSum);iSum();$('#invFav').textContent=SEL.size?'☆ Добавить/убрать избранное':'☆ В избранное';$('#invLock').textContent=SEL.size?'🔒 Защитить/снять':'🔒 Защитить'}
