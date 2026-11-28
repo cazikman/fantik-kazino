@@ -1660,18 +1660,37 @@ function uInfo(){
 }
 $('#ugo').onclick=async()=>{ac();if(ubusy)return;const v=val(USEL);if(!v||!TG){toast('Выбери конфеты и цель');return}
  const T=TG,needle=$('#upgradeNeedle'),gauge=$('#upgradeGauge');let r,ch,serverResult=null,needleAnimation=null;ubusy=true;if(gauge)gauge.classList.add('spinning');$('#ugo').disabled=true;
- if(authUser){try{serverResult=await cloudRpc('fantik_upgrade_candies',{p_item_instance_ids:[...USEL],p_target_item_id:T.id,p_request_id:crypto.randomUUID()});r=Number(serverResult.roll);ch=Number(serverResult.chance);}catch(e){ubusy=false;if(needleAnimation)needleAnimation.cancel();if(needle)needle.style.transform='rotate(0deg)';if(gauge)gauge.classList.remove('spinning');uInfo();toast('Сервер не выполнил апгрейд: '+e.message);return}}
+ if(authUser){try{serverResult=await cloudRpc('fantik_upgrade_candies',{p_item_instance_ids:[...USEL],p_target_item_id:T.id,p_request_id:crypto.randomUUID()});ch=Number(serverResult.chance);r=Number(serverResult.roll);if(Number.isFinite(r)&&r>=0&&r<=1&&ch>1)r*=100;if(!Number.isFinite(ch)||!Number.isFinite(r))throw new Error('Сервер вернул некорректный шанс или результат прокрутки');ch=Math.max(0,Math.min(100,ch));r=((r%100)+100)%100;if(gauge)gauge.style.setProperty('--chance',ch+'%');const chanceLabel=$('#upgradeChance');if(chanceLabel)chanceLabel.textContent=ch.toFixed(1)+'%';}catch(e){ubusy=false;if(needleAnimation)needleAnimation.cancel();if(needle)needle.style.transform='rotate(0deg)';if(gauge)gauge.classList.remove('spinning');uInfo();toast('Сервер не выполнил апгрейд: '+e.message);return}}
  else{ch=Math.min(95,v/T.p*95+(ACC?.upgrades?.luck||0));r=rnd()*100;}
- // The needle makes several full turns, then eases to the exact roll returned by the server (0–100).
- const finalAngle=((Number(r)||0)%100)*3.6;
+ // Randomized visual spin: speed profile and number of turns vary, but the final angle is always the exact server roll.
+ const normalizedRoll=((Number(r)||0)%100+100)%100;
+ const finalAngle=normalizedRoll*3.6;
+ const spinTurns=3+Math.floor(Math.random()*6); // 3–8 full turns
+ const spinDuration=3400+Math.floor(Math.random()*2601); // 3.4–6.0 seconds
+ const totalAngle=spinTurns*360+finalAngle;
  if(needle){
+  needleAnimation?.cancel();
+  needle.style.transition='none';
   needle.style.transform='rotate(0deg)';void needle.offsetWidth;
   if(typeof needle.animate==='function'){
-   needleAnimation=needle.animate([{transform:'rotate(0deg)',offset:0},{transform:'rotate(1440deg)',offset:.62,easing:'cubic-bezier(.18,.72,.25,1)'},{transform:`rotate(${1440+finalAngle}deg)`,offset:1,easing:'cubic-bezier(.12,.75,.18,1)'}],{duration:3900,fill:'forwards'});
+   const fastPoint=.16+Math.random()*.12;
+   const coastPoint=.68+Math.random()*.12;
+   const earlyAngle=totalAngle*(.18+Math.random()*.08);
+   const coastAngle=totalAngle*(.78+Math.random()*.08);
+   needleAnimation=needle.animate([
+    {transform:'rotate(0deg)',offset:0,easing:'cubic-bezier(.2,.7,.25,1)'},
+    {transform:`rotate(${earlyAngle}deg)`,offset:fastPoint,easing:'cubic-bezier(.15,.85,.25,1)'},
+    {transform:`rotate(${coastAngle}deg)`,offset:coastPoint,easing:'cubic-bezier(.25,.65,.3,1)'},
+    {transform:`rotate(${totalAngle}deg)`,offset:1,easing:'cubic-bezier(.08,.72,.16,1)'}
+   ],{duration:spinDuration,fill:'forwards'});
    needleAnimation.onfinish=()=>{needle.style.transform=`rotate(${finalAngle}deg)`;needleAnimation=null};
-  }else{needle.style.transition='transform 3.9s cubic-bezier(.12,.75,.18,1)';needle.style.transform=`rotate(${1440+finalAngle}deg)`;setTimeout(()=>{needle.style.transition='none';needle.style.transform=`rotate(${finalAngle}deg)`},3950)}
+  }else{
+   needle.style.transition=`transform ${spinDuration}ms cubic-bezier(.08,.72,.16,1)`;
+   needle.style.transform=`rotate(${totalAngle}deg)`;
+   setTimeout(()=>{needle.style.transition='none';needle.style.transform=`rotate(${finalAngle}deg)`},spinDuration+50);
+  }
  }
- setTimeout(async()=>{if(authUser){try{await refreshEconomy()}catch(e){toast('Не удалось обновить инвентарь: '+e.message)}}else INV=INV.filter(o=>!USEL.has(o.u));USEL.clear();ubusy=false;TG=null;if(gauge)gauge.classList.remove('spinning');if(needle)needle.style.filter=serverResult?(serverResult.success?'drop-shadow(0 0 5px #62ffb2)':'drop-shadow(0 0 5px #ff7189)'):'';ACC.stats=ACC.stats||{};const success=serverResult?!!serverResult.success:r<ch;if(success){ACC.stats.upgradesWon=(ACC.stats.upgradesWon||0)+1; if(!authUser)giveItem(T);addXP(45);recordAction('upgrade','Улучшение до '+T.n,T.p);publishActivity(crypto.randomUUID(),'upgrade','успешно улучшил конфету','Улучшение до '+T.n,T.p,null,T);celebrate(T.p,T.p-v);toast('✅ Апгрейд удался: '+T.n)}else{ACC.stats.upgradesLost=(ACC.stats.upgradesLost||0)+1;addXP(8);recordAction('upgrade','Неудачный апгрейд',0);lose();toast('❌ Не повезло, конфеты сгорели')}rUp();save()},4200)};
+ setTimeout(async()=>{if(authUser){try{await refreshEconomy()}catch(e){toast('Не удалось обновить инвентарь: '+e.message)}}else INV=INV.filter(o=>!USEL.has(o.u));USEL.clear();ubusy=false;TG=null;if(gauge)gauge.classList.remove('spinning');if(needle)needle.style.filter=serverResult?(serverResult.success?'drop-shadow(0 0 5px #62ffb2)':'drop-shadow(0 0 5px #ff7189)'):'';ACC.stats=ACC.stats||{};const success=serverResult?!!serverResult.success:normalizedRoll<ch;if(success){ACC.stats.upgradesWon=(ACC.stats.upgradesWon||0)+1; if(!authUser)giveItem(T);addXP(45);recordAction('upgrade','Улучшение до '+T.n,T.p);publishActivity(crypto.randomUUID(),'upgrade','успешно улучшил конфету','Улучшение до '+T.n,T.p,null,T);celebrate(T.p,T.p-v);toast('✅ Апгрейд удался: '+T.n)}else{ACC.stats.upgradesLost=(ACC.stats.upgradesLost||0)+1;addXP(8);recordAction('upgrade','Неудачный апгрейд',0);lose();toast('❌ Не повезло, конфеты сгорели')}rUp();save()},spinDuration+300)};
 const TH={cases:()=>{if(!cbusy){rCases();if(pendingCaseItem){$('#cgrid').hidden=true;$('#cview').hidden=false;$('#cchoice').hidden=false}else{$('#cgrid').hidden=false;$('#cview').hidden=true}}},inv:rInv,up:()=>{rUp();renderAccountUpgrades();},shop:renderShop,profile:renderProfile,admin:renderAdmin};
 $$('.tab').forEach(b=>b.addEventListener('click',()=>TH[b.dataset.t]&&TH[b.dataset.t]()));
 /* ===== боты: «живой» сайт ===== */
