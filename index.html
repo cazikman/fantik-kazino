@@ -1097,12 +1097,14 @@ header>.bal{grid-area:balance;white-space:nowrap}
    <div class="admin-collection-schedule"><label>Начало публикации<input id="adminCollectionStartsAt" type="datetime-local"></label><label>Окончание события<input id="adminCollectionEndsAt" type="datetime-local"></label></div>
    <p class="mut">Оставь даты пустыми, чтобы коллекция работала без расписания. Будущие события появятся с таймером, завершённые останутся в архиве.</p>
    <label>Фон карточки коллекции (только WEBP)<input id="adminCollectionImage" type="file" accept="image/webp,.webp"></label>
-   <p class="mut">Загрузи WEBP любого размера — сайт автоматически обрежет изображение по центру до формата 16:9 и подготовит оптимизированный фон.</p>
+   <p class="mut">Загрузи WEBP любого размера — сайт автоматически обрежет изображение по центру до формата 16:9 и подготовит оптимизированный фон карточки.</p>
    <input id="adminCollectionImageUrl" type="hidden" value=""><img id="adminCollectionImagePreview" class="admin-image-preview" alt="Предпросмотр фона коллекции" hidden>
    <div class="admin-collection-visual-controls">
     <label>Яркость фонового изображения <strong><output id="adminCollectionImageOpacityValue">72%</output></strong><input id="adminCollectionImageOpacity" type="range" min="0" max="100" step="1" value="72"></label>
-    <label>Затемнение карточки <strong><output id="adminCollectionShadeValue">16%</output></strong><input id="adminCollectionShade" type="range" min="0" max="75" step="1" value="16"></label>
-    <p class="mut">Настройки применяются ко всей карточке коллекции: заголовку и всем кейсам внутри. Чем меньше затемнение, тем ярче фон.</p>
+    <label>Затемнение фона <strong><output id="adminCollectionShadeValue">16%</output></strong><input id="adminCollectionShade" type="range" min="0" max="75" step="1" value="16"></label>
+    <label>Цвет коллекции <strong><output id="adminCollectionColorValue">#8066B6</output></strong><input id="adminCollectionColor" type="color" value="#8066b6"></label>
+    <p class="mut">Цвет задаёт контур всей карточки коллекции и фон карточек кейсов внутри неё.</p>
+    <p class="mut">Яркость и затемнение влияют только на фоновое изображение карточки коллекции. Цвет коллекции меняет контур общей карточки и фон карточек кейсов.</p>
    </div>
    <div class="admin-collection-preview-wrap">
     <div class="admin-collection-preview-head"><b>Предпросмотр всей карточки</b><span class="mut" id="adminCollectionPreviewCount">Кейсы из коллекции</span></div>
@@ -1668,7 +1670,7 @@ function rCases(){
     const timer=timerTarget?`<span class="collection-event-countdown" data-event-countdown="${escHtml(k.collectionId)}" data-target="${escHtml(timerTarget)}">${collectionCountdownText(timerTarget)}</span>`:'';
     const archiveNote=state==='archived'?' · Кейсы доступны только для просмотра':state==='disabled'?' · Открытие временно недоступно':'';
     const eventBadge=hasSchedule?`<span class="collection-event-state ${stateClass}">${title} ${timer}</span>`:'';
-    const visual=decodeCollectionCover(k.collectionCover||'');cards+=`<section class="collection-shell" style="${collectionVisualStyle(visual.imageOpacity,visual.shade)}">${visual.url?`<img class="collection-shell-backdrop" src="${escHtml(visual.url)}" alt="" loading="lazy" decoding="async">`:''}<div class="collection-shell-shade"></div><div class="collection-shell-content"><div class="cases-heading collection-cases-heading"><div class="collection-heading-copy"><span class="cases-kicker">КОЛЛЕКЦИЯ КЕЙСОВ</span><h2>${escHtml(k.collectionName||'Коллекция')}</h2><p>${escHtml(k.collectionDescription||'Подборка кейсов')}</p>${eventBadge}${archiveNote?`<p class="collection-archive-note">${archiveNote}</p>`:''}</div></div><div class="collection-case-grid">`;
+    const visual=decodeCollectionCover(k.collectionCover||'');const backdrop=visual.url?`<img class="collection-shell-backdrop" src="${escHtml(visual.url)}" alt="" loading="lazy" decoding="async"><span class="collection-shell-shade"></span>`:'';cards+=`<section class="collection-shell" style="${collectionVisualStyle(visual.imageOpacity,visual.shade,visual.color)}">${backdrop}<div class="collection-shell-content"><div class="cases-heading collection-cases-heading"><div class="collection-heading-copy"><span class="cases-kicker">КОЛЛЕКЦИЯ КЕЙСОВ</span><h2>${escHtml(k.collectionName||'Коллекция')}</h2><p>${escHtml(k.collectionDescription||'Подборка кейсов')}</p>${eventBadge}${archiveNote?`<p class="collection-archive-note">${archiveNote}</p>`:''}</div></div><div class="collection-case-grid">`;
     insideCollection=true;
    }
    lastCollection=k.collectionId||'';
@@ -2624,25 +2626,29 @@ $('#adminCaseCancel').onclick=resetAdminCaseForm;
 $('#adminCaseForm').addEventListener('submit',async e=>{e.preventDefault();if(!IS_ADMIN)return;const status=$('#adminCaseStatus'),items=[...ADMIN_EDIT_ITEMS.entries()].map(([item_id,v])=>({item_id,weight:Number(v.weight)}));if(items.length<2){status.textContent='Выбери минимум два предмета.';return}if(items.some(x=>x.weight<=0)){status.textContent='Вес каждого выбранного предмета должен быть больше нуля.';return}status.textContent='Сохраняю кейс…';try{let imageUrl=$('#adminCaseImageUrl').value;const uploaded=await uploadAdminImage('#adminCaseImage','cases');if(uploaded)imageUrl=uploaded;const payload={p_case_name:$('#adminCaseName').value.trim(),p_base_price:Number($('#adminCasePrice').value),p_case_emoji:$('#adminCaseEmoji').value.trim()||'📦',p_case_rarity:$('#adminCaseRarity').value,p_case_skin:$('#adminCaseSkin').value,p_case_description:$('#adminCaseDesc').value.trim(),p_item_weights:items,p_image_url:imageUrl||null,p_collection_id:$('#adminCaseCollection').value||null};let result;if($('#adminCaseId').value){payload.p_case_id=$('#adminCaseId').value;result=await cloudRpc('fantik_admin_update_case',payload);status.textContent='✅ Кейс «'+result.case_name+'» обновлён.';}else{result=await cloudRpc('fantik_admin_create_case',{p_case_name:payload.p_case_name,p_base_price:payload.p_base_price,p_case_emoji:payload.p_case_emoji,p_case_rarity:payload.p_case_rarity,p_case_skin:payload.p_case_skin,p_case_description:payload.p_case_description,p_item_weights:items});payload.p_case_id=result.case_id;await cloudRpc('fantik_admin_update_case',payload);status.textContent='✅ Кейс «'+result.case_name+'» создан.';}resetAdminCaseForm();await loadCustomCases();await Promise.all([refreshAdminCases(),refreshAdminCollections()]);}catch(err){status.textContent='❌ '+err.message}});
 $('#adminCaseList').addEventListener('click',async e=>{const toggle=e.target.closest('[data-case-toggle]'),edit=e.target.closest('[data-case-edit]'),dup=e.target.closest('[data-case-duplicate]'),del=e.target.closest('[data-case-delete]');if(!IS_ADMIN)return;try{if(toggle){await cloudRpc('fantik_admin_set_case_enabled',{p_case_id:toggle.dataset.caseToggle,p_is_enabled:toggle.dataset.enabled==='true'});await Promise.all([refreshAdminCases(),loadCustomCases()]);toast('Статус кейса обновлён');}else if(edit){const rows=await cloudRpc('fantik_admin_list_cases',{});const row=rows.find(x=>x.case_id===edit.dataset.caseEdit);if(row)editAdminCase(row);}else if(dup){if(!confirm('Создать копию этого кейса?'))return;await cloudRpc('fantik_admin_duplicate_case',{p_case_id:dup.dataset.caseDuplicate});await Promise.all([refreshAdminCases(),loadCustomCases()]);toast('Кейс продублирован');}else if(del){if(!confirm('Физически удалить кейс? Он исчезнет из каталога, а связанные предметы кейса будут удалены. История открытий сохранится. Это действие необратимо.'))return;await cloudRpc('fantik_admin_delete_case',{p_case_id:del.dataset.caseDelete});await Promise.all([refreshAdminCases(),loadCustomCases()]);toast('Кейс полностью удалён');}}catch(err){toast('Ошибка: '+err.message)}});
 $('#adminCollectionImage').addEventListener('change',async()=>{const f=$('#adminCollectionImage').files?.[0],im=$('#adminCollectionImagePreview');if(!f){im.hidden=true;return}if(f.type!=='image/webp'){im.hidden=true;toast('Выбери изображение в формате WEBP');return}try{const bitmap=await createImageBitmap(f),ratio=16/9;let sx=0,sy=0,sw=bitmap.width,sh=bitmap.height;if(bitmap.width/bitmap.height>ratio){sw=Math.round(bitmap.height*ratio);sx=Math.round((bitmap.width-sw)/2)}else{sh=Math.round(bitmap.width/ratio);sy=Math.round((bitmap.height-sh)/2)}const c=document.createElement('canvas');c.width=800;c.height=450;c.getContext('2d').drawImage(bitmap,sx,sy,sw,sh,0,0,800,450);bitmap.close();const blob=await new Promise(resolve=>c.toBlob(resolve,'image/webp',.86));if(blob){if(im.dataset.previewUrl)URL.revokeObjectURL(im.dataset.previewUrl);im.dataset.previewUrl=URL.createObjectURL(blob);im.src=im.dataset.previewUrl;im.hidden=false;updateAdminCollectionPreview()}}catch(err){im.hidden=true;toast('Не удалось прочитать изображение WEBP')}});
-const COLLECTION_VISUAL_DEFAULTS={imageOpacity:72,shade:16};
+const COLLECTION_VISUAL_DEFAULTS={imageOpacity:100,shade:0,color:'#8066b6'};
 function decodeCollectionCover(raw){
  const value=String(raw||'');const marker='#fcfg=';
  const at=value.indexOf(marker);
- if(at<0)return {url:value,imageOpacity:COLLECTION_VISUAL_DEFAULTS.imageOpacity,shade:COLLECTION_VISUAL_DEFAULTS.shade};
+ if(at<0)return {url:value,imageOpacity:COLLECTION_VISUAL_DEFAULTS.imageOpacity,shade:COLLECTION_VISUAL_DEFAULTS.shade,color:COLLECTION_VISUAL_DEFAULTS.color};
  let cfg={};try{cfg=JSON.parse(decodeURIComponent(value.slice(at+marker.length)))}catch(_){}
- return {url:value.slice(0,at),imageOpacity:Math.max(0,Math.min(100,Number(cfg.i??COLLECTION_VISUAL_DEFAULTS.imageOpacity))),shade:Math.max(0,Math.min(75,Number(cfg.s??COLLECTION_VISUAL_DEFAULTS.shade)))};
+ const color=/^#[0-9a-f]{6}$/i.test(String(cfg.c||''))?String(cfg.c):COLLECTION_VISUAL_DEFAULTS.color;
+ return {url:value.slice(0,at),imageOpacity:Math.max(0,Math.min(100,Number(cfg.i??COLLECTION_VISUAL_DEFAULTS.imageOpacity))),shade:Math.max(0,Math.min(75,Number(cfg.s??COLLECTION_VISUAL_DEFAULTS.shade))),color};
 }
-function encodeCollectionCover(raw,imageOpacity,shade){
- const url=decodeCollectionCover(raw).url;if(!url)return '';
- const cfg={i:Math.max(0,Math.min(100,Number(imageOpacity)||0)),s:Math.max(0,Math.min(75,Number(shade)||0))};
+function encodeCollectionCover(raw,imageOpacity,shade,color){
+ const url=decodeCollectionCover(raw).url;
+ const cfg={i:Math.max(0,Math.min(100,Number(imageOpacity)||0)),s:Math.max(0,Math.min(75,Number(shade)||0)),c:/^#[0-9a-f]{6}$/i.test(String(color||''))?String(color):COLLECTION_VISUAL_DEFAULTS.color};
  return url+'#fcfg='+encodeURIComponent(JSON.stringify(cfg));
 }
-function collectionVisualStyle(imageOpacity,shade){
- return `--collection-image-opacity:${Math.max(0,Math.min(100,Number(imageOpacity)||0))/100};--collection-shade:${Math.max(0,Math.min(75,Number(shade)||0))/100}`;
+function collectionVisualStyle(imageOpacity,shade,color){
+ const c=/^#[0-9a-f]{6}$/i.test(String(color||''))?String(color):COLLECTION_VISUAL_DEFAULTS.color;
+ return `--collection-image-opacity:${Math.max(0,Math.min(100,Number(imageOpacity)||0))/100};--collection-shade:${Math.max(0,Math.min(75,Number(shade)||0))/100};--collection-color:${c}`;
 }
 function updateAdminCollectionPreview(){
  const imageOpacity=Number($('#adminCollectionImageOpacity')?.value??COLLECTION_VISUAL_DEFAULTS.imageOpacity);
  const shade=Number($('#adminCollectionShade')?.value??COLLECTION_VISUAL_DEFAULTS.shade);
+ const color=$('#adminCollectionColor')?.value||COLLECTION_VISUAL_DEFAULTS.color;
+ $('#adminCollectionColorValue').textContent=color.toUpperCase();
  $('#adminCollectionImageOpacityValue').textContent=imageOpacity+'%';
  $('#adminCollectionShadeValue').textContent=shade+'%';
  const name=$('#adminCollectionName').value.trim()||'Название коллекции';
@@ -2653,13 +2659,13 @@ function updateAdminCollectionPreview(){
  const id=$('#adminCollectionId').value;
  let cases=Array.isArray(CS)?CS.filter(k=>String(k.collectionId||'')===String(id||'')).slice(0,10):[];
  if(!cases.length&&id){const row=ADMIN_COLLECTIONS.find(x=>String(x.collection_id)===String(id));if(row&&Array.isArray(row.case_ids))cases=row.case_ids.map(cid=>CS.find(k=>String(k.id)===String(cid))).filter(Boolean).slice(0,10);}
- const caseMarkup=cases.length?cases.map(k=>`<div class="cs"><span class="case-art ${k.custom?'custom-case-art':''}">${caseArtMarkup(k)}</span><b>${escHtml(k.n)}</b><small class="rarity">${escHtml(k.rarity||'ОБЫЧНЫЙ')}</small><small class="case-serial">КЕЙС · ${escHtml(k.serial||'—')}</small><span class="case-price"><b>🍬 ${fmt(casePrice(k))}</b></span></div>`).join(''):'<p class="mut">В этой коллекции пока нет загруженных кейсов. Предпросмотр покажет оформление заголовка и фона.</p>';
+ const caseMarkup=cases.length?cases.map(k=>`<div class="cs"><span class="case-art ${k.custom?'custom-case-art':''}">${caseArtMarkup(k)}</span><b>${escHtml(k.n)}</b><small class="rarity">${escHtml(k.rarity||'ОБЫЧНЫЙ')}</small><small class="case-serial">КЕЙС · ${escHtml(k.serial||'—')}</small><span class="case-price"><b>🍬 ${fmt(casePrice(k))}</b></span></div>`).join(''):'<p class="mut">В этой коллекции пока нет загруженных кейсов. Предпросмотр покажет оформление заголовка и карточки коллекции.</p>';
  const root=$('#adminCollectionFullPreview');
- root.innerHTML=`<section class="collection-shell" style="${collectionVisualStyle(imageOpacity,shade)}">${bg?`<img class="collection-shell-backdrop" src="${escHtml(bg)}" alt="">`:''}<div class="collection-shell-shade"></div><div class="collection-shell-content"><div class="cases-heading collection-cases-heading"><div class="collection-heading-copy"><span class="cases-kicker">КОЛЛЕКЦИЯ КЕЙСОВ</span><h2>${escHtml(name)}</h2><p>${escHtml(desc)}</p></div></div><div class="collection-case-grid">${caseMarkup}</div></div></section>`;
+ root.innerHTML=`<section class="collection-shell" style="${collectionVisualStyle(imageOpacity,shade,color)}">${bg?`<img class="collection-shell-backdrop" src="${escHtml(bg)}" alt=""><span class="collection-shell-shade"></span>`:''}<div class="collection-shell-content"><div class="cases-heading collection-cases-heading"><div class="collection-heading-copy"><span class="cases-kicker">КОЛЛЕКЦИЯ КЕЙСОВ</span><h2>${escHtml(name)}</h2><p>${escHtml(desc)}</p></div></div><div class="collection-case-grid">${caseMarkup}</div></div></section>`;
  $('#adminCollectionPreviewCount').textContent=cases.length?`${cases.length} кейсов в предпросмотре`:'Без кейсов';
 }
-['adminCollectionName','adminCollectionDesc','adminCollectionImageOpacity','adminCollectionShade'].forEach(id=>document.getElementById(id)?.addEventListener('input',updateAdminCollectionPreview));
-function resetAdminCollectionForm(){ $('#adminCollectionForm').reset();$('#adminCollectionId').value='';$('#adminCollectionImageUrl').value='';$('#adminCollectionImagePreview').hidden=true;$('#adminCollectionImageOpacity').value=COLLECTION_VISUAL_DEFAULTS.imageOpacity;$('#adminCollectionShade').value=COLLECTION_VISUAL_DEFAULTS.shade;$('#adminCollectionFormTitle').textContent='🗃️ Новая коллекция';$('#adminCollectionCancel').hidden=true;updateAdminCollectionPreview();}
+['adminCollectionName','adminCollectionDesc','adminCollectionImageOpacity','adminCollectionShade','adminCollectionColor'].forEach(id=>document.getElementById(id)?.addEventListener('input',updateAdminCollectionPreview));
+function resetAdminCollectionForm(){ $('#adminCollectionForm').reset();$('#adminCollectionId').value='';$('#adminCollectionImageUrl').value='';$('#adminCollectionImagePreview').hidden=true;$('#adminCollectionImageOpacity').value=COLLECTION_VISUAL_DEFAULTS.imageOpacity;$('#adminCollectionShade').value=COLLECTION_VISUAL_DEFAULTS.shade;$('#adminCollectionColor').value=COLLECTION_VISUAL_DEFAULTS.color;$('#adminCollectionFormTitle').textContent='🗃️ Новая коллекция';$('#adminCollectionCancel').hidden=true;updateAdminCollectionPreview();}
 $('#adminCollectionCancel').onclick=resetAdminCollectionForm;
 async function saveAdminCollectionOrderRow(x,sortOrder){
  return cloudRpc('fantik_admin_save_case_collection',{
@@ -2690,7 +2696,7 @@ $('#adminCollectionForm').addEventListener('submit',async e=>{
   if(startsAt&&endsAt&&endsAt<=startsAt)throw new Error('Окончание события должно быть позже начала');
   let cover=$('#adminCollectionImageUrl').value;
   const up=await uploadCollectionBackdrop();if(up)cover=up;
-  cover=encodeCollectionCover(cover,$('#adminCollectionImageOpacity').value,$('#adminCollectionShade').value);
+  cover=encodeCollectionCover(cover,$('#adminCollectionImageOpacity').value,$('#adminCollectionShade').value,$('#adminCollectionColor').value);
   const payload={
    p_collection_id:editingId,
    p_name:$('#adminCollectionName').value.trim(),
@@ -2753,7 +2759,7 @@ $('#adminCollectionList').addEventListener('click',async e=>{
    const toLocalInput=v=>{if(!v)return '';const d=new Date(v);if(Number.isNaN(d.getTime()))return '';const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())};
    $('#adminCollectionStartsAt').value=toLocalInput(x.starts_at);$('#adminCollectionEndsAt').value=toLocalInput(x.ends_at);
    const visual=decodeCollectionCover(x.cover_image_url||'');$('#adminCollectionImageUrl').value=visual.url;
-   $('#adminCollectionImageOpacity').value=visual.imageOpacity;$('#adminCollectionShade').value=visual.shade;
+   $('#adminCollectionImageOpacity').value=visual.imageOpacity;$('#adminCollectionShade').value=visual.shade;$('#adminCollectionColor').value=visual.color;
    const im=$('#adminCollectionImagePreview');im.src=visual.url;im.hidden=!visual.url;im.dataset.previewUrl='';updateAdminCollectionPreview();
    $('#adminCollectionFormTitle').textContent='✏️ Изменить коллекцию';$('#adminCollectionCancel').hidden=false;
    $('#adminCollectionForm').scrollIntoView({behavior:'smooth',block:'start'});
@@ -3091,7 +3097,7 @@ updateAdminCollectionPreview();
 
 /* Unified event collection card: one rounded frame contains its header and all case tiles. */
 #cgrid .collection-shell{grid-column:1/-1;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:10px;margin:5px 0 9px;padding:14px;border:1px solid #8066b6;border-radius:22px;background:linear-gradient(145deg,#21143b,#10172d);box-shadow:0 14px 34px #0007,inset 0 1px #ffffff20;}
-#cgrid #cgrid .collection-shell-backdrop{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;opacity:var(--collection-image-opacity,.72);filter:saturate(1.12) contrast(1.04);pointer-events:none;transition:opacity .15s;}
+#cgrid .collection-shell-backdrop{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;opacity:var(--collection-image-opacity,.72);filter:saturate(1.12) contrast(1.04);pointer-events:none;transition:opacity .15s;}
 #cgrid .collection-shell-shade{position:absolute;z-index:-1;inset:0;background:rgba(7,5,20,var(--collection-shade,.16));pointer-events:none;transition:background .15s;}
 #cgrid .collection-shell-content{position:relative;z-index:1;min-width:0;}
 #cgrid .collection-cases-heading{display:flex;align-items:center;min-height:0;margin:0 0 12px;padding:5px 7px;border:0;border-radius:0;background:transparent;box-shadow:none;}
@@ -3134,9 +3140,13 @@ updateAdminCollectionPreview();
 .admin-collection-full-preview .cs b{font-size:11px}
 .admin-collection-full-preview .cs small{font-size:9px}
 @media(max-width:600px){.admin-collection-full-preview .collection-case-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.admin-collection-full-preview .cs .case-art{height:92px;min-height:92px}}
-</style>
 
-</body></html>
+/* Collection background image lives inside the collection card; collection color = card outline + case tiles */
+#cgrid .collection-shell{border-color:var(--collection-color,#8066b6)!important;background:linear-gradient(145deg,#21143b,#10172d)!important}
+#cgrid .collection-shell .cs{background:linear-gradient(155deg,color-mix(in srgb,var(--collection-color,#8066b6) 25%,#151326),color-mix(in srgb,var(--collection-color,#8066b6) 12%,#090d1c))!important;border:1px solid color-mix(in srgb,var(--collection-color,#8066b6) 78%,#ffffff)!important;box-shadow:inset 0 1px #ffffff18,0 5px 14px #0005}
+.admin-collection-full-preview .collection-shell{border-color:var(--collection-color,#8066b6)!important}
+.admin-collection-full-preview .collection-shell .cs{background:linear-gradient(155deg,color-mix(in srgb,var(--collection-color,#8066b6) 25%,#151326),color-mix(in srgb,var(--collection-color,#8066b6) 12%,#090d1c))!important;border:1px solid color-mix(in srgb,var(--collection-color,#8066b6) 78%,#ffffff)!important}
+.admin-collection-visual-controls input[type=color]{width:58px!important;height:38px;padding:3px!important;cursor:pointer}
 
 /* Upgrade: clear chance track and clean dial (no decorative spinning pin) */
 .upgrade-legacy{display:block!important;width:100%;height:14px;margin:0 0 2px;border:1px solid #715a98;border-radius:20px;background:#211632;overflow:hidden;position:relative;box-shadow:inset 0 2px 5px #0009}
@@ -3147,3 +3157,6 @@ updateAdminCollectionPreview();
 .upgrade-gauge:before{inset:12px;background:radial-gradient(circle at 50% 35%,#302052,#100a20 75%);border:1px solid #b18bff;box-shadow:inset 0 0 18px #000b}
 .upgrade-gauge.spinning{filter:drop-shadow(0 0 12px #a77aff66)}
 .upgrade-gauge.spinning:after{animation:none}
+</style>
+
+</body></html>
