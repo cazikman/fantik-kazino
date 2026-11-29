@@ -16,7 +16,9 @@ if(has||/access_token=/.test(h)){d.classList.add('auth-restoring');setTimeout(wi
 :root{color-scheme:dark;--bg:#0b0524;--card:#1a0f3d;--tx:#fff;--mut:#b7a8e8;--ac:#ffd400;--red:#e11d48;--blk:#2b2f45;--grn:#16a34a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+html{background:var(--bg)}
+body{position:relative;isolation:isolate;margin:0;background:transparent;color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(180deg,rgba(11,5,36,.22),rgba(11,5,36,.38)),url("https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/backgrounds/casino-club.webp");background-position:center;background-size:cover;background-repeat:no-repeat;filter:brightness(1.12)}
 header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;flex-wrap:wrap}
 .logo{display:flex;align-items:center;flex:0 1 auto;min-width:0}.logo img{display:block;width:clamp(250px,30vw,340px);max-width:55vw;max-height:100px;height:auto;object-fit:contain}
 .bal{font-size:22px;font-weight:800;background:var(--card);padding:6px 14px;border-radius:30px;border:2px solid var(--ac)}
@@ -899,13 +901,6 @@ html.auth-restoring #bootSplash{position:fixed;inset:0;z-index:300;display:grid;
 @media(prefers-reduced-motion:reduce){#bootSplash i{animation-duration:2.4s}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<style id="fantik-futuristic-club-background-v1">
-/* Декоративный фон футуристического клуба. Игровые элементы остаются обычным HTML. */
-html,body{background-color:#0b0524!important}
-body{background-image:linear-gradient(180deg,rgba(8,5,27,.72),rgba(8,5,27,.88)),url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/backgrounds/casino-club.webp');background-position:center top;background-repeat:no-repeat;background-size:cover;background-attachment:fixed}
-@media(max-width:700px){body{background-size:auto 100vh;background-attachment:scroll;background-position:center top}}
-</style>
 </head>
 <body>
 <div id="bootSplash" role="status" aria-live="polite"><i></i><span>Входим в аккаунт…</span></div>
