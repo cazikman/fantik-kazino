@@ -3424,6 +3424,19 @@ updateAdminCollectionPreview();
 #cbatch{display:grid;gap:10px;padding:16px;text-align:center;border:1px solid #8b70c9;border-radius:18px;background:radial-gradient(ellipse at 50% 0%,#8b70c933,transparent 62%),linear-gradient(145deg,#21143e,#100b24 75%);margin:10px 0}
 #cbatch[hidden]{display:none}
 #cbatch .grid{max-height:380px;overflow:auto;margin:0}
+
+/* FUTURISTIC CLUB — restrained cyan neon polish (visual only) */
+:root{--club-cyan:#65e8ff;--club-cyan-soft:rgba(70,220,255,.22)}
+nav .tab{border:1px solid rgba(115,91,170,.45);transition:box-shadow .2s,border-color .2s,filter .2s,transform .2s}
+nav .tab.on{border-color:rgba(101,232,255,.72);box-shadow:0 0 0 1px rgba(101,232,255,.12),0 0 13px rgba(65,210,255,.24),inset 0 0 12px rgba(65,210,255,.10);filter:saturate(1.08)}
+button{transition:box-shadow .18s,border-color .18s,filter .18s,transform .18s}
+button:not(:disabled):hover{box-shadow:0 0 0 1px rgba(101,232,255,.28),0 0 15px rgba(65,210,255,.18);filter:brightness(1.08)}
+button:focus-visible,.tab:focus-visible{outline:2px solid var(--club-cyan);outline-offset:3px;box-shadow:0 0 0 4px rgba(101,232,255,.16),0 0 18px rgba(65,210,255,.25)}
+.bal{box-shadow:0 0 16px rgba(255,212,0,.12),0 0 20px rgba(65,210,255,.08)}
+.ctl,.progress-panel,.admin-card,.about-card{box-shadow:0 8px 26px rgba(0,0,0,.22),0 0 18px rgba(65,210,255,.055)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:rgba(101,232,255,.8)!important;box-shadow:0 0 0 3px rgba(101,232,255,.12),0 0 16px rgba(65,210,255,.16)}
+@media(hover:none){button:not(:disabled):hover{box-shadow:none;filter:none}}
+@media(prefers-reduced-motion:reduce){nav .tab,button{transition:none}}
 </style>
 
 </body></html>
