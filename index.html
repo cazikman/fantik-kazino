@@ -1213,7 +1213,7 @@ const rubLabel=n=>`≈ ${rub(n)} ₽`;
 let bal=1200,muted=false,AC,dest=null,bus=null;
 function setBal(d){if(authUser){toast('Баланс изменяется только сервером.');return false}bal=Math.max(0,Math.floor(bal+d));$("#bal").textContent=fmt(bal);$("#balRub").textContent=rubLabel(bal);if(typeof ME!=="undefined"&&ME)queueSave();return true}
 let tt,toastQueue=[],toastBusy=false;function toast(t){const e=$("#toast");if(!e)return;toastQueue.push(String(t));if(toastBusy)return;const show=()=>{const msg=toastQueue.shift();if(!msg){toastBusy=false;e.classList.remove("on");return}toastBusy=true;const bad=/ошиб|не удалось|не хватает|запрещ|недоступ|проиграл|сгорел/i.test(msg),good=/успеш|получен|продано|сохранен|включен|выиграл/i.test(msg);e.dataset.kind=bad?"error":good?"success":"info";e.textContent=(bad?"⚠  ":good?"✓  ":"✦  ")+msg;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>{e.classList.remove("on");setTimeout(show,180)},2800)};show()}
-function chip(id,t,c){const s=document.createElement("span");s.className="chip "+c;s.textContent=t;$(id).prepend(s);while($(id).children.length>14)$(id).lastChild.remove()}
+function chip(id,t,c){const s=document.createElement("span");s.className="chip "+c;s.textContent=t;$(id).prepend(s);while($(id).children.length>14)$(id).lastChild.remove();saveRoundHistory()}
 /* ---------- audio ---------- */
 function ac(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}
 addEventListener("pointerdown",()=>ac());
@@ -1357,7 +1357,7 @@ function rloop(frameNow){
 }
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){if(R.rafId){cancelAnimationFrame(R.rafId);R.rafId=0}}
- else if(R.on){R.lastPoll=0;startRocketLoop();if(authUser&&R.serverRoundId)pollCloudRocket()}
+ else{if(R.on){R.lastPoll=0;startRocketLoop();if(authUser&&R.serverRoundId)pollCloudRocket()}rocketWatchdog()}
 });
 async function cash(m){
  if(authUser&&R.serverRoundId){
@@ -1393,7 +1393,7 @@ async function cash(m){
 }
 async function pollCloudRocket(){
  if(!authUser||!R.on||!R.serverRoundId||R.pollBusy)return;
- const roundId=R.serverRoundId;R.pollBusy=true;
+ const roundId=R.serverRoundId;R.pollBusy=true;R.pollAt=Date.now();
  try{
   const state=await cloudRpc('fantik_rocket_status',{p_round_id:roundId});
   if(!R.on||R.serverRoundId!==roundId)return;
@@ -1435,9 +1435,9 @@ function rcrash(){
  R.m=Math.max(1,Math.min(1000,Number(R.crash)||1));R.crash=R.m;R.t=Math.log(R.crash)/.15;R.serverT=R.t;R.serverSyncMono=performance.now();
  if(!R.cashed){ACC.pendingRocket=null;recordAction('rocket','Ракета упала',0);addXP(3);save()}else ACC.pendingRocket=null;
  botEnd();$('#mult').textContent=R.crash.toFixed(2)+'x';$('#mult').classList.add('dead');draw(R.t,R.m,true);
- const st=$('#stage');st.classList.remove('boom');void st.offsetWidth;st.classList.add('boom');if(!$('#rocket').hidden){noise(.6,.3);tone(300,.6,'sawtooth',.15,0,40);}
+ const st=$('#stage');st.classList.remove('boom');void st.offsetWidth;st.classList.add('boom');if(!$('#rocket').hidden&&!document.hidden){noise(.6,.3);tone(300,.6,'sawtooth',.15,0,40);}
  chip('#rhist',R.crash.toFixed(2)+'x',R.crash<2?'lo':R.crash<10?'mid':'hi');
- if(R.bet>0&&!R.cashed){$('#rmsg').textContent='💥 Улетела на '+R.crash.toFixed(2)+'x. −'+fmt(R.bet)+' 🍬';if(!$('#rocket').hidden)lose()}
+ if(R.bet>0&&!R.cashed){$('#rmsg').textContent='💥 Улетела на '+R.crash.toFixed(2)+'x. −'+fmt(R.bet)+' 🍬';if(!$('#rocket').hidden&&!document.hidden)lose()}
  else $('#rmsg').textContent='Раунд завершён на '+R.crash.toFixed(2)+'x';
  $('#rgo').classList.remove('pulse');$('#rgo').disabled=false;$('#rgo').textContent=AUTO_ROUND_MODE?'ПРИЁМ СТАВОК…':'СТАРТ 🚀';
  if(AUTO_ROUND_MODE){AUTO_ROCKET.phase='intermission';AUTO_ROCKET.endsAt=Date.now()+3500;AUTO_ROCKET.queuedBet=0;}
@@ -1531,7 +1531,7 @@ async function autoDoubleSpin(){
   $('#dgo').textContent='КРУТИТСЯ…';strip.style.transition='transform 3.2s cubic-bezier(.12,.6,.1,1)';setPos(108+o,j,true);playDoubleSpinAudio();
   setTimeout(()=>{
    setPos(12+o,j,false);dbEnd(winning);
-   if(total>0)settleDouble(round,false);else{D.b={b:0,g:0,y:0};D.busy=false;D.current=null;upB();$('#dmult').hidden=true}
+   if(total>0)settleDouble(round,false);else{D.b={b:0,g:0,y:0};D.busy=false;D.current=null;upB();$('#dmult').hidden=true;chip('#dhist',D_COLORS[winning].mark,winning)}
    AUTO_DOUBLE.phase='intermission';AUTO_DOUBLE.endsAt=Date.now()+2800;$('#dgo').disabled=true;$('#dgo').textContent='СЛЕДУЮЩИЙ РАУНД…';
   },3400);
  }catch(e){
@@ -2087,7 +2087,7 @@ for(let i=0;i<5;i++){RB.push(mkBot(RB));const b=mkBot(DB);b.c=dc();DB.push(b)}
 
 async function startAutoRocketRound(bet,now){
  if(AUTO_ROCKET.launching)return;
- AUTO_ROCKET.launching=true;
+ AUTO_ROCKET.launching=true;AUTO_ROCKET.launchAt=Date.now();
  try{
   let serverRoundId=null,startedAt=now,startingBalance=bal;
   const crash=authUser&&bet>0?1000:Math.max(1,Math.min(1000,Math.floor(97/(1-rnd()))/100));
@@ -2115,6 +2115,41 @@ async function startAutoRocketRound(bet,now){
   toast('Ракета не запущена: '+e.message);
  }finally{AUTO_ROCKET.launching=false;}
 }
+/* Сторож ракеты: работает и при свёрнутой вкладке, лечит зависшие запросы и «застрявший» раунд */
+async function recoverStuckRocket(){
+ if(R.recovering)return;R.recovering=true;
+ try{
+  const st=await refreshEconomy();
+  if(!R.on)return;
+  if(st?.active_rocket?.round_id&&st.active_rocket.round_id===R.serverRoundId){R.pollBusy=false;R.lastPoll=0;R.lastServerSync=Date.now();R.syncStale=false;pollCloudRocket()}
+  else if(R.serverRoundId){R.cashed=true;R.crash=Math.max(1,R.m||1);toast('Раунд ракеты завершился, пока не было связи. Баланс обновлён с сервера.');rcrash()}
+ }catch(e){console.warn('Rocket recovery:',e.message);R.lastServerSync=Date.now()-30000}
+ finally{R.recovering=false}
+}
+function rocketWatchdog(){
+ if(!AUTO_ROUND_MODE||!ME)return;
+ const now=Date.now();
+ if(AUTO_ROCKET.launching&&AUTO_ROCKET.launchAt&&now-AUTO_ROCKET.launchAt>25000)AUTO_ROCKET.launching=false;
+ if(R.on){
+  AUTO_ROCKET.stuckSince=0;
+  if(authUser&&R.serverRoundId){
+   if(R.pollBusy&&R.pollAt&&now-R.pollAt>25000)R.pollBusy=false;
+   if(!R.pollBusy&&now-(R.lastPoll||0)>=Math.max(R.pollDelay||1000,2000)){R.lastPoll=now;pollCloudRocket()}
+   if(now-(R.lastServerSync||now)>45000)recoverStuckRocket();
+  }else{
+   const crashTime=Math.log(Math.max(1,Number(R.crash)||1))/.15;
+   if((performance.now()-R.t0)/1000>=crashTime+.3){rcrash();return}
+  }
+  if(!document.hidden&&!R.rafId)startRocketLoop();
+ }else if(AUTO_ROCKET.phase==='running'&&!AUTO_ROCKET.launching){
+  if(!AUTO_ROCKET.stuckSince)AUTO_ROCKET.stuckSince=now;
+  if(now-AUTO_ROCKET.stuckSince>4000){
+   AUTO_ROCKET.stuckSince=0;AUTO_ROCKET.phase='betting';AUTO_ROCKET.endsAt=now+5000;AUTO_ROCKET.queuedBet=0;
+   R.bet=0;R.cashed=false;R.settled=false;$('#rgo').disabled=false;$('#rgo').textContent='ПОСТАВИТЬ НА РАУНД';
+  }
+ }else AUTO_ROCKET.stuckSince=0;
+}
+setInterval(rocketWatchdog,1000);
 function startAutoCasino(){
  if(!AUTO_ROUND_MODE||AUTO_ROCKET.started)return;
  AUTO_ROCKET.started=true;if(R.on&&R.serverRoundId){AUTO_ROCKET.phase='running';AUTO_ROCKET.endsAt=0}else{AUTO_ROCKET.phase='betting';AUTO_ROCKET.endsAt=Date.now()+7000}
@@ -2154,6 +2189,20 @@ setInterval(()=>{
 },1500);
 setInterval(()=>{ON=Math.max(800,ON+Math.round((rnd()-.5)*50));$('#onl').textContent=fmt(ON)},2500);$('#onl').textContent=fmt(ON);
 botEvt();setTimeout(botEvt,900);
+/* История раундов: при новом заходе генерируется случайная, при обновлении страницы сохраняется (sessionStorage) */
+const ROUND_HISTORY_KEY='fantik_round_history_v1',ROUND_HISTORY_LEN=14;
+function saveRoundHistory(){try{const read=id=>[...$(id).children].map(e=>[e.textContent,e.className.replace(/^chip\s*/,'')]);sessionStorage.setItem(ROUND_HISTORY_KEY,JSON.stringify({r:read('#rhist'),d:read('#dhist')}))}catch{}}
+function initRoundHistory(){
+ let saved=null;try{saved=JSON.parse(sessionStorage.getItem(ROUND_HISTORY_KEY)||'null')}catch{}
+ const validR=x=>Array.isArray(x)&&x.length>0&&x.every(i=>Array.isArray(i)&&/^\d+(\.\d+)?x$/.test(i[0])&&['lo','mid','hi'].includes(i[1]));
+ const validD=x=>Array.isArray(x)&&x.length>0&&x.every(i=>Array.isArray(i)&&D_COLORS[i[1]]&&i[0]===D_COLORS[i[1]].mark);
+ let r=validR(saved?.r)?saved.r:null,d=validD(saved?.d)?saved.d:null;
+ if(!r)r=Array.from({length:ROUND_HISTORY_LEN},()=>{const x=Math.max(1,Math.min(1000,Math.floor(97/(1-rnd()))/100));return[x.toFixed(2)+'x',x<2?'lo':x<10?'mid':'hi']});
+ if(!d)d=Array.from({length:ROUND_HISTORY_LEN},()=>{const c=col(Math.floor(rnd()*12));return[D_COLORS[c].mark,c]});
+ const fill=(id,list)=>{const el=$(id);el.textContent='';list.slice(0,ROUND_HISTORY_LEN).forEach(([t,c])=>{const e=document.createElement('span');e.className='chip '+c;e.textContent=t;el.appendChild(e)})};
+ fill('#rhist',r);fill('#dhist',d);saveRoundHistory();
+}
+initRoundHistory();
 addEventListener('keydown',e=>{if(e.code=='Space'&&$('#login').hidden&&!['INPUT','BUTTON'].includes(e.target.tagName)&&!$('#rocket').hidden&&!$('#mega').classList.contains('on')&&AUTO_ROCKET.phase==='running'&&R.bet>0&&!R.cashed){e.preventDefault();$('#rgo').click()}});
 /* ===== аккаунты, бабушка с кулдауном, промокоды ===== */
 let ME=null,ACC={gran:0,promos:[]},saveTimer=0,saveRecovered=false,saveErrorShown=false;
@@ -2174,7 +2223,7 @@ function cloudStatus(message){
  if(time){const match=msg.match(/·\s*(.+)$/);time.textContent=failed?'Проверь подключение и повтори действие.':saved?'Последняя синхронизация: '+(match?match[1]:new Date().toLocaleTimeString('ru-RU')):'Пожалуйста, не закрывай страницу до завершения синхронизации.';}
 }
 async function getEconomyState(){
- const {data,error}=await sb.rpc('fantik_get_economy_state');
+ const {data,error}=await rpcWithTimeout(sb.rpc('fantik_get_economy_state'));
  if(error)throw new Error(error.message);
  if(!data||typeof data.balance!=='number')throw new Error('Сервер не вернул состояние кошелька');
  return data;
@@ -2204,7 +2253,9 @@ async function refreshEconomy(){const state=await getEconomyState();applyEconomy
 let rewardPollAt=0,rewardPollBusy=false;
 async function refreshCloudRewards(){if(!authUser||rewardPollBusy)return;rewardPollBusy=true;try{const state=await cloudRpc('fantik_get_reward_state',{});applyRewardState(state);grTick();eventTick();}catch(e){console.warn('Reward sync:',e.message)}finally{rewardPollBusy=false;rewardPollAt=Date.now()}}
 function rpcErrorText(message){const m=String(message||'');if(m.includes('INSUFFICIENT_FUNDS'))return 'Не хватает фантиков.';if(m.includes('ITEM_NOT_OWNED_OR_LOCKED'))return 'Предмет не принадлежит тебе или защищён от продажи.';if(m.includes('ROCKET_ALREADY_RUNNING'))return 'У тебя уже идёт раунд ракеты.';if(m.includes('UPGRADE_MAXED'))return 'Улучшение уже максимального уровня.';if(m.includes('UPGRADE_TEMPORARILY_DISABLED'))return 'Это улучшение временно отключено в онлайн-режиме.';if(m.includes('PROMO_ALREADY_USED'))return 'Этот промокод уже активирован на аккаунте.';if(m.includes('PROMO_NOT_FOUND'))return 'Такого или активного промокода нет.';if(m.includes('GRANDMA_NOT_AVAILABLE'))return 'Бабушкин подарок сейчас недоступен.';if(m.includes('EVENT_NOT_AVAILABLE'))return 'Время события закончилось или награда уже получена.';if(m.includes('COSMETIC_ALREADY_OWNED'))return 'Этот предмет оформления уже куплен.';if(m.includes('COSMETIC_NOT_OWNED'))return 'Сначала купи этот предмет оформления.';if(m.includes('TARGET_NOT_HIGHER'))return 'Цель должна быть дороже выбранных конфет.';if(m.includes('TARGET_ITEM_NOT_FOUND'))return 'Выбранная цель отсутствует в серверном каталоге. Обнови каталог целей и попробуй снова.';if(m.includes('UPGRADE_CATALOG_EMPTY'))return 'Серверный каталог для апгрейдера пуст. Проверь SQL-миграцию каталога.';return m;}
-async function cloudRpc(name,args){if(!sb||!authUser)throw new Error('Нужно войти в облачный аккаунт.');const {data,error}=await sb.rpc(name,args);if(error)throw new Error(rpcErrorText(error.message));return data;}
+const RPC_TIMEOUT_MS=20000;
+function rpcWithTimeout(request){let timer;return Promise.race([Promise.resolve(request),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Сервер не ответил вовремя. Проверь соединение.')),RPC_TIMEOUT_MS)})]).finally(()=>clearTimeout(timer))}
+async function cloudRpc(name,args){if(!sb||!authUser)throw new Error('Нужно войти в облачный аккаунт.');const {data,error}=await rpcWithTimeout(sb.rpc(name,args));if(error)throw new Error(rpcErrorText(error.message));return data;}
 async function refreshEconomyQuiet(){try{return await refreshEconomy()}catch(e){cloudStatus('⚠️ Не удалось обновить экономику: '+e.message);throw e}}
 
 function scheduleCloudSave(){if(!sb||!authUser||!ACC)return;clearTimeout(cloudSyncTimer);cloudSyncTimer=setTimeout(syncCloudSave,900);}
