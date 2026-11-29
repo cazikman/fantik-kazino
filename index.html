@@ -1655,7 +1655,7 @@ function rCases(){
    const timer=timerTarget?`<span class="collection-event-countdown" data-event-countdown="${escHtml(k.collectionId)}" data-target="${escHtml(timerTarget)}">${collectionCountdownText(timerTarget)}</span>`:'';
    const archiveNote=state==='archived'?' · Кейсы доступны только для просмотра':state==='disabled'?' · Открытие временно недоступно':'';
    const eventBadge=hasSchedule?`<span class="collection-event-state ${stateClass}">${title} ${timer}</span>`:'';
-   cards+=`<div class="cases-heading collection-cases-heading"><div>${k.collectionCover?`<img src="${escHtml(k.collectionCover)}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:10px;float:left;margin:0 10px 6px 0">`:''}<span class="cases-kicker">КОЛЛЕКЦИЯ КЕЙСОВ</span><h2>${escHtml(k.collectionName||'Коллекция')}</h2><p>${escHtml(k.collectionDescription||'Подборка кейсов')}</p>${eventBadge}${archiveNote?`<p class="collection-archive-note">${archiveNote}</p>`:''}</div></div>`;
+   cards+=`<div class="cases-heading collection-cases-heading">${k.collectionCover?`<img class="collection-backdrop" src="${escHtml(k.collectionCover)}" alt="" loading="lazy" decoding="async">`:''}<div class="collection-heading-copy">${k.collectionCover?`<img class="collection-mark" src="${escHtml(k.collectionCover)}" alt="" loading="lazy" decoding="async">`:''}<span class="cases-kicker">КОЛЛЕКЦИЯ КЕЙСОВ</span><h2>${escHtml(k.collectionName||'Коллекция')}</h2><p>${escHtml(k.collectionDescription||'Подборка кейсов')}</p>${eventBadge}${archiveNote?`<p class="collection-archive-note">${archiveNote}</p>`:''}</div></div>`;
    lastCollection=k.collectionId;
   }
   const lockText=state==='upcoming'?'🔒 Скоро откроется':state==='archived'?'📁 Архив · просмотр':state==='disabled'?'🔒 Коллекция отключена':'';
@@ -3033,6 +3033,50 @@ initializeCloudAuth();
  .upgrade-side .ci .candy-art{height:67px}
  .upgrade-side .ci b,.upgrade-side .ci .pr{font-size:9px}
 }
+
+/* Event collection art: reuse the existing collection cover as a soft cinematic backdrop.
+   No extra database column or image upload is required. */
+#cgrid .collection-cases-heading{
+  position:relative;isolation:isolate;overflow:hidden;align-items:center;
+  min-height:158px;padding:22px 24px;margin:8px 0 10px;
+  border:1px solid #8e75c7;border-radius:20px;
+  background:radial-gradient(ellipse at 12% 50%,#4a287c 0%,#1a1238 58%,#10152c 100%);
+  box-shadow:0 12px 30px #0005,inset 0 1px #ffffff18;
+}
+#cgrid .collection-cases-heading .collection-backdrop{
+  position:absolute;z-index:0;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center 42%;opacity:.42;
+  filter:saturate(1.12) contrast(1.08);
+}
+#cgrid .collection-cases-heading:before{
+  content:"";position:absolute;z-index:1;inset:0;
+  background:linear-gradient(90deg,rgba(8,7,24,.96) 0%,rgba(12,8,31,.82) 48%,rgba(12,8,31,.52) 100%),
+    linear-gradient(0deg,rgba(8,7,24,.62),transparent 65%);
+}
+#cgrid .collection-heading-copy{position:relative;z-index:2;min-width:0;width:100%;text-shadow:0 2px 12px #000}
+#cgrid .collection-heading-copy .collection-mark{
+  float:right;width:82px;height:82px;object-fit:cover;object-position:center;
+  margin:0 0 8px 18px;border-radius:15px;border:1px solid #ffffff88;
+  box-shadow:0 6px 22px #0008;
+}
+#cgrid .collection-cases-heading .cases-kicker{color:#e4d7ff}
+#cgrid .collection-cases-heading h2{color:#fff;font-size:clamp(23px,4vw,34px);letter-spacing:.035em}
+#cgrid .collection-cases-heading p{color:#e4def5;max-width:760px}
+#cgrid .collection-cases-heading .collection-event-state{
+  display:inline-flex;margin-top:12px;padding:6px 10px;border-radius:30px;
+  border:1px solid #ffffff55;background:#090617b8;color:#fff;
+  font-size:10px;font-weight:900;letter-spacing:.07em;
+}
+#cgrid .collection-cases-heading .collection-event-state.upcoming{border-color:#72c9ff;color:#bceaff}
+#cgrid .collection-cases-heading .collection-event-state.archived{border-color:#b9a6d8;color:#d9c9f3}
+#cgrid .collection-cases-heading .collection-event-state.active{border-color:#83edb1;color:#baffd2}
+#cgrid .collection-cases-heading .collection-archive-note{margin-top:7px;color:#e8dff8;font-size:11px}
+@media(max-width:599px){
+  #cgrid .collection-cases-heading{min-height:145px;padding:16px 14px;border-radius:15px}
+  #cgrid .collection-heading-copy .collection-mark{width:62px;height:62px;margin-left:10px}
+  #cgrid .collection-cases-heading h2{font-size:22px}
+}
+
 </style>
 
 </body></html>
