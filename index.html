@@ -954,7 +954,9 @@ html.auth-restoring #bootSplash{position:fixed;inset:0;z-index:300;display:grid;
    <p id="cprize" class="mut"></p>
    <div class="q"><button id="ckeep" class="case-keep">ОСТАВИТЬ</button><button id="csell" class="case-sell">ПРОДАТЬ · 🍬 <span id="csellvalue">0</span></button></div>
   </div>
+  <div id="cbatch" hidden><b id="cbatchTitle">🎉 Предметы выпали!</b><p id="cbatchSum" class="mut"></p><div id="cbatchGrid" class="grid"></div><div class="q"><button id="cbatchKeep" class="case-keep">ОСТАВИТЬ ВСЕ</button><button id="cbatchSell" class="case-sell">ПРОДАТЬ ВСЕ · 🍬 <span id="cbatchSellValue">0</span></button></div></div>
   <button id="copen" class="big">ОТКРЫТЬ</button>
+  <div id="cquickbar" class="case-quickbar"><div class="case-qty" role="group" aria-label="Сколько кейсов открыть быстро"><button type="button" data-qty="1" class="on">×1</button><button type="button" data-qty="3">×3</button><button type="button" data-qty="10">×10</button></div><button id="cquick" type="button" class="case-quick-btn">⚡ БЫСТРОЕ ОТКРЫТИЕ</button></div>
   <h4>Что внутри (шанс выпадения)</h4><div id="ccont" class="grid"></div>
  </div>
 </section>
@@ -1020,7 +1022,7 @@ html.auth-restoring #bootSplash{position:fixed;inset:0;z-index:300;display:grid;
   </div>
   <div id="profileHistoryList" class="profile-history-list"><p class="mut">История появится после первых действий.</p></div>
  </div>
- <div class="profile-lower"><div><h3>Достижения</h3><div id="achievementList" class="achievement-list"></div></div><div><h3>Коллекция конфет</h3><div id="collectionInfo" class="collection-info"></div><div id="collectionGrid" class="grid sc collection-grid"></div></div></div><div class="profile-settings"><h3>Настройки</h3><button id="fxToggle">✨ Эффекты: полные</button><button id="soundToggle" type="button">🔊 Звуки: включены</button><label class="sound-setting">🔊 Громкость эффектов <input id="soundVolume" type="range" min="0" max="100" value="70"></label><label class="sound-setting"><input id="quickOpen" type="checkbox"> Быстрое открытие кейсов</label><p class="settings-hint">Настройки сохраняются в профиле на этом устройстве и применяются ко всем играм.</p></div><div id="cloudSaveCard" class="cloud-save-card" data-state="idle" role="status" aria-live="polite"><span class="cloud-save-icon">☁️</span><div class="cloud-save-copy"><b id="cloudSaveTitle">Облачное сохранение</b><span id="saveStatus">Проверяем подключение к Supabase…</span><small id="cloudSaveTime">Прогресс автоматически сохраняется в облако.</small></div><span class="cloud-save-check" aria-hidden="true">●</span></div>
+ <div class="profile-lower"><div><h3>Достижения</h3><div id="achievementList" class="achievement-list"></div></div><div><h3>Коллекция конфет</h3><div id="collectionInfo" class="collection-info"></div><div id="collectionGrid" class="grid sc collection-grid"></div></div></div><div class="profile-settings"><h3>Настройки</h3><button id="fxToggle">✨ Эффекты: полные</button><button id="soundToggle" type="button">🔊 Звуки: включены</button><label class="sound-setting">🔊 Громкость эффектов <input id="soundVolume" type="range" min="0" max="100" value="70"></label><p class="settings-hint">Настройки сохраняются в профиле на этом устройстве и применяются ко всем играм.</p></div><div id="cloudSaveCard" class="cloud-save-card" data-state="idle" role="status" aria-live="polite"><span class="cloud-save-icon">☁️</span><div class="cloud-save-copy"><b id="cloudSaveTitle">Облачное сохранение</b><span id="saveStatus">Проверяем подключение к Supabase…</span><small id="cloudSaveTime">Прогресс автоматически сохраняется в облако.</small></div><span class="cloud-save-check" aria-hidden="true">●</span></div>
 </section>
 <section id="admin" hidden>
  <div class="admin-title"><div><h2>👑 Панель администратора</h2><p class="mut">Управление промокодами, кейсами, конфетами и статистикой. Все изменения проверяются сервером.</p></div><span class="admin-secure">ЗАЩИЩЁННЫЙ ДОСТУП</span></div>
@@ -1238,7 +1240,7 @@ let caseRollTimers=[];
 function clearCaseRollAudio(){caseRollTimers.forEach(clearTimeout);caseRollTimers=[]}
 function caseStartSound(){if(muted)return;noise(.16,.055);swell(115,.42,'sawtooth',.035,0,620);tone(520,.1,'triangle',.045,.04,980)}
 function caseTickSound(progress=0){if(muted)return;const f=1480-progress*260+rnd()*80;tone(f,.027,'square',.052,0,Math.max(430,f*.42));tone(245+progress*35,.04,'triangle',.038,0,125);noise(.012,.027)}
-function caseSpinSound(){clearCaseRollAudio();caseStartSound();let i=0;const count=ACC?.settings?.quickOpen?12:28;function tick(){if(muted)return;caseTickSound(i/count);i++;if(i<count){const p=i/(count-1),delay=(ACC?.settings?.quickOpen?18:28)+Math.pow(p,3)*(ACC?.settings?.quickOpen?55:130);const id=setTimeout(()=>{caseRollTimers=caseRollTimers.filter(x=>x!==id);tick()},delay);caseRollTimers.push(id)}}tick()}
+function caseSpinSound(){clearCaseRollAudio();caseStartSound();let i=0;const count=28;function tick(){if(muted)return;caseTickSound(i/count);i++;if(i<count){const p=i/(count-1),delay=28+Math.pow(p,3)*130;const id=setTimeout(()=>{caseRollTimers=caseRollTimers.filter(x=>x!==id);tick()},delay);caseRollTimers.push(id)}}tick()}
 function caseStopSound(){if(muted)return;noise(.075,.13);tone(155,.2,'sine',.19,0,58);tone(520,.12,'triangle',.075,.045,330);tone(880,.22,'sine',.095,.14,1320)}
 function caseDropSound(item){if(muted||!item)return;const p=item.p||0;noise(.07,.11);tone(190,.16,'sine',.16,0,62);if(p<500){tone(440,.12,'triangle',.085,.07,550);tone(660,.2,'sine',.07,.18,880)}else if(p<3500){[523,659,784].forEach((f,i)=>tone(f,.25,'triangle',.095,.1+i*.085));tone(1175,.28,'sine',.045,.32,1568)}else if(p<18000){[587,740,880,1175].forEach((f,i)=>tone(f,.34,'triangle',.11,.08+i*.095));noise(.23,.055,.22);tone(1568,.48,'sine',.07,.42,2093)}else{[523,659,784,988,1175,1568].forEach((f,i)=>tone(f,.56,'sine',.105,.08+i*.075));[1047,1319,1568,2093].forEach((f,i)=>tone(f,.42,'triangle',.07,.48+i*.09));noise(.5,.08,.35)}}
 /* ---------- particles ---------- */
@@ -1657,7 +1659,7 @@ async function loadCustomCases(){
  }
 }
 
-let INV=[],uid=0,CUR=null,cbusy=false,ubusy=false,TG=null,pendingCaseItem=null,activeCaseRollAbort=null;const SEL=new Set(),USEL=new Set();
+let INV=[],uid=0,CUR=null,cbusy=false,ubusy=false,TG=null,pendingCaseItem=null,pendingCaseBatch=[],QUICK_QTY=1,QUICK_PROGRESS='',activeCaseRollAbort=null;const SEL=new Set(),USEL=new Set();
 const giveItem=c=>{if(!c)return null;const item={u:++uid,c};INV.push(item);ACC.collection=ACC.collection||[];if(!ACC.collection.includes(c.id))ACC.collection.push(c.id);queueSave();return item},val=S=>INV.filter(o=>S.has(o.u)).reduce((s,o)=>s+o.c.p,0);
 const caseDiscount=()=>Math.min(.15,(ACC?.upgrades?.caseSaver||0)*.03),casePrice=k=>Math.max(5,Math.ceil(k.pr*(1-caseDiscount())/5)*5);
 function escHtml(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
@@ -1702,23 +1704,25 @@ function rCases(){
  $$('.cs:not(:disabled)').forEach(b=>b.onclick=()=>openView(+b.dataset.i));
  updateCollectionCountdowns();if(collectionCountdownTimer)clearInterval(collectionCountdownTimer);collectionCountdownTimer=setInterval(updateCollectionCountdowns,1000);
 }
-function openView(i){if(pendingCaseItem){toast('Сначала реши, что сделать с выпавшим предметом');return}CUR=CS[i];if(!CUR)return;const state=collectionState(CUR);if(state!=='active'){toast(state==='upcoming'?'Коллекция ещё не опубликована':state==='archived'?'Событие завершено — кейс находится в архиве':'Коллекция отключена');return;}$('#cgrid').hidden=true;$('#cview').hidden=false;$('#cview').dataset.skin=CUR.skin;$('#caseHero').dataset.skin=CUR.skin;const art=CUR.imageUrl||(CUR.staticIndex!==undefined?CASE_ART[CUR.staticIndex]:null);$('#caseHeroImage').hidden=!art;$('#caseHeroEmoji').hidden=!!art;if(art){$('#caseHeroImage').src=art;$('#caseHeroImage').alt='Кейс: '+CUR.n}else $('#caseHeroEmoji').textContent=CUR.e||'📦';$('#caseHeroSerial').textContent='CASE FILE / '+CUR.serial;$('#caseHeroTag').textContent=CUR.rarity;$('#caseHeroDesc').textContent=CASE_LORE[CUR.skin]||CUR.description||'Новая авторская серия ФАНТИК-КАЗИНО.';$('#cname').textContent=CUR.n;$('#cchoice').hidden=true;$('#copen').disabled=false;$('#cback').disabled=false;$('#copen').textContent='ОТКРЫТЬ за 🍬 '+fmt(casePrice(CUR))+' · '+rubLabel(casePrice(CUR));$('#cres').textContent='';$('#ccont').innerHTML=[...CUR.it].sort((a,b)=>b.p-a.p).map(c=>{const q=c.w/CUR.W*100;return card(c,q.toFixed(q<1?2:1)+'%')}).join('');const st=$('#cstrip');st.querySelectorAll('.case-pointer-active').forEach(el=>el.classList.remove('case-pointer-active'));st.style.transition='none';st.style.transform='none';st.innerHTML=Array.from({length:12},()=>card(roll(CUR))).join('')} $('#cback').onclick=async()=>{
+function openView(i){if(pendingCaseItem||pendingCaseBatch.length){toast('Сначала реши, что сделать с выпавшим предметом');return}CUR=CS[i];if(!CUR)return;const state=collectionState(CUR);if(state!=='active'){toast(state==='upcoming'?'Коллекция ещё не опубликована':state==='archived'?'Событие завершено — кейс находится в архиве':'Коллекция отключена');return;}$('#cgrid').hidden=true;$('#cview').hidden=false;$('#cview').dataset.skin=CUR.skin;$('#caseHero').dataset.skin=CUR.skin;const art=CUR.imageUrl||(CUR.staticIndex!==undefined?CASE_ART[CUR.staticIndex]:null);$('#caseHeroImage').hidden=!art;$('#caseHeroEmoji').hidden=!!art;if(art){$('#caseHeroImage').src=art;$('#caseHeroImage').alt='Кейс: '+CUR.n}else $('#caseHeroEmoji').textContent=CUR.e||'📦';$('#caseHeroSerial').textContent='CASE FILE / '+CUR.serial;$('#caseHeroTag').textContent=CUR.rarity;$('#caseHeroDesc').textContent=CASE_LORE[CUR.skin]||CUR.description||'Новая авторская серия ФАНТИК-КАЗИНО.';$('#cname').textContent=CUR.n;$('#cchoice').hidden=true;$('#cbatch').hidden=true;$('#copen').disabled=false;$('#cback').disabled=false;$('#copen').textContent='ОТКРЫТЬ за 🍬 '+fmt(casePrice(CUR))+' · '+rubLabel(casePrice(CUR));$('#cres').textContent='';$('#ccont').innerHTML=[...CUR.it].sort((a,b)=>b.p-a.p).map(c=>{const q=c.w/CUR.W*100;return card(c,q.toFixed(q<1?2:1)+'%')}).join('');const st=$('#cstrip');st.querySelectorAll('.case-pointer-active').forEach(el=>el.classList.remove('case-pointer-active'));st.style.transition='none';st.style.transform='none';st.innerHTML=Array.from({length:12},()=>card(roll(CUR))).join('');refreshCaseButtons()} $('#cback').onclick=async()=>{
  if(activeCaseRollAbort){
   const stop=activeCaseRollAbort;
   activeCaseRollAbort=null;
   stop();
   return;
  }
- if(cbusy||pendingCaseItem)return;
+ if(cbusy)return;
+  if(pendingCaseItem)await finishCaseChoice('keep');else if(pendingCaseBatch.length)await keepCaseBatch();
+  if(pendingCaseItem||pendingCaseBatch.length)return;
  $('#cgrid').hidden=false;$('#cview').hidden=true;document.body.classList.remove('case-page-open');
 };
 function awardPendingCase(id,offline=false){const pending=ACC?.pendingReward;if(!pending||pending.id!==id)return null;if((ACC.claimedRewards||[]).includes(id)){ACC.pendingReward=null;save();return null}const c=CD.find(x=>x.id===pending.itemId);let awarded=null;if(c){awarded=giveItem(c);ACC.claimedRewards=ACC.claimedRewards||[];ACC.claimedRewards.push(id);ACC.claimedRewards=ACC.claimedRewards.slice(-80);ACC.caseCounts=ACC.caseCounts||{};ACC.caseCounts[pending.caseId]=(ACC.caseCounts[pending.caseId]||0)+1;ACC.stats=ACC.stats||{};ACC.stats.casesOpened=(ACC.stats.casesOpened||0)+1;addXP(35+Math.min(100,Math.floor(c.p/2500)));recordAction('case',`Кейс: ${c.n}`,c.p);if(offline)toast(`Награда за открытие восстановлена: ${c.n}`)}ACC.pendingReward=null;save();return awarded;}
-async function finishCaseChoice(action,silentKeepToast=false){const item=pendingCaseItem;if(!item)return;if(action==='sell'){const index=INV.findIndex(o=>o.u===item.u);if(index<0){toast('Предмет уже отсутствует на складе');pendingCaseItem=null}else if(authUser){try{const result=await cloudRpc('fantik_sell_items',{p_item_ids:[item.u],p_request_id:crypto.randomUUID()});bal=Number(result.balance);await refreshEconomy();ACC.stats=ACC.stats||{};ACC.stats.itemsSold=(ACC.stats.itemsSold||0)+1;recordAction('sell',`Продажа из кейса: ${item.c.n}`,Number(result.credited));coin();toast('Продано за 🍬 '+fmt(result.credited));pendingCaseItem=null}catch(e){toast('Не удалось продать: '+e.message);return}}else{const base=INV[index].c.p,v=Math.floor(base*(1+(ACC?.upgrades?.resale||0)*.03));INV.splice(index,1);SEL.delete(item.u);setBal(v);ACC.stats=ACC.stats||{};ACC.stats.itemsSold=(ACC.stats.itemsSold||0)+1;recordAction('sell',`Продажа из кейса: ${item.c.n}`,v);coin();toast('Продано за 🍬 '+fmt(v));rInv();pendingCaseItem=null}}else{if(!silentKeepToast)toast(item.c.n+' оставлен на складе');pendingCaseItem=null}$('#cchoice').hidden=true;$('#copen').disabled=false;$('#cback').disabled=false;if(CUR)$('#copen').textContent='ОТКРЫТЬ за 🍬 '+fmt(casePrice(CUR))+' · '+rubLabel(casePrice(CUR));save()}
+async function finishCaseChoice(action,silentKeepToast=false){const item=pendingCaseItem;if(!item)return;if(action==='sell'){const index=INV.findIndex(o=>o.u===item.u);if(index<0){toast('Предмет уже отсутствует на складе');pendingCaseItem=null}else if(authUser){try{const result=await cloudRpc('fantik_sell_items',{p_item_ids:[item.u],p_request_id:crypto.randomUUID()});bal=Number(result.balance);await refreshEconomy();ACC.stats=ACC.stats||{};ACC.stats.itemsSold=(ACC.stats.itemsSold||0)+1;recordAction('sell',`Продажа из кейса: ${item.c.n}`,Number(result.credited));coin();toast('Продано за 🍬 '+fmt(result.credited));pendingCaseItem=null}catch(e){toast('Не удалось продать: '+e.message);return}}else{const base=INV[index].c.p,v=Math.floor(base*(1+(ACC?.upgrades?.resale||0)*.03));INV.splice(index,1);SEL.delete(item.u);setBal(v);ACC.stats=ACC.stats||{};ACC.stats.itemsSold=(ACC.stats.itemsSold||0)+1;recordAction('sell',`Продажа из кейса: ${item.c.n}`,v);coin();toast('Продано за 🍬 '+fmt(v));rInv();pendingCaseItem=null}}else{if(!silentKeepToast)toast(item.c.n+' оставлен на складе');pendingCaseItem=null}$('#cchoice').hidden=true;$('#copen').disabled=false;$('#cback').disabled=false;if(CUR)$('#copen').textContent='ОТКРЫТЬ за 🍬 '+fmt(casePrice(CUR))+' · '+rubLabel(casePrice(CUR));save();refreshCaseButtons()}
 $('#ckeep').onclick=()=>finishCaseChoice('keep');$('#csell').onclick=()=>finishCaseChoice('sell');
-$('#copen').onclick=async()=>{ac();if(cbusy||pendingCaseItem||!CUR)return;if(collectionState(CUR)!=='active'){toast('Это событие сейчас недоступно для открытия');return}const cost=casePrice(CUR);if(bal<cost){toast(`Не хватает ${fmt(cost-bal)} 🍬. Нужно ${fmt(cost)}, у тебя ${fmt(bal)}.`);return}
- cbusy=true;$('#copen').disabled=true;$('#copen').textContent='СЕРВЕР ВЫБИРАЕТ ПРЕДМЕТ…';const k=CUR,caseRequestId=authUser?crypto.randomUUID():null;let win,awarded,charged=cost,localRewardId=null,openedNewCase=false;
- try{
-   if(authUser){const result=await cloudRpc('fantik_open_case',{p_case_id:k.id,p_request_id:caseRequestId});
+/*QO-START*/
+async function performCaseOpen(k,cost,caseRequestId){
+ let win,awarded,charged=cost,localRewardId=null,openedNewCase=false;
+ if(authUser){const result=await cloudRpc('fantik_open_case',{p_case_id:k.id,p_request_id:caseRequestId});
      win=k.it.find(x=>String(x.id)===String(result.item_id))||CD.find(x=>String(x.id)===String(result.item_id));if(!win)throw new Error('Сервер вернул предмет, которого нет в составе выбранного кейса');
      charged=Number(result.price);bal=Number(result.balance);$('#bal').textContent=fmt(bal);$('#balRub').textContent=rubLabel(bal);
      if(result.item_instance_id!==null&&result.item_instance_id!==undefined){openedNewCase=true;awarded={u:Number(result.item_instance_id),c:win};INV.push(awarded);uid=Math.max(uid,awarded.u);}
@@ -1727,11 +1731,102 @@ $('#copen').onclick=async()=>{ac();if(cbusy||pendingCaseItem||!CUR)return;if(col
      ACC.stats=ACC.stats||{};ACC.stats.casesOpened=(ACC.stats.casesOpened||0)+1;ACC.caseCounts=ACC.caseCounts||{};ACC.caseCounts[k.id]=(ACC.caseCounts[k.id]||0)+1;
      addXP(35+Math.min(100,Math.floor(win.p/2500)));recordAction('case',`Кейс: ${win.n}`,win.p);if(openedNewCase)publishActivity(caseRequestId,'case','Открыл кейс',`Выпал предмет: ${win.n}`,win.p,k,win);save();
    }else{setBal(-cost);win=roll(k);const id='case-'+Date.now()+'-'+Math.floor(rnd()*1e6);localRewardId=id;ACC.pendingReward={id,caseId:k.id,itemId:win.id,createdAt:Date.now()};save();}
+ return {win,awarded,charged,localRewardId};
+}
+function showCaseChoice(awarded){
+ pendingCaseItem=awarded;
+   const resale=Math.floor(awarded.c.p*(1+(ACC?.upgrades?.resale||0)*.03));
+   const rewardTier=awarded.c.p>=18000?'legendary':awarded.c.p>=3500?'epic':awarded.c.p>=500?'rare':'common';
+   $('#cchoice').dataset.tier=rewardTier;
+   $('#cprize').innerHTML=`<span class="reward-rarity">${rewardTier==='legendary'?'✦ ЛЕГЕНДАРНЫЙ':rewardTier==='epic'?'◆ ЭПИЧЕСКИЙ':rewardTier==='rare'?'◇ РЕДКИЙ':'ОБЫЧНЫЙ'}</span><br><span class="reward-title">${escHtml(awarded.c.e+' '+awarded.c.n)}</span><br><span>Стоимость 🍬 ${fmt(awarded.c.p)}</span>`;
+   $('#csellvalue').textContent=fmt(resale);$('#cchoice').hidden=false;$('#copen').disabled=true;$('#copen').textContent='ПРЕДМЕТ ВЫПАЛ';rInv();refreshCaseButtons();
+}
+const resaleOf=c=>Math.floor(c.p*(1+(ACC?.upgrades?.resale||0)*.03));
+function refreshCaseButtons(){
+ const bar=$('#cquickbar');if(!bar||!CUR)return;
+ const cost=casePrice(CUR),lock=cbusy||!!pendingCaseItem||pendingCaseBatch.length>0||collectionState(CUR)!=='active';
+ if(bal<cost*QUICK_QTY)QUICK_QTY=[10,3,1].find(n=>n<QUICK_QTY&&bal>=cost*n)||1;
+ bar.querySelectorAll('[data-qty]').forEach(b=>{const n=+b.dataset.qty;b.classList.toggle('on',n===QUICK_QTY);b.disabled=lock||bal<cost*n});
+ const total=cost*QUICK_QTY,qb=$('#cquick'),label=QUICK_PROGRESS?`⚡ ${QUICK_PROGRESS}`:`⚡ БЫСТРОЕ ОТКРЫТИЕ<small>×${QUICK_QTY} · 🍬 ${fmt(total)} · ${rubLabel(total)}</small>`;
+ qb.disabled=lock||bal<total;
+ if(qb.dataset.sig!==label){qb.dataset.sig=label;qb.innerHTML=label}
+}
+function showCaseBatch(items){
+ pendingCaseBatch=items;
+ $('#cbatchTitle').textContent=`🎉 Выпало предметов: ${items.length}`;
+ $('#cbatchSum').textContent=`Общая стоимость 🍬 ${fmt(items.reduce((a,o)=>a+o.c.p,0))}`;
+ $('#cbatchGrid').innerHTML=[...items].sort((a,b)=>b.c.p-a.c.p).map(o=>card(o.c,'')).join('');
+ $('#cbatchSellValue').textContent=fmt(items.reduce((a,o)=>a+resaleOf(o.c),0));
+ $('#cbatch').hidden=false;$('#copen').disabled=true;$('#copen').textContent='ПРЕДМЕТЫ ВЫПАЛИ';rInv();refreshCaseButtons();
+}
+function closeCaseBatch(){
+ pendingCaseBatch=[];$('#cbatch').hidden=true;$('#copen').disabled=false;
+ if(CUR)$('#copen').textContent='ОТКРЫТЬ за 🍬 '+fmt(casePrice(CUR))+' · '+rubLabel(casePrice(CUR));
+ save();refreshCaseButtons();
+}
+async function keepCaseBatch(silent=false){const n=pendingCaseBatch.length;closeCaseBatch();if(n&&!silent)toast(n+' предм. оставлено на складе')}
+async function sellCaseBatch(){
+ const items=pendingCaseBatch.filter(o=>INV.some(x=>x.u===o.u));
+ if(!items.length){closeCaseBatch();return}
+ $('#cbatchSell').disabled=true;
+ try{
+  if(authUser){
+   const result=await cloudRpc('fantik_sell_items',{p_item_ids:items.map(o=>o.u),p_request_id:crypto.randomUUID()});
+   bal=Number(result.balance);await refreshEconomy();
+   ACC.stats=ACC.stats||{};ACC.stats.itemsSold=(ACC.stats.itemsSold||0)+items.length;
+   recordAction('sell',`Продажа из кейсов: ${items.length} шт.`,Number(result.credited));coin();toast('Продано за 🍬 '+fmt(result.credited));
+  }else{
+   let v=0;items.forEach(o=>{const i=INV.findIndex(x=>x.u===o.u);if(i<0)return;v+=resaleOf(INV[i].c);INV.splice(i,1);SEL.delete(o.u)});
+   setBal(v);ACC.stats=ACC.stats||{};ACC.stats.itemsSold=(ACC.stats.itemsSold||0)+items.length;
+   recordAction('sell',`Продажа из кейсов: ${items.length} шт.`,v);coin();toast('Продано за 🍬 '+fmt(v));rInv();
+  }
+ }catch(e){toast('Не удалось продать: '+e.message);$('#cbatchSell').disabled=false;return}
+ $('#cbatchSell').disabled=false;closeCaseBatch();
+}
+async function quickOpenCases(){
+ ac();const n=QUICK_QTY;
+ if(cbusy||pendingCaseItem||pendingCaseBatch.length||!CUR)return;
+ if(collectionState(CUR)!=='active'){toast('Это событие сейчас недоступно для открытия');return}
+ const k=CUR,cost=casePrice(k);
+ if(bal<cost*n){toast(`Не хватает ${fmt(cost*n-bal)} 🍬. Нужно ${fmt(cost*n)}, у тебя ${fmt(bal)}.`);refreshCaseButtons();return}
+ cbusy=true;$('#copen').disabled=true;$('#cres').textContent='';
+ const drops=[];let failure=null;
+ try{
+  for(let i=0;i<n;i++){
+   if(bal<casePrice(k)){failure=new Error('не хватило фантиков');break}
+   QUICK_PROGRESS=`ОТКРЫВАЕМ ${i+1}/${n}…`;refreshCaseButtons();
+   const r=await performCaseOpen(k,casePrice(k),authUser?crypto.randomUUID():null);
+   drops.push({win:r.win,charged:r.charged,awarded:authUser?r.awarded:awardPendingCase(r.localRewardId,false)});
+  }
+ }catch(e){failure=e}
+ QUICK_PROGRESS='';cbusy=false;
+ if(failure){toast('Не удалось открыть все кейсы: '+failure.message);if(authUser){try{await refreshEconomy()}catch{}}}
+ if(!drops.length){$('#copen').disabled=false;refreshCaseButtons();return}
+ const spent=drops.reduce((a,d)=>a+d.charged,0),worth=drops.reduce((a,d)=>a+d.win.p,0),pr=worth-spent,best=drops.reduce((a,d)=>d.win.p>a.win.p?d:a);
+ const need=drops.map(d=>d.awarded).filter(Boolean);
+ if(drops.length===1){
+  $('#cres').textContent=`Выпало: ${best.win.n} — 🍬 ${fmt(best.win.p)} (${pr>=0?'+':''}${fmt(pr)}). Выбери, что сделать с предметом.`;
+  if(need.length)showCaseChoice(need[0]);else $('#copen').disabled=false;
+ }else{
+  $('#cres').textContent=`Открыто кейсов: ${drops.length}. Выпало на 🍬 ${fmt(worth)} (${pr>=0?'+':''}${fmt(pr)}). Выбери, что сделать с предметами.`;
+  if(need.length)showCaseBatch(need);else $('#copen').disabled=false;
+ }
+ caseDropSound(best.win);if(pr>0)celebrate(worth,pr);else if(best.win.p>=1500)medSound();else lose();
+ refreshCaseButtons();
+}
+$$('#cquickbar [data-qty]').forEach(b=>b.onclick=()=>{QUICK_QTY=+b.dataset.qty;refreshCaseButtons()});
+$('#cquick').onclick=quickOpenCases;$('#cbatchKeep').onclick=()=>keepCaseBatch();$('#cbatchSell').onclick=sellCaseBatch;
+setInterval(()=>{if(!$('#cview').hidden)refreshCaseButtons()},300);
+/*QO-END*/
+$('#copen').onclick=async()=>{ac();if(cbusy||pendingCaseItem||pendingCaseBatch.length||!CUR)return;if(collectionState(CUR)!=='active'){toast('Это событие сейчас недоступно для открытия');return}const cost=casePrice(CUR);if(bal<cost){toast(`Не хватает ${fmt(cost-bal)} 🍬. Нужно ${fmt(cost)}, у тебя ${fmt(bal)}.`);return}
+ cbusy=true;$('#copen').disabled=true;$('#copen').textContent='СЕРВЕР ВЫБИРАЕТ ПРЕДМЕТ…';const k=CUR,caseRequestId=authUser?crypto.randomUUID():null;let win,awarded,charged=cost,localRewardId=null,openedNewCase=false;
+ try{
+   const r=await performCaseOpen(k,cost,caseRequestId);win=r.win;awarded=r.awarded;charged=r.charged;localRewardId=r.localRewardId;
  }catch(e){cbusy=false;$('#copen').disabled=false;$('#copen').textContent='ОТКРЫТЬ за 🍬 '+fmt(casePrice(CUR))+' · '+rubLabel(casePrice(CUR));toast('Не удалось открыть кейс: '+e.message);if(authUser){try{await refreshEconomy()}catch{}}return}
  const W=$('#cview .wheel').clientWidth,j=(rnd()-.5)*70,st=$('#cstrip');st.querySelectorAll('.case-pointer-active').forEach(el=>el.classList.remove('case-pointer-active'));
  st.style.transition='none';st.style.transform='none';st.innerHTML=Array.from({length:38},(_,i)=>card(i==34?win:roll(k))).join('');void st.offsetWidth;
  $('#copen').textContent='ПРОКРУТКА…';
- const caseTarget=`translateX(${-(34*124+62+j-W/2)}px)`,caseDuration=ACC.settings.quickOpen?550:3400;
+ const caseTarget=`translateX(${-(34*124+62+j-W/2)}px)`,caseDuration=3400;
  st.style.transition='none';st.style.transform='translateX(0px)';void st.offsetWidth;
  let caseSpinAnimation=null,caseHighlightFrame=0,highlightedCaseCard=null;
  const trackCasePointer=()=>{
@@ -1768,12 +1863,7 @@ $('#copen').onclick=async()=>{ac();if(cbusy||pendingCaseItem||!CUR)return;if(col
   cbusy=false;const pr=win.p-charged;
   $('#cres').textContent=`Выпало: ${win.n} — 🍬 ${fmt(win.p)} (${pr>=0?'+':''}${fmt(pr)}). Выбери, что сделать с предметом.`;
   if(awarded){
-   pendingCaseItem=awarded;
-   const resale=Math.floor(awarded.c.p*(1+(ACC?.upgrades?.resale||0)*.03));
-   const rewardTier=awarded.c.p>=18000?'legendary':awarded.c.p>=3500?'epic':awarded.c.p>=500?'rare':'common';
-   $('#cchoice').dataset.tier=rewardTier;
-   $('#cprize').innerHTML=`<span class="reward-rarity">${rewardTier==='legendary'?'✦ ЛЕГЕНДАРНЫЙ':rewardTier==='epic'?'◆ ЭПИЧЕСКИЙ':rewardTier==='rare'?'◇ РЕДКИЙ':'ОБЫЧНЫЙ'}</span><br><span class="reward-title">${escHtml(awarded.c.e+' '+awarded.c.n)}</span><br><span>Стоимость 🍬 ${fmt(awarded.c.p)}</span>`;
-   $('#csellvalue').textContent=fmt(resale);$('#cchoice').hidden=false;$('#copen').disabled=true;$('#copen').textContent='ПРЕДМЕТ ВЫПАЛ';$('#cback').disabled=true;rInv();
+   showCaseChoice(awarded);
   }else{$('#copen').disabled=false}
   caseDropSound(win);if(pr>0)celebrate(win.p,pr);else if(win.p>=1500)medSound();else lose();
   if(autoKeep){
@@ -1783,7 +1873,7 @@ $('#copen').onclick=async()=>{ac();if(cbusy||pendingCaseItem||!CUR)return;if(col
   }
  };
  activeCaseRollAbort=()=>completeCaseRoll(true);
- caseRollTimeout=setTimeout(()=>completeCaseRoll(false),ACC.settings.quickOpen?700:3600)};
+ caseRollTimeout=setTimeout(()=>completeCaseRoll(false),3600)};
 const invHTML=S=>INV.length?INV.map(o=>card(o.c,'',`data-u='${o.u}'`)).join(''):"<p class='mut'>Пусто. Открой кейс!</p>";
 function bindSel(el,S,cb){el.querySelectorAll('.ci').forEach(d=>{const u=+d.dataset.u;d.classList.toggle('sel',S.has(u));d.onclick=()=>{S.has(u)?S.delete(u):S.add(u);d.classList.toggle('sel');cb()}})}
 function rInv(){const el=$('#igrid');SEL.forEach(u=>{if(!INV.some(o=>o.u==u))SEL.delete(u)});if(!ACC)return;const q=($('#invSearch')?.value||'').trim().toLowerCase(),filter=$('#invFilter')?.value||'all',sort=$('#invSort')?.value||'new';let rows=INV.filter(o=>o.c.n.toLowerCase().includes(q));if(filter==='favorite')rows=rows.filter(o=>(ACC.favorites||[]).includes(o.u));if(filter==='locked')rows=rows.filter(o=>(ACC.lockedItems||[]).includes(o.u));if(filter==='dessert')rows=rows.filter(o=>o.c.t.includes('d'));rows.sort((a,b)=>sort==='high'?b.c.p-a.c.p:sort==='low'?a.c.p-b.c.p:sort==='name'?a.c.n.localeCompare(b.c.n,'ru'):b.u-a.u);el.innerHTML=rows.length?rows.map(o=>card(o.c,`${(ACC.favorites||[]).includes(o.u)?'★ Избранное · ':''}${(ACC.lockedItems||[]).includes(o.u)?'🔒 Защищён':'Нажми, чтобы выбрать'}`,`data-u='${o.u}'`)).join(''):"<p class='mut'>Ничего не найдено.</p>";bindSel(el,SEL,iSum);iSum();$('#invFav').textContent=SEL.size?'☆ Добавить/убрать избранное':'☆ В избранное';$('#invLock').textContent=SEL.size?'🔒 Защитить/снять':'🔒 Защитить'}
@@ -1865,7 +1955,7 @@ $('#ugo').onclick=async()=>{ac();if(ubusy)return;const v=val(USEL);if(!v||!TG){t
   }
  }
  setTimeout(async()=>{if(authUser){try{await refreshEconomy()}catch(e){toast('Не удалось обновить инвентарь: '+e.message)}}else INV=INV.filter(o=>!USEL.has(o.u));USEL.clear();ubusy=false;TG=null;if(gauge)gauge.classList.remove('spinning');if(needle)needle.style.filter=serverResult?(serverResult.success?'drop-shadow(0 0 5px #62ffb2)':'drop-shadow(0 0 5px #ff7189)'):'';ACC.stats=ACC.stats||{};const success=serverResult?!!serverResult.success:normalizedRoll<ch;if(success){ACC.stats.upgradesWon=(ACC.stats.upgradesWon||0)+1; if(!authUser)giveItem(T);addXP(45);recordAction('upgrade','Улучшение до '+T.n,T.p);publishActivity(crypto.randomUUID(),'upgrade','успешно улучшил конфету','Улучшение до '+T.n,T.p,null,T);celebrate(T.p,T.p-v);toast(serverVisualMismatch?`⚠️ Сервер и шкала расходятся: шанс ${ch.toFixed(3)}%, число ${normalizedRoll.toFixed(3)}%, сервер: выигрыш.`:'✅ Апгрейд удался: '+T.n)}else{ACC.stats.upgradesLost=(ACC.stats.upgradesLost||0)+1;addXP(8);recordAction('upgrade','Неудачный апгрейд',0);lose();toast(serverVisualMismatch?`⚠️ Сервер и шкала расходятся: шанс ${ch.toFixed(3)}%, число ${normalizedRoll.toFixed(3)}%, сервер: проигрыш.`:'❌ Не повезло, конфеты сгорели')}rUp();save()},spinDuration+300)};
-const TH={cases:()=>{if(!cbusy){rCases();if(pendingCaseItem){$('#cgrid').hidden=true;$('#cview').hidden=false;$('#cchoice').hidden=false}else{$('#cgrid').hidden=false;$('#cview').hidden=true}}},inv:rInv,up:()=>{rUp();renderAccountUpgrades();},shop:renderShop,profile:renderProfile,admin:renderAdmin};
+const TH={cases:()=>{if(!cbusy){rCases();if(pendingCaseItem||pendingCaseBatch.length){$('#cgrid').hidden=true;$('#cview').hidden=false;$('#cchoice').hidden=!pendingCaseItem;$('#cbatch').hidden=!pendingCaseBatch.length}else{$('#cgrid').hidden=false;$('#cview').hidden=true}}},inv:rInv,up:()=>{rUp();renderAccountUpgrades();},shop:renderShop,profile:renderProfile,admin:renderAdmin};
 $$('.tab').forEach(b=>b.addEventListener('click',()=>TH[b.dataset.t]&&TH[b.dataset.t]()));
 /* ===== боты: «живой» сайт ===== */
 const BN=['PixelPilot','Северный_Ветер','K0smos','Лис_в_сети','Alt_F4','Громовержец','Mira_77','КиберКот','Неон_13','DriftKing','КапитанНоль','Vortex_404','ТихийШторм','Фантом','R00kie','СинийЭкран','Хром','Тень_Сервера','QuantumFox','NikaByte','Mr_Weekend','Картограф','ПрофессорХаос','Сова_на_связи','NightRider','Лунный_Пилот','ByteStorm','ZeroGravity','Вольт_7','ArcticWolf','Код_Красный','M4xima','ГородскойПризрак','NoScope','Комета_Х'];
@@ -2328,12 +2418,12 @@ function renderProfileHistory(){
 $('#historyFilters')?.addEventListener('click',e=>{const b=e.target.closest('[data-history-filter]');if(!b)return;PROFILE_HISTORY_FILTER=b.dataset.historyFilter;renderProfileHistory()});
 $('#profileHistoryList')?.addEventListener('click',e=>{const b=e.target.closest('[data-history-detail-toggle]');if(!b)return;const i=b.dataset.historyDetailToggle,detail=$(`#profileHistoryList [data-history-detail="${i}"]`);if(!detail)return;const opening=detail.hidden;detail.hidden=!opening;b.setAttribute('aria-expanded',String(opening));b.textContent=opening?'Свернуть⌃':'Подробнее⌄'});
 function renderProfile(){if(!ME||!ACC)return;const eq=ACC.equipped||{},frame=shopItem(eq.frame),bg=shopItem(eq.background),badge=shopItem(eq.badge),title=shopItem(eq.title),name=shopItem(eq.name),effect=shopItem(eq.effect),theme=shopItem(eq.theme);const profileEl=$('#profileCard');profileEl.style.setProperty('--pf-bg',bg?.preview||'linear-gradient(135deg,#38206d,#130c2d)');profileEl.style.setProperty('--pf-frame',frame?.frame||'#ffd400');profileEl.style.setProperty('--name-color',name?.color||'#fff');profileEl.style.boxShadow=effect?.shadow||'0 10px 30px #0005';profileEl.innerHTML=`<div class="profile-avatar">${ME.a||'🧑'}</div><div><h3>${ME.n}</h3>${title?`<div class="profile-title">${title.name}</div>`:''}${badge?`<span class="profile-badge">${badge.symbol} ${badge.name}</span>`:''}<div class="mut">Уровень ${levelInfo().level} · ${fmt(ACC.xp||0)} XP</div></div>`;
- const st=ACC.stats||emptyStats();$('#profileStats').innerHTML=[[fmt(bal)+' · '+rubLabel(bal),'Баланс фантиков / ₽'],[st.casesOpened||0,'Открыто кейсов'],[st.rocketWins||0,'Выводы в ракете'],[st.doubleWins||0,'Победы Double'],[st.upgradesWon||0,'Успешные апгрейды'],[ACC.ownedCosmetics.length,'Косметика']].map(([v,l])=>`<div class="stat-card"><b>${v}</b><small>${l}</small></div>`).join('');checkAchievements();$('#achievementList').innerHTML=ACHIEVEMENTS.map(a=>`<div class="achievement ${ACC.achievements[a.id]?'':'locked'}">${ACC.achievements[a.id]?'🏅':'🔒'} <b>${a.name}</b><br><small>${a.desc}</small></div>`).join('');$('#collectionInfo').innerHTML=`<b>${ACC.collection.length} / ${CD.length}</b> уникальных конфет собрано.<br>На складе: ${INV.length} предметов.<br>Экипировано косметических предметов: ${Object.keys(eq).length}.`;$('#collectionGrid').innerHTML=ACC.collection.length?CD.filter(c=>ACC.collection.includes(c.id)).map(c=>card(c,'СОБРАНА')).join(''):'<p class=\"mut\">Пока пусто — открой кейс и найди первую конфету.</p>';renderProfileHistory();updateProgress();$('#fxToggle').textContent=ACC.settings.lowFx?'✨ Эффекты: облегчённые':'✨ Эффекты: полные';$('#soundVolume').value=ACC.settings.volume??70;$('#quickOpen').checked=!!ACC.settings.quickOpen;$('#soundToggle').textContent=muted?'🔇 Звуки: выключены':'🔊 Звуки: включены';if(theme){document.documentElement.style.setProperty('--ac',theme.accent);document.documentElement.style.setProperty('--bg',theme.bg);document.documentElement.style.setProperty('--card',theme.card)}else{document.documentElement.style.setProperty('--ac','#ffd400');document.documentElement.style.setProperty('--bg','#0b0524');document.documentElement.style.setProperty('--card','#1a0f3d')}document.body.classList.toggle('low-fx',!!ACC.settings.lowFx)}
+ const st=ACC.stats||emptyStats();$('#profileStats').innerHTML=[[fmt(bal)+' · '+rubLabel(bal),'Баланс фантиков / ₽'],[st.casesOpened||0,'Открыто кейсов'],[st.rocketWins||0,'Выводы в ракете'],[st.doubleWins||0,'Победы Double'],[st.upgradesWon||0,'Успешные апгрейды'],[ACC.ownedCosmetics.length,'Косметика']].map(([v,l])=>`<div class="stat-card"><b>${v}</b><small>${l}</small></div>`).join('');checkAchievements();$('#achievementList').innerHTML=ACHIEVEMENTS.map(a=>`<div class="achievement ${ACC.achievements[a.id]?'':'locked'}">${ACC.achievements[a.id]?'🏅':'🔒'} <b>${a.name}</b><br><small>${a.desc}</small></div>`).join('');$('#collectionInfo').innerHTML=`<b>${ACC.collection.length} / ${CD.length}</b> уникальных конфет собрано.<br>На складе: ${INV.length} предметов.<br>Экипировано косметических предметов: ${Object.keys(eq).length}.`;$('#collectionGrid').innerHTML=ACC.collection.length?CD.filter(c=>ACC.collection.includes(c.id)).map(c=>card(c,'СОБРАНА')).join(''):'<p class=\"mut\">Пока пусто — открой кейс и найди первую конфету.</p>';renderProfileHistory();updateProgress();$('#fxToggle').textContent=ACC.settings.lowFx?'✨ Эффекты: облегчённые':'✨ Эффекты: полные';$('#soundVolume').value=ACC.settings.volume??70;$('#soundToggle').textContent=muted?'🔇 Звуки: выключены':'🔊 Звуки: включены';if(theme){document.documentElement.style.setProperty('--ac',theme.accent);document.documentElement.style.setProperty('--bg',theme.bg);document.documentElement.style.setProperty('--card',theme.card)}else{document.documentElement.style.setProperty('--ac','#ffd400');document.documentElement.style.setProperty('--bg','#0b0524');document.documentElement.style.setProperty('--card','#1a0f3d')}document.body.classList.toggle('low-fx',!!ACC.settings.lowFx)}
 function upgradeLevel(id){return ACC.upgrades?.[id]||0}
 const ACCOUNT_UPGRADES=[{id:'luck',name:'Талант апгрейдера',desc:'+1 процентный пункт к шансу улучшения за уровень.',costs:[3000,9000,27000,80000,240000],effect:l=>`Текущий бонус: +${l}%`},{id:'caseSaver',name:'Оптовый коллекционер',desc:'Снижает стоимость открытия всех кейсов.',costs:[2500,8000,25000,75000,220000],effect:l=>`Скидка на кейсы: ${l*3}%`},{id:'resale',name:'Торговая хватка',desc:'Даёт бонус к продаже конфет со склада.',costs:[4000,12000,36000,110000,330000],effect:l=>`Надбавка к продаже: ${l*3}%`}];
 function renderAccountUpgrades(){if(!ME)return;const el=$('#accountUpgrades');el.innerHTML=ACCOUNT_UPGRADES.map(x=>{const l=upgradeLevel(x.id),done=l>=x.costs.length,cost=x.costs[l];return `<div class="au-card"><b>${x.name} · ${l}/5</b><small>${x.desc}</small><small>${x.effect(l)}</small><button data-au="${x.id}" ${done?'disabled':''}>${done?'МАКСИМУМ':'Улучшить · 🍬 '+fmt(cost)}</button></div>`}).join('');updateProgress()}
 $('#accountUpgrades').onclick=async e=>{const id=e.target.closest('[data-au]')?.dataset.au,x=ACCOUNT_UPGRADES.find(v=>v.id===id);if(!x)return;const l=upgradeLevel(id);if(l>=5)return;const cost=x.costs[l];if(authUser){try{const result=await cloudRpc('fantik_buy_upgrade',{p_upgrade_id:id});bal=Number(result.balance);ACC.upgrades[id]=Number(result.level);$('#bal').textContent=fmt(bal);$('#balRub').textContent=rubLabel(bal);recordAction('account-upgrade',x.name+' · уровень '+result.level,Number(result.cost));addXP(30+10*l);renderAccountUpgrades();uCalc();save();toast('Апгрейд аккаунта улучшен');return}catch(err){toast('Не удалось купить улучшение: '+err.message);return}}if(bal<cost){toast('Не хватает фантиков для улучшения');return}setBal(-cost);ACC.upgrades[id]=l+1;recordAction('account-upgrade',x.name+' · уровень '+(l+1),cost);addXP(30+10*l);renderAccountUpgrades();uCalc();save();toast('Апгрейд аккаунта улучшен')};
-$('#soundVolume').oninput=e=>{ACC.settings.volume=+e.target.value;save()};$('#soundToggle').onclick=()=>{$('#mute').click();$('#soundToggle').textContent=muted?'🔇 Звуки: выключены':'🔊 Звуки: включены'};$('#quickOpen').onchange=e=>{ACC.settings.quickOpen=e.target.checked;save();toast(e.target.checked?'Быстрое открытие включено':'Обычная анимация включена')};
+$('#soundVolume').oninput=e=>{ACC.settings.volume=+e.target.value;save()};$('#soundToggle').onclick=()=>{$('#mute').click();$('#soundToggle').textContent=muted?'🔇 Звуки: выключены':'🔊 Звуки: включены'};
 $('#fxToggle').onclick=()=>{ACC.settings.lowFx=!ACC.settings.lowFx;document.body.classList.toggle('low-fx',ACC.settings.lowFx);renderProfile();save()};
 // Profile export/import controls were removed: cloud accounts synchronize automatically through Supabase.
 
@@ -3195,6 +3285,19 @@ updateAdminCollectionPreview();
 #login #lerr{margin:0;text-align:center}
 #login #lerr:empty{display:none}
 #login #authLoginForm>p.mut{font-size:13px;margin:0}
+
+/* Быстрое открытие кейсов */
+.case-quickbar{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:stretch;margin-top:10px}
+.case-qty{display:flex;gap:4px;padding:4px;border-radius:14px;background:#0a1224;border:1px solid #ffffff1a}
+.case-qty button{min-width:54px;padding:10px 8px;border:0;border-radius:10px;background:transparent;box-shadow:none;color:#c9d3ee;font-weight:800}
+.case-qty button.on{background:linear-gradient(120deg,#ffe28a,#ffb84a);color:#271708}
+.case-qty button:disabled{opacity:.35}
+.case-quick-btn{padding:12px 14px;border-radius:14px;background:linear-gradient(120deg,#4f86ff,#8a5cff);color:#fff;font-weight:900;line-height:1.25}
+.case-quick-btn small{display:block;margin-top:2px;font-size:12px;font-weight:700;opacity:.92}
+@media(max-width:480px){.case-quickbar{grid-template-columns:1fr}.case-qty button{flex:1}}
+#cbatch{display:grid;gap:10px;padding:16px;text-align:center;border:1px solid #8b70c9;border-radius:18px;background:radial-gradient(ellipse at 50% 0%,#8b70c933,transparent 62%),linear-gradient(145deg,#21143e,#100b24 75%);margin:10px 0}
+#cbatch[hidden]{display:none}
+#cbatch .grid{max-height:380px;overflow:auto;margin:0}
 </style>
 
 </body></html>
