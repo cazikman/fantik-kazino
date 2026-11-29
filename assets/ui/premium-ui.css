@@ -6,17 +6,6 @@
 /* Navigation icons: existing emoji/text remain untouched if the matching SVG fails. */
 nav .tab .ui-nav-icon{display:inline-block;width:19px;height:19px;margin-right:7px;vertical-align:-4px;background-position:center;background-repeat:no-repeat;background-size:contain}
 
-/* Button skins are enabled one by one only after successful preload. */
-button.ui-btn-gold,button.ui-btn-purple,button.ui-btn-cyan,button.ui-btn-danger,button.ui-btn-round{
- background-repeat:no-repeat!important;background-position:center!important;background-size:100% 100%!important;
- border:0!important;color:#fff!important;text-shadow:0 1px 3px #0009;
-}
-button.ui-btn-gold{background-color:#8c5717!important}
-button.ui-btn-purple{background-color:#35105d!important}
-button.ui-btn-cyan{background-color:#102d55!important}
-button.ui-btn-danger{background-color:#4a142d!important}
-button.ui-btn-round{background-color:#21103c!important}
-
 /* Rarity marks: compact icon treatment; the original label and color remain readable. */
 .rarity.ui-rarity,.reward-rarity.ui-rarity{position:relative;padding-right:25px!important;min-height:20px;display:inline-flex;align-items:center}
 .rarity.ui-rarity:after,.reward-rarity.ui-rarity:after{content:"";position:absolute;right:3px;top:50%;width:18px;height:18px;transform:translateY(-50%);background-position:center;background-repeat:no-repeat;background-size:contain;pointer-events:none}
@@ -24,56 +13,6 @@ button.ui-btn-round{background-color:#21103c!important}
 /* Status marks use the relevant small artwork without replacing status text. */
 .case-lock-note.ui-status-locked,.collection-event-state.ui-status-icon{position:relative;padding-left:23px!important}
 .case-lock-note.ui-status-locked:before,.collection-event-state.ui-status-icon:before{content:"";position:absolute;left:4px;top:50%;width:16px;height:16px;transform:translateY(-50%);background-position:center;background-repeat:no-repeat;background-size:contain}
-
-/* Card frame and panel outline. If an SVG fails, these overlays are not activated. */
-.cs.ui-card-frame,.shop-item.ui-card-frame{position:relative;isolation:isolate}
-.cs.ui-card-frame:after,.shop-item.ui-card-frame:after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;background-position:center;background-repeat:no-repeat;background-size:100% 100%;opacity:.82}
-.ctl.ui-panel-frame,.profile-card.ui-panel-frame,.shop-preview.ui-panel-frame,.admin-card.ui-panel-frame{position:relative;isolation:isolate}
-.ui-panel-frame:after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:inherit;background-position:center;background-repeat:no-repeat;background-size:100% 100%;opacity:.48}
-
-/* Generated textures are used only on secondary information panels, never game boards. */
-.shop-preview.ui-texture-blue,.profile-card.ui-texture-purple,.profile-settings.ui-texture-mist,.collection-info.ui-texture-beams,.admin-card.ui-texture-gold{
- background-repeat:no-repeat;background-position:center;background-size:cover;
-}
-.cases-heading.ui-divider:after{content:"";display:block;width:min(100%,520px);height:18px;margin:7px auto 0;background-position:center;background-repeat:no-repeat;background-size:100% 100%;opacity:.85}
-
-/* Reward illustrations are contextual accents in the case-result panel. */
-#cchoice{position:relative}
-#cchoice.ui-reward-art:after{content:"";position:absolute;right:12px;top:12px;width:clamp(54px,12vw,86px);height:clamp(54px,12vw,86px);background-position:center;background-repeat:no-repeat;background-size:contain;pointer-events:none;opacity:.96;filter:drop-shadow(0 5px 12px #0008)}
-#cchoice.ui-reward-art #cprize{padding-right:clamp(62px,14vw,100px)}
-
-/* Per-asset URL mapping. Classes are added by premium-ui.js only after image load. */
-html.ui-a-button-primary-gold button.ui-btn-gold{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/buttons/button-primary-gold.svg?v=20261129')!important}
-html.ui-a-button-secondary-purple button.ui-btn-purple{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/buttons/button-secondary-purple.svg?v=20261129')!important}
-html.ui-a-button-action-cyan button.ui-btn-cyan{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/buttons/button-action-cyan.svg?v=20261129')!important}
-html.ui-a-button-danger-red button.ui-btn-danger{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/buttons/button-danger-red.svg?v=20261129')!important}
-html.ui-a-button-icon-round button.ui-btn-round{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/buttons/button-icon-round.svg?v=20261129')!important}
-
-html.ui-a-icon-cases nav [data-t="cases"] .ui-nav-icon{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/icons/icon-cases.svg?v=20261129')}
-html.ui-a-icon-shop nav [data-t="shop"] .ui-nav-icon{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/icons/icon-shop.svg?v=20261129')}
-html.ui-a-icon-profile nav [data-t="profile"] .ui-nav-icon{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/icons/icon-profile.svg?v=20261129')}
-html.ui-a-icon-inventory nav [data-t="inv"] .ui-nav-icon{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/icons/icon-inventory.svg?v=20261129')}
-html.ui-a-icon-achievements nav [data-t="achievements"] .ui-nav-icon{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/icons/icon-achievements.svg?v=20261129')}
-html.ui-a-icon-collections nav [data-t="collections"] .ui-nav-icon{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/icons/icon-collections.svg?v=20261129')}
-html.ui-a-icon-settings nav [data-t="settings"] .ui-nav-icon{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/icons/icon-settings.svg?v=20261129')}
-
-html.ui-a-rarity-common .ui-rarity-common:after{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/rarity/rarity-common.webp?v=20261129')}
-html.ui-a-rarity-rare .ui-rarity-rare:after{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/rarity/rarity-rare.webp?v=20261129')}
-html.ui-a-rarity-epic .ui-rarity-epic:after{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/rarity/rarity-epic.webp?v=20261129')}
-html.ui-a-rarity-legendary .ui-rarity-legendary:after{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/rarity/rarity-legendary.webp?v=20261129')}
-
-html.ui-a-status-locked .ui-status-locked:before{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/statuses/status-locked.webp?v=20261129')}
-html.ui-a-status-active .ui-status-active:before{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/statuses/status-active.webp?v=20261129')}
-html.ui-a-status-completed .ui-status-completed:before{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/statuses/status-completed.webp?v=20261129')}
-html.ui-a-status-new .ui-status-new:before{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/statuses/status-new.webp?v=20261129')}
-html.ui-a-status-vip .ui-status-vip:before{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/statuses/status-vip.webp?v=20261129')}
-html.ui-a-status-luck-x2 .ui-status-luck-x2:before{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/statuses/status-luck-x2.webp?v=20261129')}
-html.ui-a-status-unavailable .ui-status-unavailable:before{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/statuses/status-unavailable.webp?v=20261129')}
-
-html.ui-a-decoration-card-frame .ui-card-frame:after{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/decorations/decoration-card-frame.svg?v=20261129')}
-html.ui-a-decoration-panel-outline .ui-panel-frame:after{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/decorations/decoration-panel-outline.svg?v=20261129')}
-html.ui-a-decoration-gold-divider .ui-divider:after{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/decorations/decoration-gold-divider.svg?v=20261129')}
-html.ui-a-decoration-corner .ui-card-frame:before{content:"";position:absolute;left:0;top:0;width:38px;height:38px;z-index:4;pointer-events:none;background:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/decorations/decoration-corner.svg?v=20261129') left top/contain no-repeat}
 
 html.ui-a-decoration-texture-blue-cosmos .ui-texture-blue{background-image:linear-gradient(90deg,#111a30e8,#111a30c9),url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/decorations/texture-blue-cosmos.webp?v=20261129')!important}
 html.ui-a-decoration-texture-purple-lightwaves .ui-texture-purple{background-image:linear-gradient(90deg,#170d2be8,#170d2bc9),url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/decorations/texture-purple-lightwaves.webp?v=20261129')!important}
@@ -102,3 +41,7 @@ html.ui-a-reward-medal #cchoice.ui-reward-medal:after{background-image:url('http
 html.ui-a-icon-achievements .ui-heading-achievements{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/icons/icon-achievements.svg?v=20261129')}
 html.ui-a-icon-collections .ui-heading-collections{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/icons/icon-collections.svg?v=20261129')}
 html.ui-a-icon-settings .ui-heading-settings{background-image:url('https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/icons/icon-settings.svg?v=20261129')}
+
+/* SVG button skins and SVG frame decorations are intentionally disabled. */
+button.ui-btn-gold,button.ui-btn-purple,button.ui-btn-cyan,button.ui-btn-danger,button.ui-btn-round{background-image:none!important}
+.cs.ui-card-frame:after,.shop-item.ui-card-frame:after,.ui-panel-frame:after,.cases-heading.ui-divider:after,.ui-card-frame:before{content:none!important;background-image:none!important}
