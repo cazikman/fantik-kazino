@@ -1096,8 +1096,9 @@ header>.bal{grid-area:balance;white-space:nowrap}
    <p class="mut">Новая коллекция автоматически появится первой. Порядок существующих коллекций можно менять стрелками ниже.</p>
    <div class="admin-collection-schedule"><label>Начало публикации<input id="adminCollectionStartsAt" type="datetime-local"></label><label>Окончание события<input id="adminCollectionEndsAt" type="datetime-local"></label></div>
    <p class="mut">Оставь даты пустыми, чтобы коллекция работала без расписания. Будущие события появятся с таймером, завершённые останутся в архиве.</p>
-   <label>Обложка коллекции<input id="adminCollectionImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
-   <input id="adminCollectionImageUrl" type="hidden" value=""><img id="adminCollectionImagePreview" class="admin-image-preview" alt="Предпросмотр обложки" hidden>
+   <label>Фон карточки коллекции (только WEBP)<input id="adminCollectionImage" type="file" accept="image/webp,.webp"></label>
+   <p class="mut">Загрузи WEBP любого размера — сайт автоматически обрежет изображение по центру до формата 16:9 и подготовит оптимизированный фон.</p>
+   <input id="adminCollectionImageUrl" type="hidden" value=""><img id="adminCollectionImagePreview" class="admin-image-preview" alt="Предпросмотр фона коллекции" hidden>
    <div class="q"><button class="big" type="submit">СОХРАНИТЬ КОЛЛЕКЦИЮ</button><button id="adminCollectionCancel" type="button" hidden>ОТМЕНА</button></div>
    <p id="adminCollectionStatus" class="mut" role="status"></p>
   </form>
@@ -1644,23 +1645,29 @@ function collectionCountdownText(target){const ms=Math.max(0,new Date(target).ge
 function updateCollectionCountdowns(){let refresh=false;document.querySelectorAll('[data-event-countdown]').forEach(el=>{const target=el.dataset.target;if(!target)return;const remaining=new Date(target).getTime()-Date.now();el.textContent=collectionCountdownText(target);if(remaining<=0&&!el.dataset.expired){el.dataset.expired='1';refresh=true;}});if(refresh&&authUser)loadCustomCases();}
 let collectionCountdownTimer=null;
 function rCases(){
- let lastCollection='';let cards='';
+ let lastCollection='',cards='',insideCollection=false;
+ const closeCollection=()=>{if(insideCollection){cards+='</div></section>';insideCollection=false;}};
  CS.forEach((k,i)=>{
   const state=collectionState(k),locked=state!=='active';
-  if(k.collectionId&&k.collectionId!==lastCollection){
-   const title=state==='upcoming'?'СОБЫТИЕ НАЧНЁТСЯ ЧЕРЕЗ':state==='archived'?'АРХИВ · СОБЫТИЕ ЗАВЕРШЕНО':state==='disabled'?'КОЛЛЕКЦИЯ ОТКЛЮЧЕНА':k.collectionEndsAt?'ДО ЗАВЕРШЕНИЯ':'СОБЫТИЕ АКТИВНО';
-   const stateClass=state==='upcoming'?'upcoming':state==='archived'?'archived':state==='disabled'?'disabled':'active';
-   const hasSchedule=!!(k.collectionStartsAt||k.collectionEndsAt);
-   const timerTarget=state==='upcoming'?k.collectionStartsAt:(state==='active'?k.collectionEndsAt:null);
-   const timer=timerTarget?`<span class="collection-event-countdown" data-event-countdown="${escHtml(k.collectionId)}" data-target="${escHtml(timerTarget)}">${collectionCountdownText(timerTarget)}</span>`:'';
-   const archiveNote=state==='archived'?' · Кейсы доступны только для просмотра':state==='disabled'?' · Открытие временно недоступно':'';
-   const eventBadge=hasSchedule?`<span class="collection-event-state ${stateClass}">${title} ${timer}</span>`:'';
-   cards+=`<div class="cases-heading collection-cases-heading">${k.collectionCover?`<img class="collection-backdrop" src="${escHtml(k.collectionCover)}" alt="" loading="lazy" decoding="async">`:''}<div class="collection-heading-copy">${k.collectionCover?`<img class="collection-mark" src="${escHtml(k.collectionCover)}" alt="" loading="lazy" decoding="async">`:''}<span class="cases-kicker">КОЛЛЕКЦИЯ КЕЙСОВ</span><h2>${escHtml(k.collectionName||'Коллекция')}</h2><p>${escHtml(k.collectionDescription||'Подборка кейсов')}</p>${eventBadge}${archiveNote?`<p class="collection-archive-note">${archiveNote}</p>`:''}</div></div>`;
-   lastCollection=k.collectionId;
+  if(k.collectionId!==lastCollection){
+   closeCollection();
+   if(k.collectionId){
+    const title=state==='upcoming'?'СОБЫТИЕ НАЧНЁТСЯ ЧЕРЕЗ':state==='archived'?'АРХИВ · СОБЫТИЕ ЗАВЕРШЕНО':state==='disabled'?'КОЛЛЕКЦИЯ ОТКЛЮЧЕНА':k.collectionEndsAt?'ДО ЗАВЕРШЕНИЯ':'СОБЫТИЕ АКТИВНО';
+    const stateClass=state==='upcoming'?'upcoming':state==='archived'?'archived':state==='disabled'?'disabled':'active';
+    const hasSchedule=!!(k.collectionStartsAt||k.collectionEndsAt);
+    const timerTarget=state==='upcoming'?k.collectionStartsAt:(state==='active'?k.collectionEndsAt:null);
+    const timer=timerTarget?`<span class="collection-event-countdown" data-event-countdown="${escHtml(k.collectionId)}" data-target="${escHtml(timerTarget)}">${collectionCountdownText(timerTarget)}</span>`:'';
+    const archiveNote=state==='archived'?' · Кейсы доступны только для просмотра':state==='disabled'?' · Открытие временно недоступно':'';
+    const eventBadge=hasSchedule?`<span class="collection-event-state ${stateClass}">${title} ${timer}</span>`:'';
+    cards+=`<section class="collection-shell">${k.collectionCover?`<img class="collection-shell-backdrop" src="${escHtml(k.collectionCover)}" alt="" loading="lazy" decoding="async">`:''}<div class="collection-shell-shade"></div><div class="collection-shell-content"><div class="cases-heading collection-cases-heading"><div class="collection-heading-copy"><span class="cases-kicker">КОЛЛЕКЦИЯ КЕЙСОВ</span><h2>${escHtml(k.collectionName||'Коллекция')}</h2><p>${escHtml(k.collectionDescription||'Подборка кейсов')}</p>${eventBadge}${archiveNote?`<p class="collection-archive-note">${archiveNote}</p>`:''}</div></div><div class="collection-case-grid">`;
+    insideCollection=true;
+   }
+   lastCollection=k.collectionId||'';
   }
   const lockText=state==='upcoming'?'🔒 Скоро откроется':state==='archived'?'📁 Архив · просмотр':state==='disabled'?'🔒 Коллекция отключена':'';
   cards+=`<button class="cs ${locked?'case-locked':''}" data-i="${i}" data-skin="${escHtml(k.skin)}" ${locked?'disabled aria-disabled="true"':''}><span class="case-art ${k.custom?'custom-case-art':''}">${caseArtMarkup(k)}</span><b>${escHtml(k.n)}</b><small class="rarity">${escHtml(k.rarity)}</small><small class="case-serial">КЕЙС · ${escHtml(k.serial)}</small>${locked?`<small class="case-lock-note">${lockText}</small>`:''}<span class="case-price"><b>🍬 ${fmt(casePrice(k))}</b><small>${rubLabel(casePrice(k))}</small></span></button>`;
  });
+ closeCollection();
  $('#cgrid').innerHTML=`<div class="cases-heading"><div><span class="cases-kicker">ФАНТИК-КАЗИНО · КОЛЛЕКЦИЯ</span><h2>ВЫБЕРИ СВОЙ КЕЙС</h2><p>У каждого кейса — свой набор предметов и шанс на редкую находку.</p></div><span class="cases-count">${CS.length} КЕЙСОВ</span></div>`+cards;
  $$('.cs:not(:disabled)').forEach(b=>b.onclick=()=>openView(+b.dataset.i));
  updateCollectionCountdowns();if(collectionCountdownTimer)clearInterval(collectionCountdownTimer);collectionCountdownTimer=setInterval(updateCollectionCountdowns,1000);
@@ -2388,6 +2395,7 @@ function setAdminCaseItems(items){ADMIN_EDIT_ITEMS=new Map((items||[]).map(x=>[x
 function resetAdminCaseForm(){ $('#adminCaseForm').reset();$('#adminCaseId').value='';$('#adminCaseName').value='';$('#adminCasePrice').value='500';$('#adminCaseEmoji').value='📦';$('#adminCaseDesc').value='';$('#adminCaseCollection').value='';$('#adminCaseImageUrl').value='';$('#adminCaseImage').value='';$('#adminCaseImagePreview').hidden=true;$('#adminCaseFormTitle').textContent='📦 Добавить новый кейс';$('#adminCaseSubmit').textContent='СОЗДАТЬ КЕЙС';$('#adminCaseCancel').hidden=true;ADMIN_EDIT_ITEMS=new Map();renderAdminItemPicker();}
 function editAdminCase(row){$('#adminCaseId').value=row.case_id;$('#adminCaseName').value=row.case_name||'';$('#adminCasePrice').value=row.base_price||500;$('#adminCaseEmoji').value=row.case_emoji||'📦';$('#adminCaseRarity').value=row.case_rarity||'ОБЫЧНЫЙ';$('#adminCaseSkin').value=row.case_skin||'retro';$('#adminCaseDesc').value=row.case_description||'';$('#adminCaseCollection').value=row.collection_id||'';$('#adminCaseImageUrl').value=row.case_image_url||'';const im=$('#adminCaseImagePreview');im.src=row.case_image_url||'';im.hidden=!row.case_image_url;$('#adminCaseImage').value='';$('#adminCaseFormTitle').textContent='✏️ Редактирование кейса';$('#adminCaseSubmit').textContent='СОХРАНИТЬ ИЗМЕНЕНИЯ';$('#adminCaseCancel').hidden=false;setAdminCaseItems(row.items||[]);$('#adminCaseForm').scrollIntoView({behavior:'smooth',block:'start'});}
 async function uploadAdminImage(inputId,pathPrefix){const file=$(inputId).files?.[0];if(!file)return null;if(!IS_ADMIN)throw new Error('Нет прав администратора');if(file.size>5*1024*1024)throw new Error('Изображение больше 5 МБ');if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type))throw new Error('Поддерживаются PNG, JPG, WEBP и GIF');const ext=({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'})[file.type];const path=`${pathPrefix}/${authUser.id}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;const {error}=await sb.storage.from('fantik-case-art').upload(path,file,{upsert:true,contentType:file.type});if(error)throw new Error(error.message);return sb.storage.from('fantik-case-art').getPublicUrl(path).data.publicUrl;}
+async function uploadCollectionBackdrop(){const file=$('#adminCollectionImage').files?.[0];if(!file)return null;if(!IS_ADMIN)throw new Error('Нет прав администратора');if(file.size>12*1024*1024)throw new Error('Файл фона больше 12 МБ');if(file.type!=='image/webp')throw new Error('Для фона коллекции нужен файл WEBP');const bitmap=await createImageBitmap(file);try{const targetRatio=16/9,sourceRatio=bitmap.width/bitmap.height;let sx=0,sy=0,sw=bitmap.width,sh=bitmap.height;if(sourceRatio>targetRatio){sw=Math.round(bitmap.height*targetRatio);sx=Math.round((bitmap.width-sw)/2)}else{sh=Math.round(bitmap.width/targetRatio);sy=Math.round((bitmap.height-sh)/2)}const canvas=document.createElement('canvas');canvas.width=1600;canvas.height=900;const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('Не удалось обработать изображение');ctx.drawImage(bitmap,sx,sy,sw,sh,0,0,1600,900);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.88));if(!blob)throw new Error('Не удалось подготовить WEBP');const path=`collections/${authUser.id}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.webp`;const {error}=await sb.storage.from('fantik-case-art').upload(path,blob,{upsert:true,contentType:'image/webp'});if(error)throw new Error(error.message);return sb.storage.from('fantik-case-art').getPublicUrl(path).data.publicUrl;}finally{bitmap.close();}}
 function adminCollectionDate(v){if(!v)return 'не задано';const d=new Date(v);return Number.isNaN(d.getTime())?'не задано':d.toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'});}
 function adminCollectionState(x){const now=Date.now(),start=x.starts_at?new Date(x.starts_at).getTime():null,end=x.ends_at?new Date(x.ends_at).getTime():null;if(x.is_enabled===false)return 'Отключена';if(Number.isFinite(end)&&end<=now)return 'Архив';if(Number.isFinite(start)&&start>now)return 'Запланирована';return 'Активна';}
 async function refreshAdminCollections(){if(!IS_ADMIN)return;const el=$('#adminCollectionList');el.innerHTML='<p class="mut">Загружаю коллекции…</p>';try{const [collections,cases]=await Promise.all([cloudRpc('fantik_admin_list_case_collections',{}),cloudRpc('fantik_admin_list_cases',{})]);ADMIN_COLLECTIONS=(collections||[]).slice().sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0));const caseNames=new Map((cases||[]).map(c=>[String(c.case_id),{name:c.case_name||c.case_id,emoji:c.case_emoji||'📦'}]));$('#adminCaseCollection').innerHTML='<option value="">Без коллекции</option>'+ADMIN_COLLECTIONS.filter(x=>x.is_enabled!==false).map(x=>`<option value="${x.collection_id}">${escHtml(x.collection_name)}</option>`).join('');if(!ADMIN_COLLECTIONS.length){el.innerHTML='<p class="mut">Коллекций пока нет. Создай первую ниже.</p>';return}el.innerHTML=ADMIN_COLLECTIONS.map(x=>{const ids=Array.isArray(x.case_ids)?x.case_ids:[];const caseRows=ids.map((id,i)=>{const c=caseNames.get(String(id))||{name:id,emoji:'📦'};return `<div class="admin-collection-case"><span class="admin-collection-case-name">${escHtml(c.emoji)} ${escHtml(c.name)}</span><span class="admin-collection-case-actions"><button type="button" data-collection-case-up="${escHtml(id)}" data-collection-id="${x.collection_id}" data-case-index="${i}" aria-label="Переместить выше" ${i===0?'disabled':''}>↑</button><button type="button" data-collection-case-down="${escHtml(id)}" data-collection-id="${x.collection_id}" data-case-index="${i}" aria-label="Переместить ниже" ${i===ids.length-1?'disabled':''}>↓</button></span></div>`}).join('');const state=adminCollectionState(x);return `<div class="admin-collection-row">${x.cover_image_url?`<img src="${escHtml(x.cover_image_url)}" alt="">`:'<span>🗃️</span>'}<div class="admin-collection-main"><strong>${escHtml(x.collection_name)}</strong><small>${ids.length} кейсов · порядок ${Number(x.sort_order)||0} · ${state}</small><small>Начало: ${adminCollectionDate(x.starts_at)} · Окончание: ${adminCollectionDate(x.ends_at)}</small><small>${escHtml(x.collection_description||'')}</small>${ids.length?`<div class="admin-collection-cases"><div class="admin-collection-cases-title">Порядок кейсов в коллекции</div>${caseRows}</div>`:'<small>В коллекции пока нет кейсов.</small>'}</div><div class="admin-case-actions"><button type="button" data-collection-up="${x.collection_id}" aria-label="Переместить коллекцию выше" ${ADMIN_COLLECTIONS.indexOf(x)===0?'disabled':''}>↑</button><button type="button" data-collection-down="${x.collection_id}" aria-label="Переместить коллекцию ниже" ${ADMIN_COLLECTIONS.indexOf(x)===ADMIN_COLLECTIONS.length-1?'disabled':''}>↓</button><button type="button" data-collection-edit="${x.collection_id}">Изменить</button><button type="button" class="off" data-collection-delete="${x.collection_id}">Удалить</button></div></div>`}).join('');}catch(e){el.innerHTML=`<p class="mut">Ошибка: ${escHtml(e.message)}</p>`}}
@@ -2606,7 +2614,7 @@ $('#adminCaseImage').addEventListener('change',()=>{const f=$('#adminCaseImage')
 $('#adminCaseCancel').onclick=resetAdminCaseForm;
 $('#adminCaseForm').addEventListener('submit',async e=>{e.preventDefault();if(!IS_ADMIN)return;const status=$('#adminCaseStatus'),items=[...ADMIN_EDIT_ITEMS.entries()].map(([item_id,v])=>({item_id,weight:Number(v.weight)}));if(items.length<2){status.textContent='Выбери минимум два предмета.';return}if(items.some(x=>x.weight<=0)){status.textContent='Вес каждого выбранного предмета должен быть больше нуля.';return}status.textContent='Сохраняю кейс…';try{let imageUrl=$('#adminCaseImageUrl').value;const uploaded=await uploadAdminImage('#adminCaseImage','cases');if(uploaded)imageUrl=uploaded;const payload={p_case_name:$('#adminCaseName').value.trim(),p_base_price:Number($('#adminCasePrice').value),p_case_emoji:$('#adminCaseEmoji').value.trim()||'📦',p_case_rarity:$('#adminCaseRarity').value,p_case_skin:$('#adminCaseSkin').value,p_case_description:$('#adminCaseDesc').value.trim(),p_item_weights:items,p_image_url:imageUrl||null,p_collection_id:$('#adminCaseCollection').value||null};let result;if($('#adminCaseId').value){payload.p_case_id=$('#adminCaseId').value;result=await cloudRpc('fantik_admin_update_case',payload);status.textContent='✅ Кейс «'+result.case_name+'» обновлён.';}else{result=await cloudRpc('fantik_admin_create_case',{p_case_name:payload.p_case_name,p_base_price:payload.p_base_price,p_case_emoji:payload.p_case_emoji,p_case_rarity:payload.p_case_rarity,p_case_skin:payload.p_case_skin,p_case_description:payload.p_case_description,p_item_weights:items});payload.p_case_id=result.case_id;await cloudRpc('fantik_admin_update_case',payload);status.textContent='✅ Кейс «'+result.case_name+'» создан.';}resetAdminCaseForm();await loadCustomCases();await Promise.all([refreshAdminCases(),refreshAdminCollections()]);}catch(err){status.textContent='❌ '+err.message}});
 $('#adminCaseList').addEventListener('click',async e=>{const toggle=e.target.closest('[data-case-toggle]'),edit=e.target.closest('[data-case-edit]'),dup=e.target.closest('[data-case-duplicate]'),del=e.target.closest('[data-case-delete]');if(!IS_ADMIN)return;try{if(toggle){await cloudRpc('fantik_admin_set_case_enabled',{p_case_id:toggle.dataset.caseToggle,p_is_enabled:toggle.dataset.enabled==='true'});await Promise.all([refreshAdminCases(),loadCustomCases()]);toast('Статус кейса обновлён');}else if(edit){const rows=await cloudRpc('fantik_admin_list_cases',{});const row=rows.find(x=>x.case_id===edit.dataset.caseEdit);if(row)editAdminCase(row);}else if(dup){if(!confirm('Создать копию этого кейса?'))return;await cloudRpc('fantik_admin_duplicate_case',{p_case_id:dup.dataset.caseDuplicate});await Promise.all([refreshAdminCases(),loadCustomCases()]);toast('Кейс продублирован');}else if(del){if(!confirm('Физически удалить кейс? Он исчезнет из каталога, а связанные предметы кейса будут удалены. История открытий сохранится. Это действие необратимо.'))return;await cloudRpc('fantik_admin_delete_case',{p_case_id:del.dataset.caseDelete});await Promise.all([refreshAdminCases(),loadCustomCases()]);toast('Кейс полностью удалён');}}catch(err){toast('Ошибка: '+err.message)}});
-$('#adminCollectionImage').addEventListener('change',()=>{const f=$('#adminCollectionImage').files?.[0],im=$('#adminCollectionImagePreview');if(f){im.src=URL.createObjectURL(f);im.hidden=false}});
+$('#adminCollectionImage').addEventListener('change',async()=>{const f=$('#adminCollectionImage').files?.[0],im=$('#adminCollectionImagePreview');if(!f){im.hidden=true;return}if(f.type!=='image/webp'){im.hidden=true;toast('Выбери изображение в формате WEBP');return}try{const bitmap=await createImageBitmap(f),ratio=16/9;let sx=0,sy=0,sw=bitmap.width,sh=bitmap.height;if(bitmap.width/bitmap.height>ratio){sw=Math.round(bitmap.height*ratio);sx=Math.round((bitmap.width-sw)/2)}else{sh=Math.round(bitmap.width/ratio);sy=Math.round((bitmap.height-sh)/2)}const c=document.createElement('canvas');c.width=800;c.height=450;c.getContext('2d').drawImage(bitmap,sx,sy,sw,sh,0,0,800,450);bitmap.close();const blob=await new Promise(resolve=>c.toBlob(resolve,'image/webp',.86));if(blob){if(im.dataset.previewUrl)URL.revokeObjectURL(im.dataset.previewUrl);im.dataset.previewUrl=URL.createObjectURL(blob);im.src=im.dataset.previewUrl;im.hidden=false}}catch(err){im.hidden=true;toast('Не удалось прочитать изображение WEBP')}});
 function resetAdminCollectionForm(){ $('#adminCollectionForm').reset();$('#adminCollectionId').value='';$('#adminCollectionImageUrl').value='';$('#adminCollectionImagePreview').hidden=true;$('#adminCollectionFormTitle').textContent='🗃️ Новая коллекция';$('#adminCollectionCancel').hidden=true;}
 $('#adminCollectionCancel').onclick=resetAdminCollectionForm;
 async function saveAdminCollectionOrderRow(x,sortOrder){
@@ -2637,7 +2645,7 @@ $('#adminCollectionForm').addEventListener('submit',async e=>{
   if(endsAt&&Number.isNaN(endsAt.getTime()))throw new Error('Проверь дату окончания');
   if(startsAt&&endsAt&&endsAt<=startsAt)throw new Error('Окончание события должно быть позже начала');
   let cover=$('#adminCollectionImageUrl').value;
-  const up=await uploadAdminImage('#adminCollectionImage','collections');if(up)cover=up;
+  const up=await uploadCollectionBackdrop();if(up)cover=up;
   const payload={
    p_collection_id:editingId,
    p_name:$('#adminCollectionName').value.trim(),
@@ -3034,49 +3042,25 @@ initializeCloudAuth();
  .upgrade-side .ci b,.upgrade-side .ci .pr{font-size:9px}
 }
 
-/* Event collection art: reuse the existing collection cover as a soft cinematic backdrop.
-   No extra database column or image upload is required. */
-#cgrid .collection-cases-heading{
-  position:relative;isolation:isolate;overflow:hidden;align-items:center;
-  min-height:158px;padding:22px 24px;margin:8px 0 10px;
-  border:1px solid #8e75c7;border-radius:20px;
-  background:radial-gradient(ellipse at 12% 50%,#4a287c 0%,#1a1238 58%,#10152c 100%);
-  box-shadow:0 12px 30px #0005,inset 0 1px #ffffff18;
-}
-#cgrid .collection-cases-heading .collection-backdrop{
-  position:absolute;z-index:0;inset:0;width:100%;height:100%;
-  object-fit:cover;object-position:center 42%;opacity:.42;
-  filter:saturate(1.12) contrast(1.08);
-}
-#cgrid .collection-cases-heading:before{
-  content:"";position:absolute;z-index:1;inset:0;
-  background:linear-gradient(90deg,rgba(8,7,24,.96) 0%,rgba(12,8,31,.82) 48%,rgba(12,8,31,.52) 100%),
-    linear-gradient(0deg,rgba(8,7,24,.62),transparent 65%);
-}
-#cgrid .collection-heading-copy{position:relative;z-index:2;min-width:0;width:100%;text-shadow:0 2px 12px #000}
-#cgrid .collection-heading-copy .collection-mark{
-  float:right;width:82px;height:82px;object-fit:cover;object-position:center;
-  margin:0 0 8px 18px;border-radius:15px;border:1px solid #ffffff88;
-  box-shadow:0 6px 22px #0008;
-}
-#cgrid .collection-cases-heading .cases-kicker{color:#e4d7ff}
-#cgrid .collection-cases-heading h2{color:#fff;font-size:clamp(23px,4vw,34px);letter-spacing:.035em}
-#cgrid .collection-cases-heading p{color:#e4def5;max-width:760px}
-#cgrid .collection-cases-heading .collection-event-state{
-  display:inline-flex;margin-top:12px;padding:6px 10px;border-radius:30px;
-  border:1px solid #ffffff55;background:#090617b8;color:#fff;
-  font-size:10px;font-weight:900;letter-spacing:.07em;
-}
-#cgrid .collection-cases-heading .collection-event-state.upcoming{border-color:#72c9ff;color:#bceaff}
-#cgrid .collection-cases-heading .collection-event-state.archived{border-color:#b9a6d8;color:#d9c9f3}
-#cgrid .collection-cases-heading .collection-event-state.active{border-color:#83edb1;color:#baffd2}
-#cgrid .collection-cases-heading .collection-archive-note{margin-top:7px;color:#e8dff8;font-size:11px}
-@media(max-width:599px){
-  #cgrid .collection-cases-heading{min-height:145px;padding:16px 14px;border-radius:15px}
-  #cgrid .collection-heading-copy .collection-mark{width:62px;height:62px;margin-left:10px}
-  #cgrid .collection-cases-heading h2{font-size:22px}
-}
-
+/* Unified event collection card: one rounded frame contains its header and all case tiles. */
+#cgrid .collection-shell{grid-column:1/-1;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:10px;margin:5px 0 9px;padding:14px;border:1px solid #8066b6;border-radius:22px;background:linear-gradient(145deg,#21143b,#10172d);box-shadow:0 14px 34px #0007,inset 0 1px #ffffff20;}
+#cgrid .collection-shell-backdrop{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;opacity:.34;filter:saturate(1.16) contrast(1.08);pointer-events:none;}
+#cgrid .collection-shell-shade{position:absolute;z-index:-1;inset:0;background:linear-gradient(110deg,rgba(8,6,22,.94),rgba(12,9,29,.76) 54%,rgba(9,13,30,.82)),linear-gradient(0deg,rgba(5,7,18,.48),transparent 65%);pointer-events:none;}
+#cgrid .collection-shell-content{position:relative;z-index:1;min-width:0;}
+#cgrid .collection-cases-heading{display:flex;align-items:center;min-height:0;margin:0 0 12px;padding:5px 7px;border:0;border-radius:0;background:transparent;box-shadow:none;}
+#cgrid .collection-heading-copy{min-width:0;width:100%;text-shadow:0 2px 12px #000;}
+#cgrid .collection-cases-heading .cases-kicker{color:#e4d7ff;}
+#cgrid .collection-cases-heading h2{color:#fff;font-size:clamp(22px,3.8vw,32px);letter-spacing:.035em;margin:5px 0 7px;}
+#cgrid .collection-cases-heading p{color:#e4def5;max-width:760px;}
+#cgrid .collection-cases-heading .collection-event-state{display:inline-flex;margin-top:10px;padding:6px 10px;border-radius:30px;border:1px solid #ffffff55;background:#090617b8;color:#fff;font-size:10px;font-weight:900;letter-spacing:.07em;}
+#cgrid .collection-cases-heading .collection-event-state.upcoming{border-color:#72c9ff;color:#bceaff;}
+#cgrid .collection-cases-heading .collection-event-state.archived{border-color:#b9a6d8;color:#d9c9f3;}
+#cgrid .collection-cases-heading .collection-event-state.active{border-color:#83edb1;color:#baffd2;}
+#cgrid .collection-cases-heading .collection-archive-note{margin-top:7px;color:#e8dff8;font-size:11px;}
+#cgrid .collection-case-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px;}
+#cgrid .collection-case-grid .cs{width:100%;min-width:0;}
+@media(max-width:899px){#cgrid .collection-case-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;}}
+@media(max-width:599px){#cgrid .collection-shell{padding:10px;border-radius:17px;gap:7px;}#cgrid .collection-case-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}#cgrid .collection-cases-heading{padding:5px 4px;margin-bottom:8px;}#cgrid .collection-cases-heading h2{font-size:21px;}}
 </style>
 
 </body></html>
