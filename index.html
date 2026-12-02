@@ -900,26 +900,67 @@ html.auth-restoring #bootSplash{position:fixed;inset:0;z-index:300;display:grid;
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/premium-ui.css?v=20261130-disable-svg-v2">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/premium-ui.css?v=20261129-disable-svg">
 
-<style id="FANTIK_DISABLE_BUTTONS_DECOR_SVG_V2">
-/* Disable only SVG artwork served from buttons/ and decorations/. */
-[data-ui-svg-assets-disabled]::before,
-[data-ui-svg-assets-disabled]::after { content:none!important; background:none!important; background-image:none!important; mask:none!important; -webkit-mask:none!important; border-image:none!important; }
-</style>
-\n
-<style id="FANTIK_RESTORE_MAIN_BACKGROUND">
-/* Restore the casino-club backdrop; gradients remain as a dark readability overlay. */
-body{
-  background-image:
-    radial-gradient(ellipse at 12% -10%,#34316d88 0,transparent 42%),
-    radial-gradient(ellipse at 100% 8%,#173e6580 0,transparent 34%),
-    linear-gradient(155deg,#090d20aa 0%,#0a1025b8 48%,#080b19c9 100%),
-    url("https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/backgrounds/casino-club.webp") !important;
-  background-size:auto,auto,auto,cover !important;
-  background-position:center,center,center,center !important;
-  background-repeat:no-repeat,no-repeat,no-repeat,no-repeat !important;
-  background-attachment:fixed !important;
+<style id="fantik-upgrader-mobile-fix-20261202">
+/* Mobile upgrader layout fix: keep the chance dial inside its grid cell. */
+@media (max-width: 680px) {
+  #up .upgrade-workbench {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 8px !important;
+    align-items: start;
+  }
+  #up .upgrade-center {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+    display: grid !important;
+    grid-template-columns: minmax(88px, 108px) minmax(0, 1fr) !important;
+    align-items: center !important;
+    justify-items: stretch !important;
+    gap: 8px 10px !important;
+    min-width: 0 !important;
+    padding: 12px !important;
+    text-align: left !important;
+  }
+  #up .upgrade-gauge {
+    grid-column: 1 !important; grid-row: 1 !important;
+    width: 100px !important; height: 100px !important;
+    min-width: 0 !important; max-width: 100% !important;
+    margin: 0 auto !important; box-sizing: border-box !important;
+  }
+  #up .upgrade-gauge:before { inset: 7px !important; }
+  #up .upgrade-gauge:after { inset: -3px !important; }
+  #up .upgrade-gauge-value { font-size: 25px !important; }
+  #up .upgrade-gauge-caption { font-size: 8px !important; letter-spacing: .1em !important; }
+  #up .upgrade-needle:before { height: 43px !important; }
+  #up .upgrade-needle:after { bottom: 39px !important; }
+  #up #upgradeRollReadout {
+    grid-column: 2 !important; grid-row: 1 !important;
+    align-self: center !important; min-width: 0 !important;
+    margin: 0 !important; text-align: left !important;
+    overflow-wrap: anywhere; line-height: 1.35;
+  }
+  #up .upgrade-center-copy {
+    grid-column: 1 / -1 !important; grid-row: 2 !important;
+    display: flex !important; align-items: center !important;
+    gap: 10px !important; width: 100% !important; min-width: 0 !important;
+    text-align: left !important;
+  }
+  #up .upgrade-center-copy .upgrade-summary { flex: 1; min-width: 0; margin: 0; }
+  #up .upgrade-spin-mode { grid-column: 1 / -1 !important; grid-row: 3 !important; width: 100% !important; }
+  #up #ugo { grid-column: 1 / -1 !important; grid-row: 4 !important; width: 100% !important; }
+  #up .upgrade-side { min-width: 0 !important; padding: 8px !important; }
+  #up .upgrade-selected-item { min-width: 0; height: 158px !important; min-height: 158px !important; }
+  #up .upgrade-selected-art img { max-width: 100%; height: 88px !important; }
+  #up .upgrade-picker { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; min-width: 0; }
+}
+@media (max-width: 380px) {
+  #up .upgrade-center { grid-template-columns: 88px minmax(0, 1fr) !important; padding: 9px !important; gap: 7px !important; }
+  #up .upgrade-gauge { width: 84px !important; height: 84px !important; }
+  #up .upgrade-gauge-value { font-size: 22px !important; }
+  #up .upgrade-side { padding: 6px !important; }
+  #up .upgrade-selected-item { height: 140px !important; min-height: 140px !important; }
+  #up .upgrade-selected-art img { height: 76px !important; }
 }
 </style>
 </head>
@@ -3448,16 +3489,5 @@ updateAdminCollectionPreview();
 </style>
 
 
-<script src="https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/premium-ui.js?v=20261130-disable-svg-v2" defer></script>
-
-<script id="FANTIK_DISABLE_BUTTONS_DECOR_SVG_V2">
-(function(){
-'use strict';
-var re=/\/assets\/ui\/(?:buttons|decorations)\/[^\"' )]*\.svg(?:[?#]|$)/i, attr='data-ui-svg-assets-disabled';
-function hit(v){return typeof v==='string'&&re.test(v)}
-function clean(el){if(!el||el.nodeType!==1)return;if(el.tagName==='IMG'&&hit(el.getAttribute('src')||'')){el.style.setProperty('display','none','important');return;}var cs;try{cs=getComputedStyle(el)}catch(_){return}if(!cs)return;var own=[cs.backgroundImage,cs.borderImageSource,cs.maskImage,cs.webkitMaskImage,cs.listStyleImage].some(hit);if(own){['background-image','border-image-source','mask-image','-webkit-mask-image','list-style-image'].forEach(function(k){el.style.setProperty(k,'none','important')})}var pseudo=false;[':before',':after'].forEach(function(p){try{var s=getComputedStyle(el,p);if(s&&[s.backgroundImage,s.borderImageSource,s.maskImage,s.webkitMaskImage].some(hit))pseudo=true}catch(_){}});if(pseudo)el.setAttribute(attr,'')}
-function scan(n){if(!n)return;if(n.nodeType===1)clean(n);if(n.querySelectorAll)n.querySelectorAll('*').forEach(clean)}
-function start(){scan(document.documentElement);var mo=new MutationObserver(function(rs){rs.forEach(function(r){if(r.type==='attributes')scan(r.target);else r.addedNodes.forEach(scan)})});mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['src','style','class']});setTimeout(function(){scan(document.documentElement)},500);setTimeout(function(){scan(document.documentElement)},1800)}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
-})();
-</script>\n\n</body></html>
+<script src="https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/premium-ui.js?v=20261129-disable-svg" defer></script>
+</body></html>
