@@ -902,12 +902,73 @@ html.auth-restoring #bootSplash{position:fixed;inset:0;z-index:300;display:grid;
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/premium-ui.css?v=20261130-disable-svg-v2" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/premium-ui.css?v=20261130-disable-svg-v2"></noscript>
 
+<style id="fantik-upgrader-mobile-fix-20261202">
+/* Mobile upgrader layout fix: keep the chance dial inside its grid cell. */
+@media (max-width: 680px) {
+  #up .upgrade-workbench {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 8px !important;
+    align-items: start;
+  }
+  #up .upgrade-center {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+    display: grid !important;
+    grid-template-columns: minmax(88px, 108px) minmax(0, 1fr) !important;
+    align-items: center !important;
+    justify-items: stretch !important;
+    gap: 8px 10px !important;
+    min-width: 0 !important;
+    padding: 12px !important;
+    text-align: left !important;
+  }
+  #up .upgrade-gauge {
+    grid-column: 1 !important; grid-row: 1 !important;
+    width: 100px !important; height: 100px !important;
+    min-width: 0 !important; max-width: 100% !important;
+    margin: 0 auto !important; box-sizing: border-box !important;
+  }
+  #up .upgrade-gauge:before { inset: 7px !important; }
+  #up .upgrade-gauge:after { inset: -3px !important; }
+  #up .upgrade-gauge-value { font-size: 25px !important; }
+  #up .upgrade-gauge-caption { font-size: 8px !important; letter-spacing: .1em !important; }
+  #up .upgrade-needle:before { height: 43px !important; }
+  #up .upgrade-needle:after { bottom: 39px !important; }
+  #up #upgradeRollReadout {
+    grid-column: 2 !important; grid-row: 1 !important;
+    align-self: center !important; min-width: 0 !important;
+    margin: 0 !important; text-align: left !important;
+    overflow-wrap: anywhere; line-height: 1.35;
+  }
+  #up .upgrade-center-copy {
+    grid-column: 1 / -1 !important; grid-row: 2 !important;
+    display: flex !important; align-items: center !important;
+    gap: 10px !important; width: 100% !important; min-width: 0 !important;
+    text-align: left !important;
+  }
+  #up .upgrade-center-copy .upgrade-summary { flex: 1; min-width: 0; margin: 0; }
+  #up .upgrade-spin-mode { grid-column: 1 / -1 !important; grid-row: 3 !important; width: 100% !important; }
+  #up #ugo { grid-column: 1 / -1 !important; grid-row: 4 !important; width: 100% !important; }
+  #up .upgrade-side { min-width: 0 !important; padding: 8px !important; }
+  #up .upgrade-selected-item { min-width: 0; height: 158px !important; min-height: 158px !important; }
+  #up .upgrade-selected-art img { max-width: 100%; height: 88px !important; }
+  #up .upgrade-picker { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; min-width: 0; }
+}
+@media (max-width: 380px) {
+  #up .upgrade-center { grid-template-columns: 88px minmax(0, 1fr) !important; padding: 9px !important; gap: 7px !important; }
+  #up .upgrade-gauge { width: 84px !important; height: 84px !important; }
+  #up .upgrade-gauge-value { font-size: 22px !important; }
+  #up .upgrade-side { padding: 6px !important; }
+  #up .upgrade-selected-item { height: 140px !important; min-height: 140px !important; }
+  #up .upgrade-selected-art img { height: 76px !important; }
+}
+</style>
+
 <style id="FANTIK_DISABLE_BUTTONS_DECOR_SVG_V2">
 /* Disable only SVG artwork served from buttons/ and decorations/. */
 [data-ui-svg-assets-disabled]::before,
 [data-ui-svg-assets-disabled]::after { content:none!important; background:none!important; background-image:none!important; mask:none!important; -webkit-mask:none!important; border-image:none!important; }
 </style>
-\n
 <style id="FANTIK_RESTORE_MAIN_BACKGROUND">
 /* Restore the casino-club backdrop; gradients remain as a dark readability overlay. */
 body{
@@ -923,6 +984,89 @@ body{
 }
 </style>
 
+<style id="fantik-withdraw-v1">
+#withdraw{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:#000b;padding:16px}
+#withdraw[hidden]{display:none!important}
+#wdQuick{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#wdQuick button{font-size:13px;padding:6px 10px}
+#wdMsg{min-height:1.2em}
+</style>
+
+<style id="fantik-withdraw-premium-v2">
+#withdraw{
+  position:fixed;inset:0;z-index:120;display:grid;place-items:center;
+  padding:18px;background:rgba(3,5,17,.78);backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);overflow-y:auto
+}
+#withdraw[hidden]{display:none!important}
+#withdraw .wd-shell{
+  width:min(100%,480px);max-height:min(92vh,850px);overflow-y:auto;
+  position:relative;padding:24px;border-radius:25px;
+  border:1px solid rgba(135,154,255,.32);
+  background:radial-gradient(ellipse at 12% 0%,rgba(61,74,148,.28),transparent 42%),
+             linear-gradient(155deg,#171b38 0%,#10142b 55%,#0b1022 100%);
+  box-shadow:0 28px 90px #000b,0 0 42px rgba(62,95,220,.12);
+  color:#f4f6ff
+}
+#withdraw .wd-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:18px}
+#withdraw .wd-kicker{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#8da5ff;font-weight:900}
+#withdraw .wd-title{font-size:23px;line-height:1.15;margin:5px 0 6px;font-weight:950}
+#withdraw .wd-subtitle{margin:0;color:#aab3d2;font-size:12px;line-height:1.5}
+#withdraw #wdClose{flex:none;width:34px;height:34px;border-radius:11px;padding:0;background:#ffffff0d;border:1px solid #ffffff20;color:#dce4ff;font-size:17px}
+#withdraw .wd-balance{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 16px;margin:0 0 19px;border-radius:15px;
+  border:1px solid rgba(255,213,112,.3);
+  background:linear-gradient(110deg,rgba(111,76,25,.25),rgba(36,43,83,.65))
+}
+#withdraw .wd-balance span{font-size:12px;color:#c1c9e4}
+#withdraw .wd-balance strong{font-size:21px;color:#ffdf8a;font-weight:950;white-space:nowrap}
+#withdraw .wd-label{display:block;margin:0 0 9px;color:#dce3ff;font-size:12px;font-weight:850;letter-spacing:.04em}
+#withdraw .wd-methods{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:18px}
+#withdraw .wd-method{
+  min-width:0;min-height:103px;padding:12px;text-align:left;border-radius:15px;
+  border:1px solid #ffffff20;background:linear-gradient(145deg,#202747,#151b35);
+  display:flex;flex-direction:column;justify-content:space-between;gap:8px;color:#f4f6ff
+}
+#withdraw .wd-method.active{border-color:#26c995;box-shadow:inset 0 0 0 1px #26c99535,0 0 20px #1acb8b16;background:linear-gradient(145deg,#183d3b,#17243b)}
+#withdraw .wd-method.disabled{opacity:.52;filter:saturate(.65);cursor:not-allowed}
+#withdraw .wd-method-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:7px}
+#withdraw .wd-logo{height:27px;max-width:92px;object-fit:contain;border-radius:6px}
+#withdraw .wd-logo-zhir{background:#fff;padding:3px 6px}
+#withdraw .wd-logo-bmw{height:44px;width:44px;max-width:44px;object-fit:contain}
+#withdraw .wd-method-name{font-weight:950;font-size:14px}
+#withdraw .wd-status{font-size:9px;font-weight:900;padding:4px 7px;border-radius:20px;white-space:nowrap}
+#withdraw .wd-status.on{color:#7df2c9;background:#0d795b55;border:1px solid #24d6a177}
+#withdraw .wd-status.off{color:#b9c1d9;background:#ffffff0c;border:1px solid #ffffff20}
+#withdraw .wd-method-desc{font-size:10px;color:#aeb8d6;line-height:1.35}
+#withdraw .wd-field{margin:0 0 16px}
+#withdraw .wd-input{
+  width:100%;box-sizing:border-box;padding:13px 14px;border-radius:12px;
+  border:1px solid #58658e;background:#090f22;color:#fff;font-size:15px;
+  outline:none;box-shadow:inset 0 2px 8px #0004
+}
+#withdraw .wd-input:focus{border-color:#7d9aff;box-shadow:0 0 0 3px #718dff24}
+#withdraw .wd-hint{display:block;margin-top:7px;color:#929dbd;font-size:10px;line-height:1.45}
+#withdraw .wd-amount-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#withdraw .wd-min{font-size:10px;color:#aab4d1}
+#withdraw .wd-quick{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+#withdraw .wd-quick button{padding:7px 10px;border-radius:9px;background:#20294a;border:1px solid #53618c;color:#dce5ff;font-size:11px}
+#withdraw .wd-calc{min-height:18px;margin:9px 0 0;color:#b9c8ef;font-size:11px;line-height:1.45}
+#withdraw #wdGo{
+  width:100%;margin-top:12px;padding:14px;border:0;border-radius:13px;
+  background:linear-gradient(110deg,#24c98f,#168dba);color:#061b22;
+  font-size:13px;font-weight:950;letter-spacing:.06em;
+  box-shadow:0 8px 24px #10b98b35
+}
+#withdraw #wdGo:disabled{opacity:.55;cursor:wait}
+#withdraw #wdMsg{min-height:18px;margin:11px 0 0;text-align:center;font-size:11px;color:#c4d0f0;line-height:1.45}
+@media(max-width:520px){
+  #withdraw{padding:10px}
+  #withdraw .wd-shell{padding:18px;border-radius:20px;max-height:94vh}
+  #withdraw .wd-title{font-size:21px}
+}
+</style>
+
 </head>
 <body>
 <div id="bootSplash" role="status" aria-live="polite"><i></i><span>Входим в аккаунт…</span></div>
@@ -930,7 +1074,7 @@ body{
 <div class="daily-promo" id="dailyPromo" hidden aria-live="polite"><span class="daily-promo-label">🎁 ПРОМОКОД ДНЯ</span><strong id="dailyPromoCode">ЗАГРУЗКА…</strong><button type="button" id="dailyPromoCopy" aria-label="Скопировать промокод">КОПИРОВАТЬ</button></div>
 <div class="onl">🟢 активность · <b id="onl">1 247</b></div>
 <div class="bal">🍬 <span id="bal">5 000</span><small id="balRub">≈ 500,00 ₽</small></div>
-<div class="header-actions"><button id="gran">👵 подарок +10 000</button><button id="me"></button></div></header>
+<div class="header-actions"><button id="gran">👵 подарок +10 000</button><button id="wdOpen" type="button">💸 Вывести</button><button id="me"></button></div></header>
 <div id="eventbar" hidden><div><b id="eventTitle">🎉 Событие</b><small id="eventDesc"></small></div><div class="event-clock"><span id="eventTimer"></span><button id="eventClaim" disabled>Забрать</button></div></div>
 <nav><button class="tab on" data-t="rocket">🚀 Ракета</button><button class="tab" data-t="double">🎲 Дабл</button><button class="tab" data-t="cases">📦 Кейсы</button><button class="tab" data-t="up">⬆️ Развитие</button><button class="tab" data-t="inv">🎒 Склад</button><button class="tab" data-t="shop">🛍️ Магазин</button><button class="tab" data-t="profile">👤 Профиль</button><button class="tab" id="adminTab" data-t="admin" title="Доступно только подтверждённому администратору Supabase" hidden>👑 Админ-панель</button><button class="tab" data-t="about">ℹ️ О проекте</button><button id="mute">🔊</button></nav>
 <aside id="feed" aria-label="Лента активности игроков"><div class="feed-head"><b>ОТКРЫТИЯ ИГРОКОВ</b></div><div id="feedList"></div></aside>
@@ -1196,16 +1340,85 @@ body{
  <p class="admin-footnote">Администраторские права привязаны к ID аккаунта Supabase. Один только ник или изменение HTML не дают доступ к панели.</p>
 </section>
 <section id="about" hidden>
- <h2>О проекте</h2><div class="about-card"><p>ФАНТИК-КАЗИНО — шуточная игра с виртуальной валютой, коллекциями и косметическим прогрессом. Фантики нельзя купить или вывести.</p><h3>Наши партнёры и инвесторы</h3><p class="mut">Это вымышленные роли внутри игрового мира, не реальные деловые отношения и не официальная поддержка.</p><div class="partner-grid"><article><b>Valve</b><span>Поставщик воображаемых коробок и бесконечного «ещё одного открытия».</span><small>Главный консультант по лутбоксам (шутка)</small></article><article><b>Musor Drop</b><span>Отвечает за переработку неудачных выпадений в легенды.</span><small>Директор мусорной логистики</small></article><article><b>Rockstar Games</b><span>Выдала игре лицензию на драматичные подъёмы и падения ракеты — исключительно в фантазии.</span><small>Почётный сценарист хаоса</small></article><article><b>Литвин</b><span>Главный по громким появлениям, внезапным событиям и фантиковому шоу.</span><small>Амбассадор эффектных входов</small></article><article><b>Асхаб Тамаев</b><span>Отвечает за мощную энергию, громкие челленджи и максимальный размах.</span><small>Почётный чемпион по масштабу</small></article><article><b>Бустер</b><span>Добавляет проекту стриминговый вайб, эмоции и неожиданные повороты.</span><small>Главный по игровому настроению</small></article><article><b>Анар Абдулаев</b><span>Следит, чтобы в мире ФАНТИК-КАЗИНО всегда было место ярким идеям.</span><small>Почётный хранитель идей</small></article><article><b>Swinline</b><span>За стиль, движение и уверенный заход в следующий раунд.</span><small>Амбассадор игрового ритма</small></article></div></div>
+ <h2>О проекте</h2><div class="about-card"><p>ФАНТИК-КАЗИНО — шуточная игра с виртуальной валютой, коллекциями и косметическим прогрессом. Фантики — виртуальная валюта игры; вывод доступен через подключённую систему ЖИР-Банк.</p><h3>Наши партнёры и инвесторы</h3><p class="mut">Это вымышленные роли внутри игрового мира, не реальные деловые отношения и не официальная поддержка.</p><div class="partner-grid"><article><b>Valve</b><span>Поставщик воображаемых коробок и бесконечного «ещё одного открытия».</span><small>Главный консультант по лутбоксам (шутка)</small></article><article><b>Musor Drop</b><span>Отвечает за переработку неудачных выпадений в легенды.</span><small>Директор мусорной логистики</small></article><article><b>Rockstar Games</b><span>Выдала игре лицензию на драматичные подъёмы и падения ракеты — исключительно в фантазии.</span><small>Почётный сценарист хаоса</small></article><article><b>Литвин</b><span>Главный по громким появлениям, внезапным событиям и фантиковому шоу.</span><small>Амбассадор эффектных входов</small></article><article><b>Асхаб Тамаев</b><span>Отвечает за мощную энергию, громкие челленджи и максимальный размах.</span><small>Почётный чемпион по масштабу</small></article><article><b>Бустер</b><span>Добавляет проекту стриминговый вайб, эмоции и неожиданные повороты.</span><small>Главный по игровому настроению</small></article><article><b>Анар Абдулаев</b><span>Следит, чтобы в мире ФАНТИК-КАЗИНО всегда было место ярким идеям.</span><small>Почётный хранитель идей</small></article><article><b>Swinline</b><span>За стиль, движение и уверенный заход в следующий раунд.</span><small>Амбассадор игрового ритма</small></article></div></div>
 </section>
 </main>
-<footer>Это шуточная игра: фантики — только виртуальная валюта. Для удобства показан условный курс 10 фантиков = 1 ₽; это не реальные деньги, купить или вывести их нельзя. Прогресс синхронизируется с облачным аккаунтом; локальная копия используется как резервная.<br>Настоящая синхронизация между устройствами требует серверного аккаунта.</footer>
+<footer>Это шуточная игра: фантики — только виртуальная валюта. Для удобства показан условный курс 10 фантиков = 1 ₽; это не реальные деньги, вывод доступен через подключённую систему ЖИР-Банк. Прогресс синхронизируется с облачным аккаунтом; локальная копия используется как резервная.<br>Настоящая синхронизация между устройствами требует серверного аккаунта.</footer>
 <div id="login"><div class="lcard"><div class="auth-brand"><img id="authLogo" alt="Фантик-Казино"></div>
 <div id="authLoginForm" data-mode="login"><div class="auth-tabs" role="tablist" aria-label="Вход или регистрация"><button type="button" role="tab" id="authTabLogin" class="on" aria-selected="true" data-auth-mode="login">Вход</button><button type="button" role="tab" id="authTabRegister" aria-selected="false" data-auth-mode="register">Регистрация</button></div><p class="mut">Облачный аккаунт · вход с любого устройства</p><label class="only-register">Твой игровой ник<input id="nick" maxlength="16" placeholder="например, Player123" autocomplete="nickname"></label><div class="only-register"><span class="auth-field-label">Аватар</span><div class="avs" id="avs"></div></div><label>Email<input id="authEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com"></label><label>Пароль<input id="authPassword" type="password" minlength="8" autocomplete="current-password" placeholder="Минимум 8 символов"></label><button id="forgotPasswordBtn" type="button" class="only-login">Забыли пароль?</button><label class="only-register">Авторский код <span class="mut">(необязательно)</span><input id="registerAuthorCode" maxlength="32" placeholder="Если тебя пригласил автор" autocomplete="off" autocapitalize="characters"></label><p id="lerr" class="mut" role="status"></p><button id="lgo" class="big only-login">ВОЙТИ 🍬</button><button id="registerBtn" type="button" class="big only-register">СОЗДАТЬ АККАУНТ</button><p class="mut only-register">При первой регистрации локальный прогресс с таким же ником будет перенесён в облако, если он есть в этом браузере.</p></div>
 <div id="passwordRecovery" hidden><h2>🔐 Новый пароль</h2><p class="mut">Ссылка подтверждена. Придумай новый пароль для своего аккаунта.</p><label>Новый пароль<input id="recoveryPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Минимум 8 символов"></label><label>Повтори пароль<input id="recoveryPasswordConfirm" type="password" minlength="8" autocomplete="new-password" placeholder="Повтори новый пароль"></label><p id="recoveryMessage" class="mut" role="status">После сохранения ты войдёшь в свой аккаунт.</p><button id="saveRecoveryPassword" class="big" type="button">СОХРАНИТЬ НОВЫЙ ПАРОЛЬ</button></div>
 </div></div>
 <script>document.getElementById("authLogo").src=document.querySelector("header .logo img").src;</script>
 <div id="promo" hidden><div class="lcard"><b>🎁 Обычный промокод</b><input id="pin" placeholder="Введи промокод с наградой" autocomplete="off" autocapitalize="characters"><button id="pgo" class="big">АКТИВИРОВАТЬ ПРОМОКОД</button><p id="pmsg" class="mut"></p><div class="divider"></div><b>🤝 Есть авторский код?</b><p class="author-note">Привязка автора не выдаёт бонус. Автор будет получать комиссию с твоих ставок и открытий кейсов.</p><button id="openAuthorBind" type="button">ПРИВЯЗАТЬ АВТОРСКИЙ КОД</button><button id="pclose">Закрыть</button></div></div>
+<div id="withdraw" hidden>
+ <div class="wd-shell" role="dialog" aria-modal="true" aria-labelledby="wdTitle">
+  <div class="wd-head">
+   <div>
+    <div class="wd-kicker">FANTIK CASINO · CASHOUT</div>
+    <h2 class="wd-title" id="wdTitle">Вывод фантиков</h2>
+    <p class="wd-subtitle">Выбери платёжную систему и укажи номер счёта</p>
+   </div>
+   <button id="wdClose" type="button" aria-label="Закрыть">✕</button>
+  </div>
+
+  <div class="wd-balance">
+   <span>Доступно на балансе</span>
+   <strong id="wdBalance">— 🍬</strong>
+  </div>
+
+  <div class="wd-field">
+   <span class="wd-label">СПОСОБ ВЫВОДА</span>
+   <div class="wd-methods">
+    <div class="wd-method active" aria-current="true">
+     <div class="wd-method-top">
+      <img class="wd-logo wd-logo-zhir" src="assets/ui/zhir-logo.webp" alt="ЖИР">
+      <span class="wd-status on">ДОСТУПНО</span>
+     </div>
+     <span class="wd-method-desc">Перевод через ЖИР-Банк</span>
+    </div>
+    <div class="wd-method disabled" aria-disabled="true" title="Временно недоступно">
+     <div class="wd-method-top">
+      <img class="wd-logo wd-logo-bmw" src="assets/ui/bmw-sbp-logo.png" alt="БМВ — быстрые переводы">
+      <span class="wd-status off">СКОРО</span>
+     </div>
+     <span class="wd-method-desc">Быстрые межбанковские переводы</span>
+    </div>
+    <div class="wd-method disabled" aria-disabled="true">
+     <div class="wd-method-top"><span class="wd-method-name">USDT <small>TRC-20</small></span><span class="wd-status off">СКОРО</span></div>
+     <span class="wd-method-desc">Криптовалютный кошелёк</span>
+    </div>
+    <div class="wd-method disabled" aria-disabled="true">
+     <div class="wd-method-top"><span class="wd-method-name">TON</span><span class="wd-status off">СКОРО</span></div>
+     <span class="wd-method-desc">Telegram Wallet / Tonkeeper</span>
+    </div>
+   </div>
+  </div>
+
+  <div class="wd-field">
+   <label class="wd-label" for="wdAcc">НОМЕР СЧЁТА ЖИР</label>
+   <input id="wdAcc" class="wd-input" inputmode="numeric" maxlength="19" placeholder="7701 3948 5210 8491" autocomplete="off">
+   <small class="wd-hint">16-значный номер из Telegram-бота ЖИР-Банка</small>
+  </div>
+
+  <div class="wd-field">
+   <div class="wd-amount-row">
+    <label class="wd-label" for="wdAmt">СУММА ВЫВОДА</label>
+    <span class="wd-min">Мин. 1 000 · Макс. 50 000 🍬</span>
+   </div>
+   <input id="wdAmt" class="wd-input" inputmode="numeric" maxlength="7" placeholder="Введите сумму" autocomplete="off">
+   <div id="wdQuick" class="wd-quick">
+    <button type="button" data-v="1000">1 000</button>
+    <button type="button" data-v="5000">5 000</button>
+    <button type="button" data-v="10000">10 000</button>
+    <button type="button" data-v="25000">25 000</button>
+   </div>
+   <p id="wdCalc" class="wd-calc"></p>
+  </div>
+
+  <button id="wdGo" type="button">ВЫВЕСТИ ЧЕРЕЗ ЖИР</button>
+  <p id="wdMsg" role="status" aria-live="polite"></p>
+ </div>
+</div>
 <div id="authorBind" hidden><div class="lcard"><b>🤝 Привязка авторского кода</b><input id="authorBindCode" maxlength="32" placeholder="Введи авторский код" autocomplete="off" autocapitalize="characters"><button id="authorBindSubmit" class="big">ПРИВЯЗАТЬ КОД</button><p id="authorBindMessage" class="mut" role="status"></p><p class="author-note">Код можно привязать только один раз. После привязки изменить автора нельзя.</p><button id="authorBindClose" type="button">Закрыть</button></div></div>
 <div id="toast"></div>
 <div id="mega"><div class="rays"></div><div class="orb"></div><i class="ring"></i><i class="ring b"></i><i class="ring c"></i><div class="shine"></div><div class="frame"></div><canvas id="mfx"></canvas><div class="in"><div id="mtxt"></div><div id="msub"></div><div id="mamt"><span id="mnum"></span><span class="cu">🍬</span></div><button id="mclose">ЗАБРАТЬ 🍬</button></div></div>
@@ -1326,6 +1539,35 @@ $$(".q button").forEach(b=>b.onclick=()=>{const i=b.closest("section").querySele
 $$(".tab").forEach(b=>b.onclick=()=>{if(b.dataset.t!=="double")stopDoubleAudio();$$(".tab").forEach(x=>x.classList.toggle("on",x==b));$$("main section").forEach(s=>s.hidden=s.id!=b.dataset.t);if(b.dataset.t=="double")setPos(DS.i,DS.j,false);else if(b.dataset.t=="rocket")rdraw()});
 $("#mute").onclick=()=>{muted=!muted;$("#mute").textContent=muted?"🔇":"🔊";if(muted&&bus)bus.gain.value=0;if(ME){ACC.settings=ACC.settings||{};ACC.settings.muted=muted;queueSave()}};
 $("#gran").onclick=()=>claimGrandma();
+(function(){
+ const W=$('#withdraw'),A=$('#wdAcc'),M=$('#wdAmt'),G=$('#wdGo'),MSG=$('#wdMsg'),C=$('#wdCalc');let key='',rid='';
+ const ERR={ACCOUNT_NOT_FOUND:'Такого счёта нет. Проверь номер в боте ЖИР-Банка.',BAD_AMOUNT:'Сумма — от 1 000 до 50 000 🍬.',TOO_FAST:'Слишком часто. Подожди 15 секунд.',DAILY_LIMIT:'Суточный лимит вывода (100 000 🍬) исчерпан.',ACCOUNT_BUSY:'Этот счёт принимает слишком много переводов. Попробуй позже.',AUTH_REQUIRED:'Нужно войти в облачный аккаунт.'};
+ const amt=()=>parseInt(M.value.replace(/\D/g,''),10)||0;
+ const calc=()=>{const a=amt();if(a<1000||a>50000){C.textContent='';return}const f=Math.ceil(a*.05);C.textContent='Спишется '+fmt(a+f)+' 🍬 (комиссия 5%: '+fmt(f)+'). В чеке: '+rub(a)+' ₽';};
+ const open=()=>{if(!ME)return;W.hidden=false;$('#wdBalance').textContent=fmt(bal)+' 🍬';MSG.textContent=authUser?'':'Вывод доступен только в облачном аккаунте.';A.focus()};
+ const close=()=>{W.hidden=true};
+ $('#wdOpen').onclick=open;$('#wdClose').onclick=close;W.addEventListener('click',e=>{if(e.target===W)close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!W.hidden)close()});
+ A.addEventListener('input',()=>{A.value=A.value.replace(/\D/g,'').slice(0,16).replace(/(\d{4})(?=\d)/g,'$1 ')});
+ M.addEventListener('input',calc);
+ $('#wdQuick').addEventListener('click',e=>{const v=e.target.dataset?.v;if(v){M.value=v;calc()}});
+ G.onclick=async()=>{
+  if(!authUser){MSG.textContent='Вывод доступен только в облачном аккаунте.';return}
+  const acc=A.value.replace(/\D/g,''),a=amt();
+  if(acc.length!==16){MSG.textContent='Номер счёта — 16 цифр из бота ЖИР-Банка.';return}
+  if(a<1000||a>50000){MSG.textContent=ERR.BAD_AMOUNT;return}
+  const k=acc+'|'+a;if(k!==key){key=k;rid=crypto.randomUUID()}
+  G.disabled=true;MSG.textContent='Отправляем…';
+  try{
+   const r=await cloudRpc('fantik_withdraw',{p_account:acc,p_amount:a,p_request_id:rid,p_sender:ME?.n||null});
+   key='';if(r&&r.balance!=null){bal=Number(r.balance);$('#bal').textContent=fmt(bal);$('#balRub').textContent=rubLabel(bal);$('#wdBalance').textContent=fmt(bal)+' 🍬'}
+   MSG.textContent='Готово! Чек придёт в Telegram.';toast('Вывод выполнен — чек в Telegram 🧾');
+   try{await refreshEconomy()}catch(e){}
+  }catch(e){const m=String(e&&e.message||e),c=Object.keys(ERR).find(x=>m.includes(x));MSG.textContent=c?ERR[c]:m;if(c&&c!=='TOO_FAST')key=''}
+  G.disabled=false;
+ };
+})();
+
 /* ---------- rocket ---------- */
 const rc=$("#rc"),dpr=Math.min(1.5,devicePixelRatio||1);
 const MAX_ROCKET_MULTIPLIER=1000,MAX_ROCKET_TIME=Math.log(MAX_ROCKET_MULTIPLIER)/.15;
@@ -3472,7 +3714,8 @@ function scan(n){if(!n)return;if(n.nodeType===1)clean(n);if(n.querySelectorAll)n
 function start(){scan(document.documentElement);var mo=new MutationObserver(function(rs){rs.forEach(function(r){if(r.type==='attributes')scan(r.target);else r.addedNodes.forEach(scan)})});mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['src','style','class']});setTimeout(function(){scan(document.documentElement)},500);setTimeout(function(){scan(document.documentElement)},1800)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
-</script>\n\n
+</script>
+
 <style id="fantik-performance-responsive-v1">
 header>.logo img,.logo img{width:clamp(340px,40vw,460px);max-width:min(64vw,460px);max-height:150px;height:auto;object-fit:contain;flex:0 1 auto}
 @media(max-width:599px){header>.logo img,.logo img{width:min(64vw,270px);max-width:100%;max-height:90px}}
