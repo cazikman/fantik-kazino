@@ -989,7 +989,7 @@ body{
 #withdraw[hidden]{display:none!important}
 #wdQuick{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 #wdQuick button{font-size:13px;padding:6px 10px}
-#wdMsg{min-height:1.2em}
+#wdMsg,#depMsg{min-height:1.2em}
 </style>
 
 <style id="fantik-withdraw-premium-v2">
@@ -1066,7 +1066,105 @@ body{
   #withdraw .wd-title{font-size:21px}
 }
 </style>
+<style id="fantik-deposit-v2">
+#deposit{
+  position:fixed;inset:0;z-index:120;display:grid;place-items:center;
+  padding:18px;background:rgba(3,5,17,.78);backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);overflow-y:auto
+}
+#deposit[hidden]{display:none!important}
+#deposit .wd-shell{
+  width:min(100%,480px);max-height:min(92vh,850px);overflow-y:auto;
+  position:relative;padding:24px;border-radius:25px;
+  border:1px solid rgba(135,154,255,.32);
+  background:radial-gradient(ellipse at 12% 0%,rgba(61,74,148,.28),transparent 42%),
+             linear-gradient(155deg,#171b38 0%,#10142b 55%,#0b1022 100%);
+  box-shadow:0 28px 90px #000b,0 0 42px rgba(62,95,220,.12);
+  color:#f4f6ff
+}
+#deposit .wd-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:18px}
+#deposit .wd-kicker{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#8da5ff;font-weight:900}
+#deposit .wd-title{font-size:23px;line-height:1.15;margin:5px 0 6px;font-weight:950}
+#deposit .wd-subtitle{margin:0;color:#aab3d2;font-size:12px;line-height:1.5}
+#deposit #depClose{flex:none;width:34px;height:34px;border-radius:11px;padding:0;background:#ffffff0d;border:1px solid #ffffff20;color:#dce4ff;font-size:17px}
+#deposit .wd-balance{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 16px;margin:0 0 19px;border-radius:15px;
+  border:1px solid rgba(255,213,112,.3);
+  background:linear-gradient(110deg,rgba(111,76,25,.25),rgba(36,43,83,.65))
+}
+#deposit .wd-balance span{font-size:12px;color:#c1c9e4}
+#deposit .wd-balance strong{font-size:21px;color:#ffdf8a;font-weight:950;white-space:nowrap}
+#deposit .wd-label{display:block;margin:0 0 9px;color:#dce3ff;font-size:12px;font-weight:850;letter-spacing:.04em}
+#deposit .wd-methods{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:18px}
+#deposit .wd-method{
+  min-width:0;min-height:103px;padding:12px;text-align:left;border-radius:15px;
+  border:1px solid #ffffff20;background:linear-gradient(145deg,#202747,#151b35);
+  display:flex;flex-direction:column;justify-content:space-between;gap:8px;color:#f4f6ff
+}
+#deposit .wd-method.active{border-color:#26c995;box-shadow:inset 0 0 0 1px #26c99535,0 0 20px #1acb8b16;background:linear-gradient(145deg,#183d3b,#17243b)}
+#deposit .wd-method.disabled{opacity:.52;filter:saturate(.65);cursor:not-allowed}
+#deposit .wd-method-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:7px}
+#deposit .wd-logo{height:27px;max-width:92px;object-fit:contain;border-radius:6px}
+#deposit .wd-logo-zhir{background:#fff;padding:3px 6px}
+#deposit .wd-logo-bmw{height:44px;width:44px;max-width:44px;object-fit:contain}
+#deposit .wd-method-name{font-weight:950;font-size:14px}
+#deposit .wd-status{font-size:9px;font-weight:900;padding:4px 7px;border-radius:20px;white-space:nowrap}
+#deposit .wd-status.on{color:#7df2c9;background:#0d795b55;border:1px solid #24d6a177}
+#deposit .wd-status.off{color:#b9c1d9;background:#ffffff0c;border:1px solid #ffffff20}
+#deposit .wd-method-desc{font-size:10px;color:#aeb8d6;line-height:1.35}
+#deposit .wd-field{margin:0 0 16px}
+#deposit .wd-input{
+  width:100%;box-sizing:border-box;padding:13px 14px;border-radius:12px;
+  border:1px solid #58658e;background:#090f22;color:#fff;font-size:15px;
+  outline:none;box-shadow:inset 0 2px 8px #0004
+}
+#deposit .wd-input:focus{border-color:#7d9aff;box-shadow:0 0 0 3px #718dff24}
+#deposit .wd-hint{display:block;margin-top:7px;color:#929dbd;font-size:10px;line-height:1.45}
+#deposit .wd-amount-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#deposit .wd-min{font-size:10px;color:#aab4d1}
+#deposit .wd-quick{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+#deposit .wd-quick button{padding:7px 10px;border-radius:9px;background:#20294a;border:1px solid #53618c;color:#dce5ff;font-size:11px}
+#deposit .wd-calc{min-height:18px;margin:9px 0 0;color:#b9c8ef;font-size:11px;line-height:1.45}
+#deposit #depGo{
+  width:100%;margin-top:12px;padding:14px;border:0;border-radius:13px;
+  background:linear-gradient(110deg,#24c98f,#168dba);color:#061b22;
+  font-size:13px;font-weight:950;letter-spacing:.06em;
+  box-shadow:0 8px 24px #10b98b35
+}
+#deposit #depGo:disabled{opacity:.55;cursor:wait}
+#deposit #depMsg{min-height:18px;margin:11px 0 0;text-align:center;font-size:11px;color:#c4d0f0;line-height:1.45}
+@media(max-width:520px){
+  #deposit{padding:10px}
+  #deposit .wd-shell{padding:18px;border-radius:20px;max-height:94vh}
+  #deposit .wd-title{font-size:21px}
+}
 
+#deposit .dep-debt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;margin:0 0 16px;border-radius:14px;border:1px solid #ff8a6b66;background:#3a1f2a66;color:#ffd9cf;font-size:12px;line-height:1.4}
+#deposit .dep-debt[hidden]{display:none!important}
+#deposit #depRepay{flex:none;padding:8px 12px;border-radius:10px;border:0;background:#ff9b6b;color:#2a0f06;font-size:11px;font-weight:900}
+#deposit .wd-method:not(.disabled){cursor:pointer}
+#deposit .wd-method:not(.disabled):not(.active){border-color:#ffffff33}
+</style>
+
+<style id="fantik-profile-hub-v1">
+nav .tab[data-t="profile"]{display:none!important}
+.header-actions #depOpen{background:linear-gradient(110deg,#ffd45a,#ff9d3b);color:#2b1700;border:0;font-weight:900}
+body:has(#profile:not([hidden])) #me{box-shadow:0 0 0 2px #ffd45a99}
+.pf-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:stretch;margin-bottom:14px}
+.pf-hero .profile-card{margin:0;height:100%;box-sizing:border-box}
+.pf-wallet{min-width:0;display:grid;gap:13px;align-content:start;padding:16px;border-radius:18px;border:1px solid #6a54a6aa;background:radial-gradient(ellipse at 100% 0%,#5a3a1c55,transparent 55%),linear-gradient(155deg,#241748,#120c2c);box-shadow:0 10px 30px #0006}
+.pf-wallet-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pf-kicker{font-size:10px;letter-spacing:.18em;font-weight:900;color:#ffcf6b}
+.pf-logout{padding:6px 10px;font-size:11px;border-radius:9px;background:#ffffff0d;border:1px solid #ff7a7a66;color:#ffb3b3}
+.pf-balance{display:grid;gap:3px}.pf-balance b{font-size:30px;line-height:1.1;color:#ffdf8a;font-weight:950;word-break:break-word}.pf-balance small{color:#b9c1e2;font-size:12px}
+.pf-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pf-btn{padding:13px 10px;border-radius:13px;font-size:13px;font-weight:950;letter-spacing:.04em;border:0}
+.pf-dep{background:linear-gradient(110deg,#ffd45a,#ff9d3b);color:#2b1700;box-shadow:0 8px 22px #ff9d3b33}
+.pf-wd{background:linear-gradient(110deg,#24c98f,#168dba);color:#061b22;box-shadow:0 8px 22px #10b98b30}
+.pf-note{margin:0;color:#8f98bb;font-size:11px;line-height:1.45}
+@media(max-width:760px){.pf-hero{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <div id="bootSplash" role="status" aria-live="polite"><i></i><span>Входим в аккаунт…</span></div>
@@ -1074,7 +1172,7 @@ body{
 <div class="daily-promo" id="dailyPromo" hidden aria-live="polite"><span class="daily-promo-label">🎁 ПРОМОКОД ДНЯ</span><strong id="dailyPromoCode">ЗАГРУЗКА…</strong><button type="button" id="dailyPromoCopy" aria-label="Скопировать промокод">КОПИРОВАТЬ</button></div>
 <div class="onl">🟢 активность · <b id="onl">1 247</b></div>
 <div class="bal">🍬 <span id="bal">5 000</span><small id="balRub">≈ 500,00 ₽</small></div>
-<div class="header-actions"><button id="gran">👵 подарок +10 000</button><button id="wdOpen" type="button">💸 Вывести</button><button id="me"></button></div></header>
+<div class="header-actions"><button id="gran">👵 подарок +10 000</button><button id="depOpen" type="button">💳 Пополнить</button><button id="me" type="button" title="Открыть профиль"></button></div></header>
 <div id="eventbar" hidden><div><b id="eventTitle">🎉 Событие</b><small id="eventDesc"></small></div><div class="event-clock"><span id="eventTimer"></span><button id="eventClaim" disabled>Забрать</button></div></div>
 <nav><button class="tab on" data-t="rocket">🚀 Ракета</button><button class="tab" data-t="double">🎲 Дабл</button><button class="tab" data-t="cases">📦 Кейсы</button><button class="tab" data-t="up">⬆️ Развитие</button><button class="tab" data-t="inv">🎒 Склад</button><button class="tab" data-t="shop">🛍️ Магазин</button><button class="tab" data-t="profile">👤 Профиль</button><button class="tab" id="adminTab" data-t="admin" title="Доступно только подтверждённому администратору Supabase" hidden>👑 Админ-панель</button><button class="tab" data-t="about">ℹ️ О проекте</button><button id="mute">🔊</button></nav>
 <aside id="feed" aria-label="Лента активности игроков"><div class="feed-head"><b>ОТКРЫТИЯ ИГРОКОВ</b></div><div id="feedList"></div></aside>
@@ -1160,7 +1258,16 @@ body{
  <div id="shopPreview" class="shop-preview" hidden></div>
 </section>
 <section id="profile" hidden>
- <h2>Твой профиль</h2><div id="profileCard" class="profile-card"></div><div class="profile-stats" id="profileStats"></div>
+ <h2>Твой профиль</h2>
+ <div class="pf-hero">
+  <div id="profileCard" class="profile-card"></div>
+  <div class="pf-wallet">
+   <div class="pf-wallet-top"><span class="pf-kicker">КОШЕЛЁК</span><button id="logoutBtn" class="pf-logout" type="button">🚪 Выйти</button></div>
+   <div class="pf-balance"><b id="pfBal">— 🍬</b><small id="pfBalRub"></small></div>
+   <div class="pf-actions"><button id="pfDeposit" class="pf-btn pf-dep" type="button">＋ Пополнить</button><button id="wdOpen" class="pf-btn pf-wd" type="button">⬆ Вывести</button></div>
+   <p class="pf-note">Пополнение — кредит в банке или займ у друга. Вывод уходит чеком в Telegram-бот.</p>
+  </div>
+ </div><div class="profile-stats" id="profileStats"></div>
  <div class="profile-code-panel">
   <div class="profile-code-card">
    <h3>🎟️ Активировать промокод</h3>
@@ -1209,6 +1316,19 @@ body{
    </div>
    <div class="admin-item-head"><b>Последние события</b><small id="adminStatsFeedNote">Активность считается по событиям за последние 5 минут; обновление каждые 15 секунд.</small></div>
    <div id="adminStatsFeed" class="admin-list"><p class="mut">Загрузка…</p></div>
+  </div>
+  <div class="admin-card admin-span" id="adminBankCard">
+   <div class="admin-card-head"><h3>🏦 ЖИР-Банк — общий баланс</h3><span id="adminBankUpdated" class="mut">Ожидание данных…</span></div>
+   <div class="admin-stats-grid">
+    <div class="admin-stat"><b id="adminBankBalance">—</b><small>В банке сейчас</small></div>
+    <div class="admin-stat"><b id="adminBankRub">—</b><small>В банке в рублях</small></div>
+    <div class="admin-stat"><b id="adminBankTotalIn">—</b><small>Выведено игроками всего</small></div>
+    <div class="admin-stat"><b id="adminBankFees">—</b><small>Из них комиссии</small></div>
+    <div class="admin-stat"><b id="adminBank24h">—</b><small>Выведено за 24 ч</small></div>
+    <div class="admin-stat"><b id="adminBankCount">—</b><small>Всего выводов</small></div>
+   </div>
+   <div class="admin-item-head"><b>Последние выводы</b><small>Видно только администратору</small></div>
+   <div id="adminBankFeed" class="admin-list"><p class="mut">Загрузка…</p></div>
   </div>
   <form id="adminCandyForm" class="admin-card admin-case-card">
    <h3 id="adminCandyFormTitle">🍬 Добавить новую конфету или десерт</h3><input id="adminCandyId" type="hidden" value="">
@@ -1350,6 +1470,50 @@ body{
 </div></div>
 <script>document.getElementById("authLogo").src=document.querySelector("header .logo img").src;</script>
 <div id="promo" hidden><div class="lcard"><b>🎁 Обычный промокод</b><input id="pin" placeholder="Введи промокод с наградой" autocomplete="off" autocapitalize="characters"><button id="pgo" class="big">АКТИВИРОВАТЬ ПРОМОКОД</button><p id="pmsg" class="mut"></p><div class="divider"></div><b>🤝 Есть авторский код?</b><p class="author-note">Привязка автора не выдаёт бонус. Автор будет получать комиссию с твоих ставок и открытий кейсов.</p><button id="openAuthorBind" type="button">ПРИВЯЗАТЬ АВТОРСКИЙ КОД</button><button id="pclose">Закрыть</button></div></div>
+<div id="deposit" hidden>
+ <div class="wd-shell" role="dialog" aria-modal="true" aria-labelledby="depTitle">
+  <div class="wd-head">
+   <div>
+    <div class="wd-kicker">FANTIK CASINO · TOP-UP</div>
+    <h2 class="wd-title" id="depTitle">Пополнение баланса</h2>
+    <p class="wd-subtitle">Возьми кредит в банке или займи у друга — вернёшь с процентами</p>
+   </div>
+   <button id="depClose" type="button" aria-label="Закрыть">✕</button>
+  </div>
+  <div class="wd-balance"><span>Доступно на балансе</span><strong id="depBalance">— 🍬</strong></div>
+  <div id="depDebt" class="dep-debt" hidden><span id="depDebtText"></span><button id="depRepay" type="button">ПОГАСИТЬ</button></div>
+  <div class="wd-field">
+   <span class="wd-label">СПОСОБ ПОПОЛНЕНИЯ</span>
+   <div class="wd-methods" id="depM">
+    <div class="wd-method active" data-m="zhir_card" role="button" tabindex="0">
+     <div class="wd-method-top"><img class="wd-logo wd-logo-zhir" src="assets/ui/zhir-logo.webp" alt="ЖИР"><span class="wd-status on">ДОСТУПНО</span></div>
+     <span class="wd-method-desc">Кредит в ЖИР-Банке · переплата 8%</span>
+    </div>
+    <div class="wd-method" data-m="bmw" role="button" tabindex="0">
+     <div class="wd-method-top"><img class="wd-logo wd-logo-bmw" src="assets/ui/bmw-sbp-logo.png" alt="БМВ — Братан, Мне Взаймы"><span class="wd-status on">ДОСТУПНО</span></div>
+     <span class="wd-method-desc">Братан, Мне Взаймы: займ у друга · проценты 12%</span>
+    </div>
+    <div class="wd-method disabled" aria-disabled="true">
+     <div class="wd-method-top"><span class="wd-method-name">USDT <small>TRC-20</small></span><span class="wd-status off">СКОРО</span></div>
+     <span class="wd-method-desc">Криптовалютный кошелёк</span>
+    </div>
+    <div class="wd-method disabled" aria-disabled="true">
+     <div class="wd-method-top"><span class="wd-method-name">TON</span><span class="wd-status off">СКОРО</span></div>
+     <span class="wd-method-desc">Telegram Wallet / Tonkeeper</span>
+    </div>
+   </div>
+  </div>
+  <div class="wd-field">
+   <div class="wd-amount-row"><label class="wd-label" for="depAmt">СУММА ПОПОЛНЕНИЯ</label><span class="wd-min" id="depLimit"></span></div>
+   <input id="depAmt" class="wd-input" inputmode="numeric" maxlength="6" placeholder="Введите сумму" autocomplete="off">
+   <div id="depQuick" class="wd-quick"><button type="button" data-v="1000">1 000</button><button type="button" data-v="5000">5 000</button><button type="button" data-v="10000">10 000</button><button type="button" data-v="20000">20 000</button></div>
+   <p id="depCalc" class="wd-calc"></p>
+  </div>
+  <button id="depGo" type="button">ПОПОЛНИТЬ</button>
+  <p id="depMsg" role="status" aria-live="polite"></p>
+ </div>
+</div>
+
 <div id="withdraw" hidden>
  <div class="wd-shell" role="dialog" aria-modal="true" aria-labelledby="wdTitle">
   <div class="wd-head">
@@ -1539,6 +1703,50 @@ $$(".q button").forEach(b=>b.onclick=()=>{const i=b.closest("section").querySele
 $$(".tab").forEach(b=>b.onclick=()=>{if(b.dataset.t!=="double")stopDoubleAudio();$$(".tab").forEach(x=>x.classList.toggle("on",x==b));$$("main section").forEach(s=>s.hidden=s.id!=b.dataset.t);if(b.dataset.t=="double")setPos(DS.i,DS.j,false);else if(b.dataset.t=="rocket")rdraw()});
 $("#mute").onclick=()=>{muted=!muted;$("#mute").textContent=muted?"🔇":"🔊";if(muted&&bus)bus.gain.value=0;if(ME){ACC.settings=ACC.settings||{};ACC.settings.muted=muted;queueSave()}};
 $("#gran").onclick=()=>claimGrandma();
+(function(){
+ const D=$('#deposit'),MM=$('#depM'),AI=$('#depAmt'),GO=$('#depGo'),MS=$('#depMsg'),CA=$('#depCalc'),DB=$('#depDebt'),DT=$('#depDebtText'),RP=$('#depRepay'),BL=$('#depBalance'),LM=$('#depLimit');
+ const METHODS={
+  zhir_card:{pct:8,max:20000,debt:'Кредит в ЖИР-Банке',ok:'Кредит одобрен!',steps:['Подаём заявку на кредит…','Проверяем кредитную историю…','Согласуем с бабушкой…','Зачисляем…'],calc:(a,b,p)=>'Получишь '+a+' 🍬. Вернуть нужно '+b+' 🍬 (переплата '+p+'%).'},
+  bmw:{pct:12,max:20000,debt:'Долг другу (БМВ)',ok:'Друг выручил!',steps:['Звоним другу…','Друг думает…','Друг называет проценты…','Переводим…'],calc:(a,b,p)=>'Друг даст '+a+' 🍬. Вернуть нужно '+b+' 🍬 (проценты '+p+'%).'}};
+ const ERR={LOAN_OPEN:'У тебя уже есть непогашенный долг.',BANK_EMPTY:'В банке сейчас нет столько средств. Попробуй меньшую сумму или зайди позже.',BAD_AMOUNT:'Сумма вне лимита этого способа.',BAD_METHOD:'Этот способ пока недоступен.',AUTH_REQUIRED:'Нужно войти в облачный аккаунт.',NO_LOAN:'Долга нет.'};
+ let cur='zhir_card',dm='zhir_card',debt=0,key='',rid='';
+ const M=()=>METHODS[cur],amt=()=>parseInt(AI.value.replace(/\D/g,''),10)||0,showBal=()=>{BL.textContent=fmt(bal)+' 🍬'};
+ const applyBal=r=>{if(r&&r.balance!=null){bal=Number(r.balance);$('#bal').textContent=fmt(bal);$('#balRub').textContent=rubLabel(bal)}showBal()};
+ const errText=e=>{const m=String(e&&e.message||e),c=Object.keys(ERR).find(x=>m.includes(x));return c?ERR[c]:m};
+ const calc=()=>{const a=amt(),m=M();if(a<1000||a>m.max){CA.textContent='';return}CA.textContent=m.calc(fmt(a),fmt(a+Math.ceil(a*m.pct/100)),m.pct)};
+ const render=()=>{[...MM.children].forEach(t=>t.classList.toggle('active',t.dataset.m===cur));LM.textContent='Мин. 1 000 · Макс. '+fmt(M().max)+' 🍬';DB.hidden=!(debt>0);DT.textContent=METHODS[dm].debt+': '+fmt(debt)+' 🍬 (≈ '+rub(debt)+' ₽)';GO.disabled=debt>0;showBal();calc()};
+ const load=async()=>{if(!authUser){debt=0;render();MS.textContent='Пополнение доступно только в облачном аккаунте.';return}MS.textContent='';try{const st=await cloudRpc('fantik_loan_status',{});debt=Number(st&&st.debt)||0;if(st&&METHODS[st.method])dm=st.method}catch(e){}render();if(debt>0)MS.textContent='Сначала погаси текущий долг.'};
+ const close=()=>{D.hidden=true},pick=t=>{if(!t||t.classList.contains('disabled')||!METHODS[t.dataset.m])return;cur=t.dataset.m;render()};
+ $('#depOpen').onclick=()=>{if(!ME)return;D.hidden=false;load()};$('#depClose').onclick=close;
+ D.addEventListener('click',e=>{if(e.target===D)close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!D.hidden)close()});
+ MM.addEventListener('click',e=>pick(e.target.closest('.wd-method')));
+ MM.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e.target.closest('.wd-method'))}});
+ $('#depQuick').addEventListener('click',e=>{const v=e.target.dataset&&e.target.dataset.v;if(v){AI.value=v;calc()}});
+ AI.addEventListener('input',calc);
+ GO.onclick=async()=>{
+  if(!authUser){MS.textContent=ERR.AUTH_REQUIRED;return}
+  const a=amt(),m=M();if(a<1000||a>m.max){MS.textContent='Для этого способа: от 1 000 до '+fmt(m.max)+' 🍬.';return}
+  const k=cur+'|'+a;if(k!==key){key=k;rid=crypto.randomUUID()}
+  GO.disabled=true;let i=0;MS.textContent=m.steps[0];
+  const iv=setInterval(()=>{MS.textContent=m.steps[Math.min(++i,m.steps.length-1)]},700);
+  try{
+   const [r]=await Promise.all([cloudRpc('fantik_loan_take',{p_method:cur,p_amount:a,p_request_id:rid}),new Promise(ok=>setTimeout(ok,2000))]);
+   key='';dm=cur;applyBal(r);debt=Number(r&&r.debt)||0;MS.textContent=m.ok+' Зачислено '+fmt(a)+' 🍬. Вернуть: '+fmt(debt)+' 🍬.';
+   toast('Баланс пополнен на '+fmt(a)+' 🍬');try{coin()}catch(e){}try{await refreshEconomy()}catch(e){}
+  }catch(e){const q=String(e&&e.message||e);MS.textContent=errText(e);if(Object.keys(ERR).some(x=>q.includes(x)))key=''}
+  clearInterval(iv);render();
+ };
+ RP.onclick=async()=>{
+  if(!authUser)return;RP.disabled=true;
+  try{
+   const r=await cloudRpc('fantik_loan_repay',{p_request_id:crypto.randomUUID()});applyBal(r);debt=Number(r&&r.debt)||0;
+   MS.textContent=debt>0?'Погашено частично. Осталось '+fmt(debt)+' 🍬.':'Долг погашен 🤝';try{await refreshEconomy()}catch(e){}
+  }catch(e){MS.textContent=errText(e)}
+  RP.disabled=false;render();
+ };
+})();
+
 (function(){
  const W=$('#withdraw'),A=$('#wdAcc'),M=$('#wdAmt'),G=$('#wdGo'),MSG=$('#wdMsg'),C=$('#wdCalc');let key='',rid='';
  const ERR={ACCOUNT_NOT_FOUND:'Такого счёта нет. Проверь номер в боте ЖИР-Банка.',BAD_AMOUNT:'Сумма — от 1 000 до 50 000 🍬.',TOO_FAST:'Слишком часто. Подожди 15 секунд.',DAILY_LIMIT:'Суточный лимит вывода (100 000 🍬) исчерпан.',ACCOUNT_BUSY:'Этот счёт принимает слишком много переводов. Попробуй позже.',AUTH_REQUIRED:'Нужно войти в облачный аккаунт.'};
@@ -2753,7 +2961,12 @@ function setAuthMode(mode){const reg=mode==='register';$('#authLoginForm').datas
 $$('[data-auth-mode]').forEach(b=>b.onclick=()=>setAuthMode(b.dataset.authMode));
 ['nick','authEmail','authPassword','registerAuthorCode'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$($('#authLoginForm').dataset.mode==='register'?'#registerBtn':'#lgo').click()}}));
 ['authEmail','authPassword'].forEach(id=>$('#'+id).addEventListener('keydown',e=>{if(e.key==='Enter')signInCloudAccount()}));
-$('#me').onclick=async()=>{const rocketStake=(R.on&&R.bet>0&&!R.cashed)||R.cashPending,doubleStake=D.busy&&Object.values(D.b).some(v=>Number(v)>0);if(rocketStake||doubleStake){toast('Дождись конца раунда — у тебя есть активная ставка');return}if(cbusy||ubusy){toast('Дождись завершения открытия кейса или апгрейда');return}if(!authUser||!sb)return;if(!confirm('Выйти из аккаунта? Незавершённый прогресс будет сохранён.'))return;save();const {error}=await sb.auth.signOut();if(error)toast('Не удалось выйти: '+error.message)};
+const logoutAccount=async()=>{const rocketStake=(R.on&&R.bet>0&&!R.cashed)||R.cashPending,doubleStake=D.busy&&Object.values(D.b).some(v=>Number(v)>0);if(rocketStake||doubleStake){toast('Дождись конца раунда — у тебя есть активная ставка');return}if(cbusy||ubusy){toast('Дождись завершения открытия кейса или апгрейда');return}if(!authUser||!sb)return;if(!confirm('Выйти из аккаунта? Незавершённый прогресс будет сохранён.'))return;save();const {error}=await sb.auth.signOut();if(error)toast('Не удалось выйти: '+error.message)};
+$('#logoutBtn').onclick=logoutAccount;
+$('#me').onclick=()=>{const t=document.querySelector('nav .tab[data-t="profile"]');if(t)t.click();scrollTo({top:0,behavior:'smooth'})};
+(function(){const PB=$('#pfBal'),PR=$('#pfBalRub'),B=$('#bal'),R=$('#balRub'),sync=()=>{PB.textContent=B.textContent+' 🍬';PR.textContent=R.textContent};
+ new MutationObserver(sync).observe(document.querySelector('.bal'),{childList:true,characterData:true,subtree:true});sync();
+ $('#pfDeposit').onclick=()=>$('#depOpen').click()})();
 setInterval(()=>{if(document.hidden||!ME)return;if(authUser){grTick();eventTick();if(Date.now()-rewardPollAt>20000&&!rewardPollBusy)refreshCloudRewards()}else{grTick();const ev=ACC.timedEvent;if(ev?.active&&Date.now()>=ev.endsAt)eventTick();else if(!ev?.active&&Date.now()>=ev.nextAt)eventTick()}},1000);setInterval(()=>{if(!document.hidden&&ME)save()},30000);addEventListener('beforeunload',()=>save());addEventListener('pagehide',()=>{if(ME)save()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(ME)save()}else{botEvt()}});$('#eventClaim').onclick=claimTimedEvent;
 
 /* ===== магазин косметики профиля ===== */
@@ -2886,8 +3099,21 @@ function setAdminVisibility(){const b=$('#adminTab');if(b)b.hidden=!IS_ADMIN;if(
 async function refreshAdminAccess(){IS_ADMIN=false;setAdminVisibility();if(!authUser)return;try{const r=await cloudRpc('fantik_admin_status',{});IS_ADMIN=!!r?.is_admin;setAdminVisibility();}catch(e){console.warn('Admin access check:',e.message)}}
 let ADMIN_STATS_TIMER=0,ADMIN_CUSTOM_ITEMS=[];
 const statFmt=v=>fmt(Math.max(0,Number(v)||0));
+async function refreshAdminBank(){
+ if(!IS_ADMIN)return;
+ try{const x=await cloudRpc('fantik_admin_bank',{});
+  $('#adminBankBalance').textContent=statFmt(x.balance)+' 🍬';$('#adminBankRub').textContent=rubLabel(Number(x.balance)||0);
+  $('#adminBankTotalIn').textContent=statFmt(x.total_in)+' 🍬';$('#adminBankFees').textContent=statFmt(x.total_fees)+' 🍬';
+  $('#adminBank24h').textContent=statFmt(x.last_24h)+' 🍬';$('#adminBankCount').textContent=statFmt(x.count);
+  const ST={sent:'✅ чек отправлен',pending:'⏳ ждёт отправки',failed:'⚠️ ошибка отправки',sending:'⏳ отправляется'};
+  const rows=Array.isArray(x.recent)?x.recent:[];
+  $('#adminBankFeed').innerHTML=rows.length?rows.map(r=>`<div class="admin-list-row"><div><strong>${statFmt((Number(r.amount)||0)+(Number(r.fee)||0))} 🍬 · счёт ****${escHtml(r.acc||'')}</strong><small>${new Date(r.ts).toLocaleString('ru-RU')} · комиссия ${statFmt(r.fee)} 🍬 · ${ST[r.status]||escHtml(r.status||'')}</small></div></div>`).join(''):'<p class="mut">Выводов пока не было.</p>';
+  $('#adminBankUpdated').textContent='Обновлено '+new Date().toLocaleTimeString('ru-RU');
+ }catch(e){const m=String(e&&e.message||e);$('#adminBankUpdated').textContent=m.includes('FORBIDDEN')?'Нет доступа':'Ошибка загрузки (выполнен ли 003_admin_bank.sql?)';console.warn('Admin bank:',m)}
+}
 async function refreshAdminStats(){
  if(!IS_ADMIN||$('#admin').hidden||document.hidden)return;
+ refreshAdminBank();
  try{const x=await cloudRpc('fantik_admin_live_stats',{});
   $('#adminStatPlayers').textContent=statFmt(x.registered_total);$('#adminStatNewPlayers').textContent=statFmt(x.registered_24h);$('#adminStatActive').textContent=statFmt(x.active_5m);$('#adminStatEvents').textContent=statFmt(x.events_1h);$('#adminStatOpens').textContent=statFmt(x.case_openings_24h);$('#adminStatSpent').textContent=statFmt(x.case_spent_24h)+' 🍬';$('#adminStatWallets').textContent=statFmt(x.wallet_balance_total)+' 🍬';$('#adminStatCustomItems').textContent=statFmt(x.custom_items_total);
   $('#adminStatsUpdated').textContent='Обновлено '+new Date().toLocaleTimeString('ru-RU');
