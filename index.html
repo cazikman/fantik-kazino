@@ -716,12 +716,13 @@ header>.bal{grid-area:balance;white-space:nowrap}
 /* Магазин: единая сетка, ровные карточки и ясная зона покупки. */
 #shop{min-width:0}
 .shop-heading{
- display:flex;justify-content:space-between;align-items:center;gap:20px;
- padding:22px 24px;margin:2px 0 22px;border:1px solid #8caaff30;border-radius:22px;
+ display:grid;grid-template-columns:116px minmax(0,1fr) auto;align-items:center;gap:16px;
+ padding:18px 20px;margin:2px 0 22px;border:1px solid #8caaff30;border-radius:22px;
  background:radial-gradient(ellipse at 85% 0%,#405a8a55,transparent 48%),linear-gradient(120deg,#1d3153,#121d34 72%);
  box-shadow:0 14px 34px #0003,inset 0 1px #ffffff0a;
 }
 .shop-heading-copy{min-width:0}
+#shop .fan-shop{width:112px;height:118px;object-fit:contain;flex:none;justify-self:center;filter:drop-shadow(0 5px 12px #0006)}
 .shop-kicker{display:inline-block;color:#a9c6ff;font-size:10px;font-weight:950;letter-spacing:.18em}
 .shop-heading h2{margin:7px 0 5px;font-size:clamp(23px,3.4vw,32px);line-height:1.1}
 .shop-heading p{max-width:600px;margin:0;color:#b7c5df;font-size:13px;line-height:1.55}
@@ -960,9 +961,11 @@ html.auth-restoring #bootSplash{position:fixed;inset:0;z-index:300;display:grid;
 .archive-case-card .case-emoji-art{font-size:38px}
 .archive-case-card b{display:block;font-size:11px;line-height:1.25;color:#eee5ff;overflow-wrap:anywhere}
 .archive-case-card small{display:block;margin-top:4px;color:#9e91b6;font-size:9px}
-#double .fan-shocked{float:right;width:68px;height:72px;object-fit:contain;margin:-12px 0 0 8px}
-#shop .fan-shop{width:105px;height:125px;object-fit:contain;flex:none}
+#shop .fan-shop{width:112px;height:118px;object-fit:contain;flex:none}
 .shop-heading{position:relative}
+#rocket .stage .fan-racer{position:absolute;z-index:2;right:16px;bottom:14px;width:clamp(78px,11vw,116px);height:clamp(88px,13vw,132px);object-fit:contain;pointer-events:none;filter:drop-shadow(0 5px 12px #0008)}
+#rocket .stage #mult{z-index:3}
+#rocket .stage #rmsg{z-index:4}
 #profileCard .fan-profile{width:88px;height:105px;object-fit:contain;flex:none}
 #mega .fan-win{width:clamp(90px,18vw,150px);height:clamp(90px,18vw,150px);object-fit:contain;margin:-8px 0 -12px;filter:drop-shadow(0 8px 18px #ffcf5c88)}
 #fanReaction{position:fixed;z-index:1300;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,18px);display:flex;align-items:center;gap:10px;max-width:min(92vw,360px);padding:9px 14px 9px 8px;border:1px solid #a36a7a;border-radius:18px;background:linear-gradient(145deg,#321b39f2,#120d25f2);box-shadow:0 12px 34px #0009;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
@@ -1253,7 +1256,7 @@ body:has(#profile:not([hidden])) #me{box-shadow:0 0 0 2px #ffd45a99}
 <aside id="feed" aria-label="Лента активности игроков"><div class="feed-head"><b>ОТКРЫТИЯ ИГРОКОВ</b></div><div id="feedList"></div></aside>
 <main>
 <section id="rocket">
- <div class="stage" id="stage"><canvas id="rc"></canvas><div id="mult">1.00x</div><div id="rmsg">Поставь фантики и взлетай!</div></div>
+ <div class="stage" id="stage"><canvas id="rc"></canvas><img class="fan-racer" src="assets/mascot/fan-11-racer.webp" alt="Фан-гонщик" loading="lazy"><div id="mult">1.00x</div><div id="rmsg">Поставь фантики и взлетай!</div></div>
  <div class="hist" id="rhist"></div><div class="mut" id="rphase">Ожидание запуска…</div>
  <div class="ctl">
   <label>Ставка, фантики<input class="bet" type="number" value="100" min="1" inputmode="numeric"></label>
@@ -1264,7 +1267,6 @@ body:has(#profile:not([hidden])) #me{box-shadow:0 0 0 2px #ffd45a99}
  <div class="live"><h4>👥 Игроки раунда <span id="rcnt"></span></h4><div id="rlive"></div></div>
 </section>
 <section id="double" hidden>
- <img class="fan-shocked" src="assets/mascot/fan-05-shocked.webp" alt="Удивлённый Фан" loading="lazy">
  <div class="wheel"><div id="strip"></div><i class="mark"></i><div id="dmult" hidden></div></div>
  <div class="hist" id="dhist"></div><div class="mut" id="dphase">Ожидание запуска…</div>
  <div class="ctl">
@@ -4207,6 +4209,17 @@ html.ui-a-icon-profile nav .tab[data-t="profile"] .ui-nav-icon{
 }
 html.ui-a-icon-inventory nav .tab[data-t="inv"] .ui-nav-icon{
   background-image:url("https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/icons/icon-inventory.svg?v=20261203")!important;
+}
+
+
+/* Fan Edition v1.3: tighter mascot placement and clean game layout */
+@media(max-width:680px){
+ .shop-heading{grid-template-columns:76px minmax(0,1fr);gap:10px;padding:14px 12px}
+ #shop .fan-shop{width:76px;height:92px}
+ .shop-balance{grid-column:2;justify-self:start;min-width:0;padding:7px 11px}
+ .shop-heading h2{font-size:clamp(19px,5vw,25px)}
+ .shop-heading p{font-size:12px}
+ #rocket .stage .fan-racer{right:8px;bottom:12px;width:76px;height:88px;opacity:.96}
 }
 </style>
 
