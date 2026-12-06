@@ -10,19 +10,19 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:site_name" content="ФАНТИК-КАЗИНО">
-<meta property="og:title" content="ФАНТИК-КАЗИНО — играй вместе с Фаном! 🎰">
-<meta property="og:description" content="Знакомьтесь, Фан! Играйте, открывайте кейсы, собирайте коллекции и выигрывайте фантики.">
+<meta property="og:title" content="ФАНТИК-КАЗИНО 🎰">
+<meta property="og:description" content="Играйте. Выигрывайте. Улыбайтесь.">
 <meta property="og:url" content="https://cazikman.github.io/fantik-kazino/">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/fantik-og-fan.png?v=20261207">
-<meta property="og:image:secure_url" content="https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/fantik-og-fan.png?v=20261207">
+<meta property="og:image" content="https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/fantik-og-image.png?v=20261206">
+<meta property="og:image:secure_url" content="https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/fantik-og-image.png?v=20261206">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Фан — енот-маскот ФАНТИК-КАЗИНО на зелёном казино-баннере">
+<meta property="og:image:alt" content="ФАНТИК-КАЗИНО — играйте, выигрывайте, улыбайтесь">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="ФАНТИК-КАЗИНО — играй вместе с Фаном! 🎰">
-<meta name="twitter:description" content="Знакомьтесь, Фан! Играйте, открывайте кейсы, собирайте коллекции и выигрывайте фантики.">
-<meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/fantik-og-fan.png?v=20261207">
+<meta name="twitter:title" content="ФАНТИК-КАЗИНО 🎰">
+<meta name="twitter:description" content="Играйте. Выигрывайте. Улыбайтесь.">
+<meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/fantik-og-image.png?v=20261206">
 <script>
 /* Если в браузере уже есть сессия Supabase, не показываем форму входа, пока идёт её проверка. */
 (function(){var d=document.documentElement;
@@ -919,6 +919,59 @@ html.auth-restoring #bootSplash{position:fixed;inset:0;z-index:300;display:grid;
 #bootSplash i{width:38px;height:38px;border-radius:50%;border:4px solid #ffffff22;border-top-color:#ffd166;animation:bootspin .8s linear infinite}
 @keyframes bootspin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#bootSplash i{animation-duration:2.4s}}
+
+/* Fan mascot pack v1.1 + separate collection archive */
+.fan-empty-inventory{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;min-height:170px;padding:16px;border:1px dashed #66518d;border-radius:16px;background:#1a103d66}.fan-empty-inventory b{display:block;color:#fff;margin-bottom:4px}
+.fan-inline{display:block;object-fit:contain;pointer-events:none;filter:drop-shadow(0 7px 12px #0008)}
+.cases-fan-note{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin:2px 0 8px;padding:10px 14px;border:1px solid #35d68a55;border-radius:16px;background:linear-gradient(110deg,#0c3b35aa,#102b39aa);min-height:94px}
+.cases-fan-note img{width:82px;height:82px;flex:none}
+.cases-fan-note b{display:block;color:#baffd8;font-size:13px;margin-bottom:3px}
+.cases-fan-note span{display:block;color:#d4e8e4;font-size:11px;line-height:1.4}
+#cview:not([hidden]) ~ .case-archive-footer{display:none}
+.case-hero-info{position:relative;padding-right:54px}.case-hero-mischief{position:absolute;right:0;bottom:-7px;width:62px;height:72px;object-fit:contain;filter:drop-shadow(0 4px 8px #0008)}
+.case-archive-footer{display:flex;justify-content:center;margin:18px 0 12px}
+.case-archive-open{display:flex;align-items:center;justify-content:center;gap:10px;width:min(100%,440px);padding:13px 18px;border:1px solid #8e7ab9;background:linear-gradient(135deg,#2c2050,#17122d);box-shadow:0 8px 22px #0005,inset 0 1px #ffffff18;color:#eee5ff;border-radius:14px;font-weight:950;letter-spacing:.04em}
+.case-archive-open:hover{border-color:#d6c1ff;background:linear-gradient(135deg,#3b2b69,#21183e)}
+.case-archive-open img{width:48px;height:48px;object-fit:contain}
+.case-archive-open .archive-count{margin-left:auto;padding:4px 9px;border-radius:20px;background:#ffffff16;color:#e5d7ff;font-size:11px}
+#caseArchiveModal{position:fixed;inset:0;z-index:1400;display:none;align-items:center;justify-content:center;padding:18px;background:#05030bd9;backdrop-filter:blur(8px)}
+#caseArchiveModal.open{display:flex}
+.case-archive-dialog{position:relative;width:min(940px,100%);max-height:min(88vh,900px);overflow:hidden;display:flex;flex-direction:column;border:1px solid #74629c;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#30214f,#151027 60%,#0d0a1c);box-shadow:0 24px 80px #000b}
+.case-archive-head{display:flex;align-items:center;gap:14px;padding:16px 18px;border-bottom:1px solid #ffffff1b;background:#ffffff08}
+.case-archive-head img{width:76px;height:76px;object-fit:contain;flex:none}
+.case-archive-head-copy{flex:1;min-width:0}
+.case-archive-head h2{margin:0 0 4px;font-size:clamp(18px,4vw,25px);color:#f3eaff}
+.case-archive-head p{margin:0;color:#bdb0d8;font-size:12px;line-height:1.4}
+.case-archive-close{align-self:flex-start;width:38px;height:38px;padding:0;border:1px solid #ffffff22;background:#ffffff10;font-size:22px;flex:none}
+.case-archive-body{overflow:auto;padding:16px;overscroll-behavior:contain}
+.case-archive-empty{display:flex;align-items:center;justify-content:center;gap:14px;min-height:190px;padding:20px;color:#c9bddc;text-align:left}
+.case-archive-empty img{width:120px;height:140px;object-fit:contain}
+.case-archive-empty b{display:block;color:#fff;font-size:16px;margin-bottom:5px}
+.case-archive-empty p{margin:0;font-size:12px;color:#b8abc9;line-height:1.5}
+.archive-collection{margin:0 0 16px;padding:13px;border:1px solid var(--archive-edge,#6c5a91);border-radius:17px;background:linear-gradient(145deg,#ffffff0c,#0003);box-shadow:0 8px 20px #0003}
+.archive-collection-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:11px}
+.archive-collection-head h3{margin:0 0 4px;color:#fff;font-size:17px}
+.archive-collection-head p{margin:0;color:#c0b5d1;font-size:11px;line-height:1.4}
+.archive-ended{flex:none;padding:5px 8px;border:1px solid #9a8aad66;border-radius:20px;background:#181322;color:#c9bdd8;font-size:9px;font-weight:900;letter-spacing:.08em}
+.archive-case-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:9px}
+.archive-case-card{min-width:0;padding:8px;border:1px solid #ffffff18;border-radius:12px;background:#0e0a1dcc;text-align:center}
+.archive-case-card .archive-case-art{height:92px;display:grid;place-items:center;margin-bottom:6px;border-radius:9px;background:linear-gradient(145deg,#30234c,#141020);overflow:hidden}
+.archive-case-card img{width:100%;height:100%;object-fit:contain}
+.archive-case-card .case-emoji-art{font-size:38px}
+.archive-case-card b{display:block;font-size:11px;line-height:1.25;color:#eee5ff;overflow-wrap:anywhere}
+.archive-case-card small{display:block;margin-top:4px;color:#9e91b6;font-size:9px}
+#double .fan-shocked{float:right;width:68px;height:72px;object-fit:contain;margin:-12px 0 0 8px}
+#shop .fan-shop{width:105px;height:125px;object-fit:contain;flex:none}
+.shop-heading{position:relative}
+#profileCard .fan-profile{width:88px;height:105px;object-fit:contain;flex:none}
+#mega .fan-win{width:clamp(90px,18vw,150px);height:clamp(90px,18vw,150px);object-fit:contain;margin:-8px 0 -12px;filter:drop-shadow(0 8px 18px #ffcf5c88)}
+#fanReaction{position:fixed;z-index:1300;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,18px);display:flex;align-items:center;gap:10px;max-width:min(92vw,360px);padding:9px 14px 9px 8px;border:1px solid #a36a7a;border-radius:18px;background:linear-gradient(145deg,#321b39f2,#120d25f2);box-shadow:0 12px 34px #0009;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#fanReaction.show{opacity:1;transform:translate(-50%,0)}
+#fanReaction img{width:72px;height:72px;object-fit:contain}
+#fanReaction b{display:block;color:#ffd9e2;font-size:13px}
+#fanReaction span{display:block;color:#c9b6cb;font-size:11px;line-height:1.35}
+@media(max-width:600px){#caseArchiveModal{padding:8px}.case-archive-dialog{max-height:92vh;border-radius:17px}.case-archive-head{padding:12px;gap:8px}.case-archive-head img{width:58px;height:62px}.case-archive-body{padding:10px}.archive-collection{padding:9px}.archive-case-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.archive-case-card .archive-case-art{height:82px}.cases-fan-note img{width:66px;height:68px}.case-archive-open{padding:9px 12px;font-size:12px}.case-archive-open img{width:40px;height:42px}#double .fan-shocked{width:52px;height:58px}#shop .fan-shop{width:76px;height:92px}#profileCard .fan-profile{width:66px;height:80px}}
+
 </style>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script>
 
@@ -1187,69 +1240,19 @@ body:has(#profile:not([hidden])) #me{box-shadow:0 0 0 2px #ffd45a99}
 .pf-note{margin:0;color:#8f98bb;font-size:11px;line-height:1.45}
 @media(max-width:760px){.pf-hero{grid-template-columns:1fr}}
 </style>
-
-<style id="fan-mascot-pack-v1">
-/* Fan Mascot Pack v1.0 — presentation-only additions */
-.fan-welcome{
- display:grid;grid-template-columns:minmax(0,1fr) 168px;align-items:center;gap:14px;
- position:relative;overflow:hidden;margin:0 0 16px;padding:17px 20px;min-height:148px;
- border:1px solid #1d8b63;border-radius:18px;
- background:radial-gradient(ellipse at 82% 50%,#0d9b5b38,transparent 42%),linear-gradient(110deg,#071d1a,#092b24 58%,#071a19);
- box-shadow:inset 0 0 34px #00d47a12,0 10px 28px #0004;
-}
-.fan-welcome:before{content:"";position:absolute;inset:auto 10% -55px 10%;height:90px;background:#00e88a22;filter:blur(30px);pointer-events:none}
-.fan-welcome-copy{position:relative;z-index:1;min-width:0}
-.fan-welcome-kicker{display:block;margin-bottom:6px;color:#75efb1;font-size:10px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}
-.fan-welcome h2{margin:0 0 6px;color:#fff;font-size:clamp(20px,3vw,28px);line-height:1.05;font-weight:950}
-.fan-welcome p{margin:0 0 12px;color:#c0d8cf;font-size:12px;line-height:1.5;max-width:540px}
-.fan-welcome .fan-cta{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 14px;border:1px solid #f7c75a;border-radius:10px;background:linear-gradient(180deg,#f6c95f,#d98c21);color:#1b170d;font-size:11px;font-weight:950;letter-spacing:.04em;box-shadow:0 4px 14px #0004}
-.fan-welcome-art{position:relative;z-index:1;display:grid;place-items:center;min-width:0;height:130px}
-.fan-welcome-art img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 14px #0009)}
-.fan-cases-intro{
- display:grid;grid-template-columns:minmax(0,1fr) 112px;align-items:center;gap:10px;
- overflow:hidden;margin:0 0 14px;padding:12px 16px;min-height:104px;
- border:1px solid #246c53;border-radius:15px;
- background:radial-gradient(ellipse at 90% 50%,#00c87826,transparent 50%),linear-gradient(110deg,#091c1a,#102a24);
-}
-.fan-cases-intro b{display:block;margin-bottom:4px;color:#eafff4;font-size:15px}
-.fan-cases-intro p{margin:0;color:#a9c8ba;font-size:11px;line-height:1.45}
-.fan-cases-intro img{display:block;width:100%;height:94px;object-fit:contain;filter:drop-shadow(0 6px 12px #0009)}
-@media(max-width:620px){
- .fan-welcome{grid-template-columns:minmax(0,1fr) 112px;gap:5px;padding:14px 12px;min-height:128px}
- .fan-welcome-art{height:112px}
- .fan-welcome p{font-size:11px}
- .fan-cases-intro{grid-template-columns:minmax(0,1fr) 86px;padding:10px 12px}
- .fan-cases-intro img{height:82px}
-}
-@media(max-width:380px){
- .fan-welcome{grid-template-columns:minmax(0,1fr) 90px}
- .fan-welcome-art{height:98px}
- .fan-welcome h2{font-size:19px}
-}
-</style>
-
 </head>
 <body>
 <div id="bootSplash" role="status" aria-live="polite"><i></i><span>Входим в аккаунт…</span></div>
 <header><div class="logo"><img src="https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/logo.webp?v=20261202" alt="Фантик-Казино" fetchpriority="high"></div>
 <div class="daily-promo" id="dailyPromo" hidden aria-live="polite"><span class="daily-promo-label">🎁 ПРОМОКОД ДНЯ</span><strong id="dailyPromoCode">ЗАГРУЗКА…</strong><button type="button" id="dailyPromoCopy" aria-label="Скопировать промокод">КОПИРОВАТЬ</button></div>
 <div class="onl">🟢 активность · <b id="onl">1 247</b></div>
-<div class="bal">🍬 <span id="bal">5 000</span><small id="balRub">≈ 500,00 ₽</small></div>
+<div class="bal"><img src="assets/mascot/fan-06-coins.webp" alt="Фан с монетами" loading="lazy" style="width:42px;height:42px;object-fit:contain;vertical-align:middle;margin-right:3px">🍬 <span id="bal">5 000</span><small id="balRub">≈ 500,00 ₽</small></div>
 <div class="header-actions"><button id="gran">👵 подарок +10 000</button><button id="depOpen" type="button">💳 Пополнить</button><button id="me" type="button" title="Открыть профиль"></button></div></header>
-<div id="eventbar" hidden><div><b id="eventTitle">🎉 Событие</b><small id="eventDesc"></small></div><div class="event-clock"><span id="eventTimer"></span><button id="eventClaim" disabled>Забрать</button></div></div>
+<div id="eventbar" hidden><div><b id="eventTitle">🎉 Событие</b><small id="eventDesc"></small></div><img src="assets/mascot/fan-12-wizard.webp" alt="Фан-волшебник" loading="lazy" style="width:62px;height:66px;object-fit:contain;flex:none"><div class="event-clock"><span id="eventTimer"></span><button id="eventClaim" disabled>Забрать</button></div></div>
 <nav><button class="tab on" data-t="rocket">🚀 Ракета</button><button class="tab" data-t="double">🎲 Дабл</button><button class="tab" data-t="cases">📦 Кейсы</button><button class="tab" data-t="up">⬆️ Развитие</button><button class="tab" data-t="inv">🎒 Склад</button><button class="tab" data-t="shop">🛍️ Магазин</button><button class="tab" data-t="profile">👤 Профиль</button><button class="tab" id="adminTab" data-t="admin" title="Доступно только подтверждённому администратору Supabase" hidden>👑 Админ-панель</button><button class="tab" data-t="about">ℹ️ О проекте</button><button id="mute">🔊</button></nav>
 <aside id="feed" aria-label="Лента активности игроков"><div class="feed-head"><b>ОТКРЫТИЯ ИГРОКОВ</b></div><div id="feedList"></div></aside>
 <main>
 <section id="rocket">
- <div class="fan-welcome">
-  <div class="fan-welcome-copy">
-   <span class="fan-welcome-kicker">Твой проводник по Фантик-Казино</span>
-   <h2>Йо! Я Фан 😏</h2>
-   <p>Проверим удачу? Я присмотрю за твоими фантиками… ну, почти честно.</p>
-   <button type="button" class="tab fan-cta" data-t="cases">ЗАГЛЯНУТЬ В КЕЙСЫ →</button>
-  </div>
-  <div class="fan-welcome-art"><img src="assets/mascot/fan-03-thumbs-up.webp" alt="Фан подмигивает и показывает большой палец" width="300" height="375" fetchpriority="high"></div>
- </div>
  <div class="stage" id="stage"><canvas id="rc"></canvas><div id="mult">1.00x</div><div id="rmsg">Поставь фантики и взлетай!</div></div>
  <div class="hist" id="rhist"></div><div class="mut" id="rphase">Ожидание запуска…</div>
  <div class="ctl">
@@ -1261,6 +1264,7 @@ body:has(#profile:not([hidden])) #me{box-shadow:0 0 0 2px #ffd45a99}
  <div class="live"><h4>👥 Игроки раунда <span id="rcnt"></span></h4><div id="rlive"></div></div>
 </section>
 <section id="double" hidden>
+ <img class="fan-shocked" src="assets/mascot/fan-05-shocked.webp" alt="Удивлённый Фан" loading="lazy">
  <div class="wheel"><div id="strip"></div><i class="mark"></i><div id="dmult" hidden></div></div>
  <div class="hist" id="dhist"></div><div class="mut" id="dphase">Ожидание запуска…</div>
  <div class="ctl">
@@ -1278,16 +1282,12 @@ body:has(#profile:not([hidden])) #me{box-shadow:0 0 0 2px #ffd45a99}
  <div class="live"><h4>👥 Ставки игроков</h4><div id="dlive"></div></div>
 </section>
 <section id="cases" hidden>
- <div class="fan-cases-intro">
-  <div><b>Ну что, охотник за призами?</b><p>Фан уже присмотрел для тебя кое-что интересное. Выбирай кейс — и пусть удача не наглеет больше самого Фана.</p></div>
-  <img src="assets/mascot/fan-07-schemer.webp" alt="Хитрый Фан потирает лапы" width="299" height="374" loading="lazy">
- </div>
  <div id="cgrid" class="grid"></div>
  <div id="cview" hidden>
   <button id="cback">← Все кейсы</button>
   <div id="caseHero" class="case-hero" data-skin="retro">
    <div class="case-hero-art"><img id="caseHeroImage" alt="Иллюстрация кейса"><span id="caseHeroEmoji" class="case-emoji-art" hidden>📦</span><span id="caseHeroSerial" class="case-hero-serial">CASE FILE / 01</span></div>
-   <div class="case-hero-info"><span id="caseHeroTag" class="case-hero-tag">ОБЫЧНЫЙ</span><h3 id="cname"></h3><p id="caseHeroDesc"></p><small id="caseHeroNote">УНИКАЛЬНАЯ СЕРИЯ · ФАНТИК-КАЗИНО</small></div>
+   <div class="case-hero-info"><span id="caseHeroTag" class="case-hero-tag">ОБЫЧНЫЙ</span><h3 id="cname"></h3><p id="caseHeroDesc"></p><small id="caseHeroNote">УНИКАЛЬНАЯ СЕРИЯ · ФАНТИК-КАЗИНО</small><img class="case-hero-mischief" src="assets/mascot/fan-07-schemer.webp" alt="Хитрый Фан" loading="lazy"></div>
   </div>
   <div class="wheel cw"><div id="cstrip"></div><i class="mark"></i></div>
   <div id="cmulti" hidden></div>
@@ -1300,6 +1300,13 @@ body:has(#profile:not([hidden])) #me{box-shadow:0 0 0 2px #ffd45a99}
   <div id="cbatch" hidden><b id="cbatchTitle">🎉 Предметы выпали!</b><p id="cbatchSum" class="mut"></p><div id="cbatchGrid" class="grid"></div><div class="q"><button id="cbatchKeep" class="case-keep">ОСТАВИТЬ ВСЕ</button><button id="cbatchSell" class="case-sell">ПРОДАТЬ ВСЕ · 🍬 <span id="cbatchSellValue">0</span></button></div></div>
   <div id="cquickbar" class="case-openbar"><div class="case-qty" role="group" aria-label="Сколько кейсов открыть"><button type="button" data-qty="1" class="on">×1</button><button type="button" data-qty="3">×3</button><button type="button" data-qty="10">×10</button></div><div class="case-open-row"><button id="copen" class="big">ОТКРЫТЬ</button><button id="cquick" type="button" class="case-quick-btn">⚡ БЫСТРОЕ ОТКРЫТИЕ</button></div></div>
   <h4>Что внутри (шанс выпадения)</h4><div id="ccont" class="grid"></div>
+ </div>
+ <div class="case-archive-footer"><button type="button" class="case-archive-open" id="caseArchiveOpen"><img src="assets/mascot/fan-10-peek.webp" alt="Фан выглядывает из архива"><span>📦 АРХИВ КОЛЛЕКЦИЙ</span><span class="archive-count" id="caseArchiveCount">0</span></button></div>
+ <div id="caseArchiveModal" aria-hidden="true">
+  <div class="case-archive-dialog" role="dialog" aria-modal="true" aria-labelledby="caseArchiveTitle">
+   <div class="case-archive-head"><img src="assets/mascot/fan-10-peek.webp" alt="Фан заглядывает в архив"><div class="case-archive-head-copy"><h2 id="caseArchiveTitle">Архив коллекций</h2><p>Здесь хранятся коллекции, события которых уже завершились. Кейсы доступны для просмотра, но открыть их больше нельзя.</p></div><button type="button" class="case-archive-close" id="caseArchiveClose" aria-label="Закрыть архив">×</button></div>
+   <div class="case-archive-body" id="caseArchiveBody"></div>
+  </div>
  </div>
 </section>
 <section id="up" hidden>
@@ -1326,7 +1333,7 @@ body:has(#profile:not([hidden])) #me{box-shadow:0 0 0 2px #ffd45a99}
 </section>
 <section id="shop" hidden>
  <div class="shop-heading">
-  <div class="shop-heading-copy"><span class="shop-kicker">🎨 ПЕРСОНАЛИЗАЦИЯ</span><h2>Магазин оформления</h2><p>Выбирай стиль профиля: рамки, темы, титулы и эффекты. Все покупки оплачиваются фантиками.</p></div>
+  <img class="fan-shop" src="assets/mascot/fan-02-cool.webp" alt="Фан в магазине" loading="lazy"><div class="shop-heading-copy"><span class="shop-kicker">🎨 ПЕРСОНАЛИЗАЦИЯ</span><h2>Магазин оформления</h2><p>Выбирай стиль профиля: рамки, темы, титулы и эффекты. Все покупки оплачиваются фантиками.</p></div>
   <div class="shop-balance"><small>ТВОЙ БАЛАНС</small><strong>🍬 <b id="shopBal">0</b></strong></div>
  </div>
  <div class="shop-catalog-head"><div><h3>Каталог предметов</h3><p class="mut">Нажми на предмет, чтобы посмотреть его подробнее</p></div></div>
@@ -1336,7 +1343,7 @@ body:has(#profile:not([hidden])) #me{box-shadow:0 0 0 2px #ffd45a99}
 <section id="profile" hidden>
  <h2>Твой профиль</h2>
  <div class="pf-hero">
-  <div id="profileCard" class="profile-card"></div>
+  <div id="profileCard" class="profile-card"><img class="fan-profile" src="assets/mascot/fan-08-trophy.webp" alt="Фан с кубком" loading="lazy"></div>
   <div class="pf-wallet">
    <div class="pf-wallet-top"><span class="pf-kicker">КОШЕЛЁК</span><button id="logoutBtn" class="pf-logout" type="button">🚪 Выйти</button></div>
    <div class="pf-balance"><b id="pfBal">— 🍬</b><small id="pfBalRub"></small></div>
@@ -1373,7 +1380,7 @@ body:has(#profile:not([hidden])) #me{box-shadow:0 0 0 2px #ffd45a99}
   </div>
   <div id="profileHistoryList" class="profile-history-list"><p class="mut">История появится после первых действий.</p></div>
  </div>
- <div class="profile-lower"><div><h3>Достижения</h3><div id="achievementList" class="achievement-list"></div></div><div><h3>Коллекция конфет</h3><div id="collectionInfo" class="collection-info"></div><div id="collectionGrid" class="grid sc collection-grid"></div></div></div><div class="profile-settings"><h3>Настройки</h3><button id="fxToggle">✨ Эффекты: полные</button><button id="soundToggle" type="button">🔊 Звуки: включены</button><label class="sound-setting">🔊 Громкость эффектов <input id="soundVolume" type="range" min="0" max="100" value="70"></label><p class="settings-hint">Настройки сохраняются в профиле на этом устройстве и применяются ко всем играм.</p></div><div id="cloudSaveCard" class="cloud-save-card" data-state="idle" role="status" aria-live="polite"><span class="cloud-save-icon">☁️</span><div class="cloud-save-copy"><b id="cloudSaveTitle">Облачное сохранение</b><span id="saveStatus">Проверяем подключение к Supabase…</span><small id="cloudSaveTime">Прогресс автоматически сохраняется в облако.</small></div><span class="cloud-save-check" aria-hidden="true">●</span></div>
+ <div class="profile-lower"><div><h3>🏆 Достижения <img src="assets/mascot/fan-08-trophy.webp" alt="Фан с кубком" style="width:42px;height:42px;object-fit:contain;vertical-align:middle"></h3><div id="achievementList" class="achievement-list"></div></div><div><h3>Коллекция конфет</h3><div id="collectionInfo" class="collection-info"></div><div id="collectionGrid" class="grid sc collection-grid"></div></div></div><div class="profile-settings"><h3>Настройки</h3><button id="fxToggle">✨ Эффекты: полные</button><button id="soundToggle" type="button">🔊 Звуки: включены</button><label class="sound-setting">🔊 Громкость эффектов <input id="soundVolume" type="range" min="0" max="100" value="70"></label><p class="settings-hint">Настройки сохраняются в профиле на этом устройстве и применяются ко всем играм.</p></div><div id="cloudSaveCard" class="cloud-save-card" data-state="idle" role="status" aria-live="polite"><span class="cloud-save-icon">☁️</span><div class="cloud-save-copy"><b id="cloudSaveTitle">Облачное сохранение</b><span id="saveStatus">Проверяем подключение к Supabase…</span><small id="cloudSaveTime">Прогресс автоматически сохраняется в облако.</small></div><span class="cloud-save-check" aria-hidden="true">●</span></div>
 </section>
 <section id="admin" hidden>
  <div class="admin-title"><div><h2>👑 Панель администратора</h2><p class="mut">Управление промокодами, кейсами, конфетами и статистикой. Все изменения проверяются сервером.</p></div><span class="admin-secure">ЗАЩИЩЁННЫЙ ДОСТУП</span></div>
@@ -1660,8 +1667,8 @@ body:has(#profile:not([hidden])) #me{box-shadow:0 0 0 2px #ffd45a99}
  </div>
 </div>
 <div id="authorBind" hidden><div class="lcard"><b>🤝 Привязка авторского кода</b><input id="authorBindCode" maxlength="32" placeholder="Введи авторский код" autocomplete="off" autocapitalize="characters"><button id="authorBindSubmit" class="big">ПРИВЯЗАТЬ КОД</button><p id="authorBindMessage" class="mut" role="status"></p><p class="author-note">Код можно привязать только один раз. После привязки изменить автора нельзя.</p><button id="authorBindClose" type="button">Закрыть</button></div></div>
-<div id="toast"></div>
-<div id="mega"><div class="rays"></div><div class="orb"></div><i class="ring"></i><i class="ring b"></i><i class="ring c"></i><div class="shine"></div><div class="frame"></div><canvas id="mfx"></canvas><div class="in"><div id="mtxt"></div><div id="msub"></div><div id="mamt"><span id="mnum"></span><span class="cu">🍬</span></div><button id="mclose">ЗАБРАТЬ 🍬</button></div></div>
+<div id="toast"></div><div id="fanReaction" role="status" aria-live="polite"><img src="assets/mascot/fan-04-sad.webp" alt="Расстроенный Фан"><div><b>Эх, не повезло!</b><span>Фан говорит: «Бывает. Следующий раунд — наш».</span></div></div>
+<div id="mega"><div class="rays"></div><div class="orb"></div><i class="ring"></i><i class="ring b"></i><i class="ring c"></i><div class="shine"></div><div class="frame"></div><canvas id="mfx"></canvas><div class="in"><div id="mtxt"></div><div id="msub"></div><img class="fan-win" src="assets/mascot/fan-01-celebrate.webp" alt="Фан празднует выигрыш"><div id="mamt"><span id="mnum"></span><span class="cu">🍬</span></div><button id="mclose">ЗАБРАТЬ 🍬</button></div></div>
 <canvas id="fx"></canvas>
 <script>
 
@@ -1706,7 +1713,7 @@ function connectSoftAudio(node,a){const f=a.createBiquadFilter();f.type="lowpass
 function tone(f,d,ty="square",v=.15,t0=0,sl){if(muted)return;const a=ac(),o=a.createOscillator(),g=a.createGain(),s=a.currentTime+t0;o.type=ty;o.frequency.setValueAtTime(f,s);if(sl)o.frequency.exponentialRampToValueAtTime(Math.max(35,sl),s+d);g.gain.setValueAtTime(v*((ACC?.settings?.volume??70)/70),s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);connectSoftAudio(g,a);o.start(s);o.stop(s+d)}
 function noise(d,v=.3,t0=0){if(muted)return;const a=ac(),n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=rnd()*2-1;const s=a.createBufferSource(),g=a.createGain(),t=a.currentTime+t0;s.buffer=b;g.gain.setValueAtTime(v*((ACC?.settings?.volume??70)/70),t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(g);connectSoftAudio(g,a);s.start(t)}
 const coin=()=>{tone(988,.08,"square",.12);tone(1319,.3,"square",.12,.08)};
-const lose=()=>tone(220,.5,"sawtooth",.15,0,50);
+let fanReactionTimer=0;const lose=()=>{tone(220,.5,"sawtooth",.15,0,50);const el=$('#fanReaction');if(el){el.classList.add('show');clearTimeout(fanReactionTimer);fanReactionTimer=setTimeout(()=>el.classList.remove('show'),2600)}};
 function medSound(){[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.25,"triangle",.18,i*.07));noise(.4,.15)}
 function swell(f,d,ty,v,t0,sl){if(muted)return;const a=ac(),o=a.createOscillator(),g=a.createGain(),s=a.currentTime+t0;o.type=ty;o.frequency.setValueAtTime(f,s);if(sl)o.frequency.exponentialRampToValueAtTime(sl,s+d);g.gain.setValueAtTime(.001,s);g.gain.exponentialRampToValueAtTime(v*((ACC?.settings?.volume??70)/70),s+d*.7);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);connectSoftAudio(g,a);o.start(s);o.stop(s+d)}
 function megaSound(){if(muted)return;const a=ac();bus=a.createGain();bus.gain.value=.85;bus.connect(a.destination);dest=bus;
@@ -1777,6 +1784,16 @@ addEventListener('keydown',e=>{if(e.key=='Escape'&&mon)closeMega()});
 function getBet(sec){const v=Math.floor(+$(sec+" .bet").value);if(!(v>=1)){toast("Введи ставку");return 0}if(v>bal){toast("Не хватает фантиков — сходи к бабушке 👵");return 0}return v}
 $$(".q button").forEach(b=>b.onclick=()=>{const i=b.closest("section").querySelector(".bet"),m=b.dataset.m;i.value=m=="max"?Math.max(1,Math.floor(bal)):Math.max(1,Math.floor(i.value*m))});
 $$(".tab").forEach(b=>b.onclick=()=>{if(b.dataset.t!=="double")stopDoubleAudio();$$(".tab").forEach(x=>x.classList.toggle("on",x==b));$$("main section").forEach(s=>s.hidden=s.id!=b.dataset.t);if(b.dataset.t=="double")setPos(DS.i,DS.j,false);else if(b.dataset.t=="rocket")rdraw()});
+// Keep the navigation highlight in sync even when a section is opened by an in-page shortcut.
+function syncActiveNavigation(){
+ const visibleSection=$$("main section").find(section=>!section.hidden);
+ if(!visibleSection)return;
+ $$(".tab[data-t]").forEach(tab=>tab.classList.toggle("on",tab.dataset.t===visibleSection.id));
+}
+const sectionNavObserver=new MutationObserver(syncActiveNavigation);
+$$("main section").forEach(section=>sectionNavObserver.observe(section,{attributes:true,attributeFilter:["hidden"]}));
+syncActiveNavigation();
+
 $("#mute").onclick=()=>{muted=!muted;$("#mute").textContent=muted?"🔇":"🔊";if(muted&&bus)bus.gain.value=0;if(ME){ACC.settings=ACC.settings||{};ACC.settings.muted=muted;queueSave()}};
 $("#gran").onclick=()=>claimGrandma();
 (function(){
@@ -2233,32 +2250,66 @@ function collectionState(k,now=Date.now()){
 function collectionCountdownText(target){const ms=Math.max(0,new Date(target).getTime()-Date.now());const total=Math.floor(ms/1000),days=Math.floor(total/86400),hours=Math.floor(total%86400/3600),mins=Math.floor(total%3600/60),secs=total%60;return (days?days+'д ':'')+String(hours).padStart(2,'0')+':'+String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0')}
 function updateCollectionCountdowns(){let refresh=false;document.querySelectorAll('[data-event-countdown]').forEach(el=>{const target=el.dataset.target;if(!target)return;const remaining=new Date(target).getTime()-Date.now();el.textContent=collectionCountdownText(target);if(remaining<=0&&!el.dataset.expired){el.dataset.expired='1';refresh=true;}});if(refresh&&authUser)loadCustomCases();}
 let collectionCountdownTimer=null;
+function renderCaseArchive(){
+ const groups=new Map();
+ CS.forEach(k=>{
+  if(!k.collectionId||collectionState(k)!=='archived')return;
+  const id=String(k.collectionId);let g=groups.get(id);
+  if(!g){g={id,name:k.collectionName||'Коллекция',description:k.collectionDescription||'',cover:k.collectionCover||'',endsAt:k.collectionEndsAt||null,cases:[]};groups.set(id,g)}
+  g.cases.push(k);
+  if(!g.endsAt&&k.collectionEndsAt)g.endsAt=k.collectionEndsAt;
+ });
+ const list=[...groups.values()].sort((a,b)=>(new Date(b.endsAt||0).getTime()||0)-(new Date(a.endsAt||0).getTime()||0));
+ const count=$('#caseArchiveCount');if(count)count.textContent=String(list.length);
+ const body=$('#caseArchiveBody');if(!body)return;
+ if(!list.length){body.innerHTML=`<div class="case-archive-empty"><img src="assets/mascot/fan-10-peek.webp" alt="Фан выглядывает"><div><b>Пока архив пуст</b><p>Когда время проведения коллекции закончится, она автоматически появится здесь.</p></div></div>`;return;}
+ body.innerHTML=list.map(g=>{
+  const date=g.endsAt?new Date(g.endsAt).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'Дата окончания не указана';
+  const visual=decodeCollectionCover(g.cover||'');
+  const cards=g.cases.map(k=>`<div class="archive-case-card"><div class="archive-case-art">${caseArtMarkup(k)}</div><b>${escHtml(k.n)}</b><small>${escHtml(k.rarity||'КЕЙС')}</small></div>`).join('');
+  return `<section class="archive-collection" style="--archive-edge:${escHtml(visual.color||'#6c5a91')}"><div class="archive-collection-head"><div><h3>${escHtml(g.name)}</h3><p>${escHtml(g.description||'Завершившаяся коллекция')} · ${g.cases.length} ${g.cases.length===1?'кейс':g.cases.length<5?'кейса':'кейсов'}<br>Событие завершилось: ${escHtml(date)}</p></div><span class="archive-ended">ЗАВЕРШЕНО</span></div><div class="archive-case-grid">${cards}</div></section>`;
+ }).join('');
+}
+function openCaseArchive(){renderCaseArchive();const m=$('#caseArchiveModal');m.classList.add('open');m.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';$('#caseArchiveClose')?.focus();}
+function closeCaseArchive(){const m=$('#caseArchiveModal');if(!m)return;m.classList.remove('open');m.setAttribute('aria-hidden','true');document.body.style.overflow='';$('#caseArchiveOpen')?.focus();}
+$('#caseArchiveOpen')?.addEventListener('click',openCaseArchive);
+$('#caseArchiveClose')?.addEventListener('click',closeCaseArchive);
+$('#caseArchiveModal')?.addEventListener('click',e=>{if(e.target===$('#caseArchiveModal'))closeCaseArchive()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#caseArchiveModal')?.classList.contains('open'))closeCaseArchive()});
 function rCases(){
- let lastCollection='',cards='',insideCollection=false;
+ let lastCollection='',cards='',insideCollection=false,visibleCount=0;
  const closeCollection=()=>{if(insideCollection){cards+='</div></section>';insideCollection=false;}};
  CS.forEach((k,i)=>{
-  const state=collectionState(k),locked=state!=='active';
+  const state=collectionState(k);
+  // Finished collections are shown only inside the dedicated archive modal.
+  if(state==='archived')return;
+  visibleCount++;
+  const locked=state!=='active';
   if(k.collectionId!==lastCollection){
    closeCollection();
    if(k.collectionId){
-    const title=state==='upcoming'?'СОБЫТИЕ НАЧНЁТСЯ ЧЕРЕЗ':state==='archived'?'АРХИВ · СОБЫТИЕ ЗАВЕРШЕНО':state==='disabled'?'КОЛЛЕКЦИЯ ОТКЛЮЧЕНА':k.collectionEndsAt?'ДО ЗАВЕРШЕНИЯ':'СОБЫТИЕ АКТИВНО';
-    const stateClass=state==='upcoming'?'upcoming':state==='archived'?'archived':state==='disabled'?'disabled':'active';
+    const title=state==='upcoming'?'СОБЫТИЕ НАЧНЁТСЯ ЧЕРЕЗ':state==='disabled'?'КОЛЛЕКЦИЯ ОТКЛЮЧЕНА':k.collectionEndsAt?'ДО ЗАВЕРШЕНИЯ':'СОБЫТИЕ АКТИВНО';
+    const stateClass=state==='upcoming'?'upcoming':state==='disabled'?'disabled':'active';
     const hasSchedule=!!(k.collectionStartsAt||k.collectionEndsAt);
     const timerTarget=state==='upcoming'?k.collectionStartsAt:(state==='active'?k.collectionEndsAt:null);
     const timer=timerTarget?`<span class="collection-event-countdown" data-event-countdown="${escHtml(k.collectionId)}" data-target="${escHtml(timerTarget)}">${collectionCountdownText(timerTarget)}</span>`:'';
-    const archiveNote=state==='archived'?' · Кейсы доступны только для просмотра':state==='disabled'?' · Открытие временно недоступно':'';
+    const archiveNote=state==='disabled'?' · Открытие временно недоступно':'';
     const eventBadge=hasSchedule?`<span class="collection-event-state ${stateClass}">${title} ${timer}</span>`:'';
-    const visual=decodeCollectionCover(k.collectionCover||'');const backdrop=visual.url?`<img class="collection-shell-backdrop" src="${escHtml(visual.url)}" alt="" loading="lazy" decoding="async"><span class="collection-shell-shade"></span>`:'';cards+=`<section class="collection-shell" style="${collectionVisualStyle(visual.imageOpacity,visual.shade,visual.color)}">${backdrop}<div class="collection-shell-content"><div class="cases-heading collection-cases-heading"><div class="collection-heading-copy"><span class="cases-kicker">КОЛЛЕКЦИЯ КЕЙСОВ</span><h2>${escHtml(k.collectionName||'Коллекция')}</h2><p>${escHtml(k.collectionDescription||'Подборка кейсов')}</p>${eventBadge}${archiveNote?`<p class="collection-archive-note">${archiveNote}</p>`:''}</div></div><div class="collection-case-grid">`;
+    const visual=decodeCollectionCover(k.collectionCover||'');const backdrop=visual.url?`<img class="collection-shell-backdrop" src="${escHtml(visual.url)}" alt="" loading="lazy" decoding="async"><span class="collection-shell-shade"></span>`:'';
+    cards+=`<section class="collection-shell" style="${collectionVisualStyle(visual.imageOpacity,visual.shade,visual.color)}">${backdrop}<div class="collection-shell-content"><div class="cases-heading collection-cases-heading"><div class="collection-heading-copy"><span class="cases-kicker">КОЛЛЕКЦИЯ КЕЙСОВ</span><h2>${escHtml(k.collectionName||'Коллекция')}</h2><p>${escHtml(k.collectionDescription||'Подборка кейсов')}</p>${eventBadge}${archiveNote?`<p class="collection-archive-note">${archiveNote}</p>`:''}</div></div><div class="collection-case-grid">`;
     insideCollection=true;
    }
    lastCollection=k.collectionId||'';
   }
-  const lockText=state==='upcoming'?'🔒 Скоро откроется':state==='archived'?'📁 Архив · просмотр':state==='disabled'?'🔒 Коллекция отключена':'';
+  const lockText=state==='upcoming'?'🔒 Скоро откроется':state==='disabled'?'🔒 Коллекция отключена':'';
   cards+=`<button class="cs ${locked?'case-locked':''}" data-i="${i}" data-skin="${escHtml(k.skin)}" ${locked?'disabled aria-disabled="true"':''}><span class="case-art ${k.custom?'custom-case-art':''}">${caseArtMarkup(k)}</span><b>${escHtml(k.n)}</b><small class="rarity">${escHtml(k.rarity)}</small><small class="case-serial">КЕЙС · ${escHtml(k.serial)}</small>${locked?`<small class="case-lock-note">${lockText}</small>`:''}<span class="case-price"><b>🍬 ${fmt(casePrice(k))}</b><small>${rubLabel(casePrice(k))}</small></span></button>`;
  });
  closeCollection();
- $('#cgrid').innerHTML=`<div class="cases-heading"><div><span class="cases-kicker">ФАНТИК-КАЗИНО · КОЛЛЕКЦИЯ</span><h2>ВЫБЕРИ СВОЙ КЕЙС</h2><p>У каждого кейса — свой набор предметов и шанс на редкую находку.</p></div><span class="cases-count">${CS.length} КЕЙСОВ</span></div>`+cards;
+ const heading=`<div class="cases-heading"><div><span class="cases-kicker">ФАНТИК-КАЗИНО · КОЛЛЕКЦИЯ</span><h2>ВЫБЕРИ СВОЙ КЕЙС</h2><p>У каждого кейса — свой набор предметов и шанс на редкую находку.</p></div><span class="cases-count">${visibleCount} КЕЙСОВ</span></div>`;
+ const fanNote=`<aside class="cases-fan-note"><img class="fan-inline" src="assets/mascot/fan-03-thumbs-up.webp" alt="Фан одобряет"><div><b>Фан уже выбрал свой кейс 😏</b><span>Выбирай коллекцию, проверяй таймер события и ищи редкие предметы. Закончившиеся события Фан складывает в архив внизу страницы.</span></div></aside>`;
+ $('#cgrid').innerHTML=heading+fanNote+(cards||'<p class="mut">Сейчас нет доступных кейсов. Загляни в архив завершённых коллекций.</p>');
  $$('.cs:not(:disabled)').forEach(b=>b.onclick=()=>openView(+b.dataset.i));
+ renderCaseArchive();
  updateCollectionCountdowns();if(collectionCountdownTimer)clearInterval(collectionCountdownTimer);collectionCountdownTimer=setInterval(()=>{if(!document.hidden)updateCollectionCountdowns()},1000);
 }
 function openView(i){if(pendingCaseItem||pendingCaseBatch.length){toast('Сначала реши, что сделать с выпавшим предметом');return}CUR=CS[i];if(!CUR)return;const state=collectionState(CUR);if(state!=='active'){toast(state==='upcoming'?'Коллекция ещё не опубликована':state==='archived'?'Событие завершено — кейс находится в архиве':'Коллекция отключена');return;}$('#cgrid').hidden=true;$('#cview').hidden=false;$('#cview').dataset.skin=CUR.skin;$('#caseHero').dataset.skin=CUR.skin;const art=CUR.imageUrl||(CUR.staticIndex!==undefined?CASE_ART[CUR.staticIndex]:null);$('#caseHeroImage').hidden=!art;$('#caseHeroEmoji').hidden=!!art;if(art){$('#caseHeroImage').src=art;$('#caseHeroImage').alt='Кейс: '+CUR.n}else $('#caseHeroEmoji').textContent=CUR.e||'📦';$('#caseHeroSerial').textContent='CASE FILE / '+CUR.serial;$('#caseHeroTag').textContent=CUR.rarity;$('#caseHeroDesc').textContent=CASE_LORE[CUR.skin]||CUR.description||'Новая авторская серия ФАНТИК-КАЗИНО.';$('#cname').textContent=CUR.n;$('#cchoice').hidden=true;$('#cbatch').hidden=true;showSingleWheel();$('#copen').disabled=false;$('#cback').disabled=false;$('#copen').textContent='ОТКРЫТЬ за 🍬 '+fmt(casePrice(CUR))+' · '+rubLabel(casePrice(CUR));$('#cres').textContent='';$('#ccont').innerHTML=[...CUR.it].sort((a,b)=>b.p-a.p).map(c=>{const q=c.w/CUR.W*100;return card(c,q.toFixed(q<1?2:1)+'%')}).join('');const st=$('#cstrip');st.querySelectorAll('.case-pointer-active').forEach(el=>el.classList.remove('case-pointer-active'));st.style.transition='none';st.style.transform='none';st.innerHTML=Array.from({length:12},()=>card(roll(CUR))).join('');refreshCaseButtons()} $('#cback').onclick=async()=>{
@@ -2495,7 +2546,7 @@ $('#copen').onclick=async()=>{ac();if(cbusy||pendingCaseItem||pendingCaseBatch.l
  caseRollTimeout=setTimeout(()=>completeCaseRoll(false),3600)};
 const invHTML=S=>INV.length?INV.map(o=>card(o.c,'',`data-u='${o.u}'`)).join(''):"<p class='mut'>Пусто. Открой кейс!</p>";
 function bindSel(el,S,cb){el.querySelectorAll('.ci').forEach(d=>{const u=+d.dataset.u;d.classList.toggle('sel',S.has(u));d.onclick=()=>{S.has(u)?S.delete(u):S.add(u);d.classList.toggle('sel');cb()}})}
-function rInv(){const el=$('#igrid');SEL.forEach(u=>{if(!INV.some(o=>o.u==u))SEL.delete(u)});if(!ACC)return;const q=($('#invSearch')?.value||'').trim().toLowerCase(),filter=$('#invFilter')?.value||'all',sort=$('#invSort')?.value||'new';let rows=INV.filter(o=>o.c.n.toLowerCase().includes(q));if(filter==='favorite')rows=rows.filter(o=>(ACC.favorites||[]).includes(o.u));if(filter==='locked')rows=rows.filter(o=>(ACC.lockedItems||[]).includes(o.u));if(filter==='dessert')rows=rows.filter(o=>o.c.t.includes('d'));rows.sort((a,b)=>sort==='high'?b.c.p-a.c.p:sort==='low'?a.c.p-b.c.p:sort==='name'?a.c.n.localeCompare(b.c.n,'ru'):b.u-a.u);el.innerHTML=rows.length?rows.map(o=>card(o.c,`${(ACC.favorites||[]).includes(o.u)?'★ Избранное · ':''}${(ACC.lockedItems||[]).includes(o.u)?'🔒 Защищён':'Нажми, чтобы выбрать'}`,`data-u='${o.u}'`)).join(''):"<p class='mut'>Ничего не найдено.</p>";bindSel(el,SEL,iSum);iSum();$('#invFav').textContent=SEL.size?'☆ Добавить/убрать избранное':'☆ В избранное';$('#invLock').textContent=SEL.size?'🔒 Защитить/снять':'🔒 Защитить'}
+function rInv(){const el=$('#igrid');SEL.forEach(u=>{if(!INV.some(o=>o.u==u))SEL.delete(u)});if(!ACC)return;const q=($('#invSearch')?.value||'').trim().toLowerCase(),filter=$('#invFilter')?.value||'all',sort=$('#invSort')?.value||'new';let rows=INV.filter(o=>o.c.n.toLowerCase().includes(q));if(filter==='favorite')rows=rows.filter(o=>(ACC.favorites||[]).includes(o.u));if(filter==='locked')rows=rows.filter(o=>(ACC.lockedItems||[]).includes(o.u));if(filter==='dessert')rows=rows.filter(o=>o.c.t.includes('d'));rows.sort((a,b)=>sort==='high'?b.c.p-a.c.p:sort==='low'?a.c.p-b.c.p:sort==='name'?a.c.n.localeCompare(b.c.n,'ru'):b.u-a.u);el.innerHTML=rows.length?rows.map(o=>card(o.c,`${(ACC.favorites||[]).includes(o.u)?'★ Избранное · ':''}${(ACC.lockedItems||[]).includes(o.u)?'🔒 Защищён':'Нажми, чтобы выбрать'}`,`data-u='${o.u}'`)).join(''):(INV.length?"<p class='mut'>Ничего не найдено.</p>":`<div class="fan-empty-inventory"><img src="assets/mascot/fan-10-peek.webp" alt="Фан заглядывает в пустой склад" style="width:120px;height:130px;object-fit:contain"><div><b>На складе пока пусто</b><p class="mut">Открой свой первый кейс — вдруг там уже ждёт редкая находка!</p></div></div>`);bindSel(el,SEL,iSum);iSum();$('#invFav').textContent=SEL.size?'☆ Добавить/убрать избранное':'☆ В избранное';$('#invLock').textContent=SEL.size?'🔒 Защитить/снять':'🔒 Защитить'}
 ['invSearch','invSort','invFilter'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener(id==='invSearch'?'input':'change',rInv)});
 $('#invFav').onclick=async()=>{if(!SEL.size)return toast('Сначала выбери предметы');ACC.favorites=ACC.favorites||[];for(const u of SEL){const value=!ACC.favorites.includes(u);if(authUser){try{await cloudRpc('fantik_set_inventory_flag',{p_item_id:u,p_flag:'favorite',p_value:value})}catch(e){toast(e.message);return}}ACC.favorites=value?[...ACC.favorites,u]:ACC.favorites.filter(x=>x!==u)}save();rInv();toast('Избранное обновлено')};
 $('#invLock').onclick=async()=>{if(!SEL.size)return toast('Сначала выбери предметы');ACC.lockedItems=ACC.lockedItems||[];for(const u of SEL){const value=!ACC.lockedItems.includes(u);if(authUser){try{await cloudRpc('fantik_set_inventory_flag',{p_item_id:u,p_flag:'locked',p_value:value})}catch(e){toast(e.message);return}}ACC.lockedItems=value?[...ACC.lockedItems,u]:ACC.lockedItems.filter(x=>x!==u)}save();rInv();toast('Защита предметов обновлена')};
@@ -2575,7 +2626,7 @@ $('#ugo').onclick=async()=>{ac();if(ubusy)return;const v=val(USEL);if(!v||!TG){t
  }
  setTimeout(async()=>{if(authUser){try{await refreshEconomy()}catch(e){toast('Не удалось обновить инвентарь: '+e.message)}}else INV=INV.filter(o=>!USEL.has(o.u));USEL.clear();ubusy=false;TG=null;if(gauge)gauge.classList.remove('spinning');if(needle)needle.style.filter=serverResult?(serverResult.success?'drop-shadow(0 0 5px #62ffb2)':'drop-shadow(0 0 5px #ff7189)'):'';ACC.stats=ACC.stats||{};const success=serverResult?!!serverResult.success:normalizedRoll<ch;if(success){ACC.stats.upgradesWon=(ACC.stats.upgradesWon||0)+1; if(!authUser)giveItem(T);addXP(45);recordAction('upgrade','Улучшение до '+T.n,T.p);publishActivity(crypto.randomUUID(),'upgrade','успешно улучшил конфету','Улучшение до '+T.n,T.p,null,T);celebrate(T.p,T.p-v);toast(serverVisualMismatch?`⚠️ Сервер и шкала расходятся: шанс ${ch.toFixed(3)}%, число ${normalizedRoll.toFixed(3)}%, сервер: выигрыш.`:'✅ Апгрейд удался: '+T.n)}else{ACC.stats.upgradesLost=(ACC.stats.upgradesLost||0)+1;addXP(8);recordAction('upgrade','Неудачный апгрейд',0);lose();toast(serverVisualMismatch?`⚠️ Сервер и шкала расходятся: шанс ${ch.toFixed(3)}%, число ${normalizedRoll.toFixed(3)}%, сервер: проигрыш.`:'❌ Не повезло, конфеты сгорели')}rUp();save()},spinDuration+300)};
 const TH={cases:()=>{if(!cbusy){rCases();if(pendingCaseItem||pendingCaseBatch.length){$('#cgrid').hidden=true;$('#cview').hidden=false;$('#cchoice').hidden=!pendingCaseItem;$('#cbatch').hidden=!pendingCaseBatch.length}else{$('#cgrid').hidden=false;$('#cview').hidden=true}}},inv:rInv,up:()=>{rUp();renderAccountUpgrades();},shop:renderShop,profile:renderProfile,admin:renderAdmin};
-$$('.tab').forEach(b=>b.addEventListener('click',()=>TH[b.dataset.t]&&TH[b.dataset.t]()));
+$$('.tab').forEach(b=>b.addEventListener('click',()=>{if($('#caseArchiveModal')?.classList.contains('open'))closeCaseArchive();TH[b.dataset.t]&&TH[b.dataset.t]()}));
 /* ===== боты: «живой» сайт ===== */
 const BN=['PixelPilot','Северный_Ветер','K0smos','Лис_в_сети','Alt_F4','Громовержец','Mira_77','КиберКот','Неон_13','DriftKing','КапитанНоль','Vortex_404','ТихийШторм','Фантом','R00kie','СинийЭкран','Хром','Тень_Сервера','QuantumFox','NikaByte','Mr_Weekend','Картограф','ПрофессорХаос','Сова_на_связи','NightRider','Лунный_Пилот','ByteStorm','ZeroGravity','Вольт_7','ArcticWolf','Код_Красный','M4xima','ГородскойПризрак','NoScope','Комета_Х'];
 const BA=['🧑','👩','👴','🧔','👧','🤠','😎','🥷','🧙','🤖'];
@@ -3097,7 +3148,7 @@ function renderProfileHistory(){
 }
 $('#historyFilters')?.addEventListener('click',e=>{const b=e.target.closest('[data-history-filter]');if(!b)return;PROFILE_HISTORY_FILTER=b.dataset.historyFilter;renderProfileHistory()});
 $('#profileHistoryList')?.addEventListener('click',e=>{const b=e.target.closest('[data-history-detail-toggle]');if(!b)return;const i=b.dataset.historyDetailToggle,detail=$(`#profileHistoryList [data-history-detail="${i}"]`);if(!detail)return;const opening=detail.hidden;detail.hidden=!opening;b.setAttribute('aria-expanded',String(opening));b.textContent=opening?'Свернуть⌃':'Подробнее⌄'});
-function renderProfile(){if(!ME||!ACC)return;const eq=ACC.equipped||{},frame=shopItem(eq.frame),bg=shopItem(eq.background),badge=shopItem(eq.badge),title=shopItem(eq.title),name=shopItem(eq.name),effect=shopItem(eq.effect),theme=shopItem(eq.theme);const profileEl=$('#profileCard');profileEl.style.setProperty('--pf-bg',bg?.preview||'linear-gradient(135deg,#38206d,#130c2d)');profileEl.style.setProperty('--pf-frame',frame?.frame||'#ffd400');profileEl.style.setProperty('--name-color',name?.color||'#fff');profileEl.style.boxShadow=effect?.shadow||'0 10px 30px #0005';profileEl.innerHTML=`<div class="profile-avatar">${ME.a||'🧑'}</div><div><h3>${ME.n}</h3>${title?`<div class="profile-title">${title.name}</div>`:''}${badge?`<span class="profile-badge">${badge.symbol} ${badge.name}</span>`:''}<div class="mut">Уровень ${levelInfo().level} · ${fmt(ACC.xp||0)} XP</div></div>`;
+function renderProfile(){if(!ME||!ACC)return;const eq=ACC.equipped||{},frame=shopItem(eq.frame),bg=shopItem(eq.background),badge=shopItem(eq.badge),title=shopItem(eq.title),name=shopItem(eq.name),effect=shopItem(eq.effect),theme=shopItem(eq.theme);const profileEl=$('#profileCard');profileEl.style.setProperty('--pf-bg',bg?.preview||'linear-gradient(135deg,#38206d,#130c2d)');profileEl.style.setProperty('--pf-frame',frame?.frame||'#ffd400');profileEl.style.setProperty('--name-color',name?.color||'#fff');profileEl.style.boxShadow=effect?.shadow||'0 10px 30px #0005';profileEl.innerHTML=`<div class="profile-avatar">${ME.a||'🧑'}</div><div><h3>${ME.n}</h3>${title?`<div class="profile-title">${title.name}</div>`:''}${badge?`<span class="profile-badge">${badge.symbol} ${badge.name}</span>`:''}<div class="mut">Уровень ${levelInfo().level} · ${fmt(ACC.xp||0)} XP</div></div><img class="fan-profile" src="assets/mascot/fan-09-relaxed.webp" alt="Фан отдыхает в профиле" loading="lazy">`;
  const st=ACC.stats||emptyStats();$('#profileStats').innerHTML=[[fmt(bal)+' · '+rubLabel(bal),'Баланс фантиков / ₽'],[st.casesOpened||0,'Открыто кейсов'],[st.rocketWins||0,'Выводы в ракете'],[st.doubleWins||0,'Победы Double'],[st.upgradesWon||0,'Успешные апгрейды'],[ACC.ownedCosmetics.length,'Косметика']].map(([v,l])=>`<div class="stat-card"><b>${v}</b><small>${l}</small></div>`).join('');checkAchievements();$('#achievementList').innerHTML=ACHIEVEMENTS.map(a=>`<div class="achievement ${ACC.achievements[a.id]?'':'locked'}">${ACC.achievements[a.id]?'🏅':'🔒'} <b>${a.name}</b><br><small>${a.desc}</small></div>`).join('');$('#collectionInfo').innerHTML=`<b>${ACC.collection.length} / ${CD.length}</b> уникальных конфет собрано.<br>На складе: ${INV.length} предметов.<br>Экипировано косметических предметов: ${Object.keys(eq).length}.`;$('#collectionGrid').innerHTML=ACC.collection.length?CD.filter(c=>ACC.collection.includes(c.id)).map(c=>card(c,'СОБРАНА')).join(''):'<p class=\"mut\">Пока пусто — открой кейс и найди первую конфету.</p>';renderProfileHistory();updateProgress();$('#fxToggle').textContent=document.body.classList.contains('low-fx')?'✨ Эффекты: облегчённые':'✨ Эффекты: полные';$('#soundVolume').value=ACC.settings.volume??70;$('#soundToggle').textContent=muted?'🔇 Звуки: выключены':'🔊 Звуки: включены';if(theme){document.documentElement.style.setProperty('--ac',theme.accent);document.documentElement.style.setProperty('--bg',theme.bg);document.documentElement.style.setProperty('--card',theme.card)}else{document.documentElement.style.setProperty('--ac','#ffd400');document.documentElement.style.setProperty('--bg','#0b0524');document.documentElement.style.setProperty('--card','#1a0f3d')}document.body.classList.toggle('low-fx',!!ACC.settings.lowFx)}
 function upgradeLevel(id){return ACC.upgrades?.[id]||0}
 const ACCOUNT_UPGRADES=[{id:'luck',name:'Талант апгрейдера',desc:'+1 процентный пункт к шансу улучшения за уровень.',costs:[3000,9000,27000,80000,240000],effect:l=>`Текущий бонус: +${l}%`},{id:'caseSaver',name:'Оптовый коллекционер',desc:'Снижает стоимость открытия всех кейсов.',costs:[2500,8000,25000,75000,220000],effect:l=>`Скидка на кейсы: ${l*3}%`},{id:'resale',name:'Торговая хватка',desc:'Даёт бонус к продаже конфет со склада.',costs:[4000,12000,36000,110000,330000],effect:l=>`Надбавка к продаже: ${l*3}%`}];
