@@ -963,7 +963,6 @@ html.auth-restoring #bootSplash{position:fixed;inset:0;z-index:300;display:grid;
 .archive-case-card small{display:block;margin-top:4px;color:#9e91b6;font-size:9px}
 #shop .fan-shop{width:112px;height:118px;object-fit:contain;flex:none}
 .shop-heading{position:relative}
-#rocket .stage .fan-racer{position:absolute;z-index:2;right:16px;bottom:14px;width:clamp(78px,11vw,116px);height:clamp(88px,13vw,132px);object-fit:contain;pointer-events:none;filter:drop-shadow(0 5px 12px #0008)}
 #rocket .stage #mult{z-index:3}
 #rocket .stage #rmsg{z-index:4}
 #profileCard .fan-profile{width:88px;height:105px;object-fit:contain;flex:none}
@@ -1256,7 +1255,7 @@ body:has(#profile:not([hidden])) #me{box-shadow:0 0 0 2px #ffd45a99}
 <aside id="feed" aria-label="Лента активности игроков"><div class="feed-head"><b>ОТКРЫТИЯ ИГРОКОВ</b></div><div id="feedList"></div></aside>
 <main>
 <section id="rocket">
- <div class="stage" id="stage"><canvas id="rc"></canvas><img class="fan-racer" src="assets/mascot/fan-11-racer.webp" alt="Фан-гонщик" loading="lazy"><div id="mult">1.00x</div><div id="rmsg">Поставь фантики и взлетай!</div></div>
+ <div class="stage" id="stage"><canvas id="rc"></canvas><div id="mult">1.00x</div><div id="rmsg">Поставь фантики и взлетай!</div></div>
  <div class="hist" id="rhist"></div><div class="mut" id="rphase">Ожидание запуска…</div>
  <div class="ctl">
   <label>Ставка, фантики<input class="bet" type="number" value="100" min="1" inputmode="numeric"></label>
@@ -1873,6 +1872,9 @@ $("#gran").onclick=()=>claimGrandma();
 
 /* ---------- rocket ---------- */
 const rc=$("#rc"),dpr=Math.min(1.5,devicePixelRatio||1);
+const rocketSprite=new Image();
+rocketSprite.src="assets/rocket/rocket.webp";
+rocketSprite.onload=()=>{if(!$("#rocket").hidden)rdraw()};
 const MAX_ROCKET_MULTIPLIER=1000,MAX_ROCKET_TIME=Math.log(MAX_ROCKET_MULTIPLIER)/.15;
 const AUTO_ROUND_MODE=true; // Автоматический цикл раундов; ставки и результаты авторизованных игроков подтверждает Supabase.
 function paintLocalBalance(){$('#bal').textContent=fmt(bal);$('#balRub').textContent=rubLabel(bal)}
@@ -1892,7 +1894,13 @@ function draw(t,m,dead){
  // Exactly 49 points: never loop over an unbounded time or multiplier value.
  for(let i=0;i<=48;i++){const x=safeT*i/48;const y=Math.min(MAX_ROCKET_MULTIPLIER,Math.exp(.15*x));c[i?"lineTo":"moveTo"](px(x),py(y))}
  c.lineTo(px(safeT),py(safeM));c.stroke();c.shadowBlur=0;
- c.font=42*dpr+"px serif";c.fillText(dead?"💥":"🚀",px(safeT)-22*dpr,py(safeM)+14*dpr)
+ const rocketX=px(safeT),rocketY=py(safeM);
+ if(!dead&&rocketSprite.complete&&rocketSprite.naturalWidth){
+  const rw=112*dpr,rh=117*dpr;
+  c.drawImage(rocketSprite,rocketX-rw*.56,rocketY-rh*.62,rw,rh);
+ }else if(dead){
+  c.font=42*dpr+"px serif";c.fillText("💥",rocketX-22*dpr,rocketY+14*dpr);
+ }
 }
 function startRocketLoop(){if(R.on&&!document.hidden&&!R.rafId)R.rafId=requestAnimationFrame(rloop)}
 function rloop(frameNow){
@@ -4219,7 +4227,7 @@ html.ui-a-icon-inventory nav .tab[data-t="inv"] .ui-nav-icon{
  .shop-balance{grid-column:2;justify-self:start;min-width:0;padding:7px 11px}
  .shop-heading h2{font-size:clamp(19px,5vw,25px)}
  .shop-heading p{font-size:12px}
- #rocket .stage .fan-racer{right:8px;bottom:12px;width:76px;height:88px;opacity:.96}
+ 
 }
 </style>
 
