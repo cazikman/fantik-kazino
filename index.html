@@ -1278,6 +1278,30 @@ body:has(#profile:not([hidden])) #me{box-shadow:0 0 0 2px #ffd45a99}
  .header-avatar{width:24px;height:24px}
 }
 </style>
+
+<style id="fantik-avatar-modal-20261207">
+.profile-avatar-wrap{position:relative;display:grid;place-items:center;flex:none}
+.profile-avatar-settings-btn{position:absolute;right:-5px;bottom:-4px;width:29px;height:29px;display:grid;place-items:center;border:1px solid #ffffff28;border-radius:11px;background:linear-gradient(145deg,#2c2850,#17152f);color:#f5d477;font-size:18px;cursor:pointer;box-shadow:0 4px 14px #0004;transition:transform .16s,border-color .16s,background .16s}
+.profile-avatar-settings-btn:hover{transform:rotate(25deg);border-color:#f5d477;background:#342b59}
+.profile-avatar-settings-btn:focus-visible,.avatar-modal-close:focus-visible{outline:2px solid #9bc8ff;outline-offset:3px}
+.avatar-modal-backdrop{position:fixed;inset:0;z-index:2500;display:flex;align-items:center;justify-content:center;padding:16px;background:#070514c9;backdrop-filter:blur(9px)}
+.avatar-modal-backdrop[hidden]{display:none}
+.avatar-modal{width:min(100%,520px);max-height:min(88vh,720px);overflow:auto;padding:20px;border:1px solid #7662b6;border-radius:22px;background:radial-gradient(ellipse at 10% 0%,#30235b 0%,#17132f 55%,#100d22 100%);box-shadow:0 28px 90px #000b,0 0 34px #8b65ff20;color:#f5f0ff}
+.avatar-modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:16px}
+.avatar-modal-head h2{margin:0;font-size:21px;color:#ffe29a}
+.avatar-modal-head p{margin:5px 0 0;color:#a99fc7;font-size:12px}
+.avatar-modal-close{width:34px;height:34px;flex:none;border:1px solid #ffffff20;border-radius:11px;background:#ffffff0b;color:#e8ddff;font-size:15px;cursor:pointer}
+.avatar-modal-current{display:flex;align-items:center;gap:12px;margin-bottom:15px;padding:10px 12px;border:1px solid #ffffff17;border-radius:14px;background:#ffffff08}
+.avatar-modal-current img{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 5px 8px #0008)}
+.avatar-modal-current b{display:block;color:#fff0c2;font-size:13px}
+.avatar-modal-current small{display:block;margin-top:3px;color:#a99fc7;font-size:11px}
+.avatar-modal-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.avatar-modal-grid .avatar-choice{border-radius:16px;padding:7px;background:linear-gradient(145deg,#28234b,#15152d)}
+.avatar-modal-grid .avatar-choice img{object-fit:contain}
+.avatar-save-status{min-height:17px;margin:12px 0 0;color:#b9c9e8;font-size:12px}
+@media(max-width:420px){.avatar-modal{padding:15px;border-radius:18px}.avatar-modal-grid{gap:7px}.avatar-modal-grid .avatar-choice{padding:4px;border-radius:12px}.avatar-modal-head h2{font-size:18px}}
+</style>
+
 </head>
 <body>
 <div id="bootSplash" role="status" aria-live="polite"><i></i><span>Входим в аккаунт…</span></div>
@@ -1387,11 +1411,6 @@ body:has(#profile:not([hidden])) #me{box-shadow:0 0 0 2px #ffd45a99}
    <div class="pf-actions"><button id="pfDeposit" class="pf-btn pf-dep" type="button">＋ Пополнить</button><button id="wdOpen" class="pf-btn pf-wd" type="button">⬆ Вывести</button></div>
    <p class="pf-note">Пополнение — кредит в банке или займ у друга. Вывод уходит чеком в Telegram-бот.</p>
   </div>
- </div>
- <div class="profile-avatar-settings">
-  <div class="profile-avatar-settings-head"><div><h3>Аватар профиля</h3><p class="mut">Выбирай персонажа — изменить его можно в любой момент</p></div><span class="avatar-change-hint">10 персонажей</span></div>
-  <div class="avatar-grid profile-avatar-grid" id="profileAvatarGrid"></div>
-  <p class="avatar-save-status" id="profileAvatarStatus" role="status" aria-live="polite"></p>
  </div>
  <div class="profile-stats" id="profileStats"></div>
  <div class="profile-code-panel">
@@ -2681,21 +2700,25 @@ const TH={cases:()=>{if(!cbusy){rCases();if(pendingCaseItem||pendingCaseBatch.le
 $$('.tab').forEach(b=>b.addEventListener('click',()=>{if($('#caseArchiveModal')?.classList.contains('open'))closeCaseArchive();TH[b.dataset.t]&&TH[b.dataset.t]()}));
 /* ===== боты: «живой» сайт ===== */
 const BN=['PixelPilot','Северный_Ветер','K0smos','Лис_в_сети','Alt_F4','Громовержец','Mira_77','КиберКот','Неон_13','DriftKing','КапитанНоль','Vortex_404','ТихийШторм','Фантом','R00kie','СинийЭкран','Хром','Тень_Сервера','QuantumFox','NikaByte','Mr_Weekend','Картограф','ПрофессорХаос','Сова_на_связи','NightRider','Лунный_Пилот','ByteStorm','ZeroGravity','Вольт_7','ArcticWolf','Код_Красный','M4xima','ГородскойПризрак','NoScope','Комета_Х'];
+/* Имена файлов сверены с фактическим содержимым assets/avatars в GitHub. */
 const AVATAR_OPTIONS=[
- {id:'avatar-01-raccoon',name:'Енот',file:'avatar-01-raccoon.webp'},
- {id:'avatar-02-fox',name:'Лиса',file:'avatar-02-fox.webp'},
- {id:'avatar-03-cat',name:'Кот',file:'avatar-03-cat.webp'},
- {id:'avatar-04-panda',name:'Панда',file:'avatar-04-panda.webp'},
- {id:'avatar-05-wolf',name:'Волк',file:'avatar-05-wolf.webp'},
- {id:'avatar-06-frog',name:'Лягушка',file:'avatar-06-frog.webp'},
- {id:'avatar-07-penguin',name:'Пингвин',file:'avatar-07-penguin.webp'},
- {id:'avatar-08-bear',name:'Медведь',file:'avatar-08-bear.webp'},
- {id:'avatar-09-rabbit',name:'Кролик',file:'avatar-09-rabbit.webp'},
- {id:'avatar-10-robot',name:'Робот',file:'avatar-10-robot.webp'}
+ {id:'avatar-01-duck',name:'Утка',file:'avatar-01-duck.webp'},
+ {id:'avatar-02-lightning-creature',name:'Электро-зверь',file:'avatar-02-lightning-creature.webp'},
+ {id:'avatar-03-screaming-goose',name:'Гусь',file:'avatar-03-screaming-goose.webp'},
+ {id:'avatar-04-cool-frog',name:'Лягушка',file:'avatar-04-cool-frog.webp'},
+ {id:'avatar-05-coin-beast',name:'Монстр-монета',file:'avatar-05-coin-beast.webp'},
+ {id:'avatar-06-cool-banana',name:'Банан',file:'avatar-06-cool-banana.webp'},
+ {id:'avatar-07-proud-cat',name:'Кот',file:'avatar-07-proud-cat.webp'},
+ {id:'avatar-08-cosmic-being',name:'Космик',file:'avatar-08-cosmic-being.webp'},
+ {id:'avatar-09-shocked-hamster',name:'Хомяк',file:'avatar-09-shocked-hamster.webp'},
+ {id:'avatar-10-muscle-dog',name:'Пёс-силач',file:'avatar-10-muscle-dog.webp'}
 ];
 const BA=AVATAR_OPTIONS.map(x=>x.id);
 const LEGACY_AVATARS=['🧑','👩','👴','🧔','👧','🤠','😎','🥷','🧙','🤖'];
 const LEGACY_AVATAR_MAP=Object.fromEntries(LEGACY_AVATARS.map((x,i)=>[x,BA[i]]));
+/* Старые ID из предыдущей версии сохраняют выбор по тому же номеру. */
+const LEGACY_AVATAR_IDS=['avatar-01-raccoon','avatar-02-fox','avatar-03-cat','avatar-04-panda','avatar-05-wolf','avatar-06-frog','avatar-07-penguin','avatar-08-bear','avatar-09-rabbit','avatar-10-robot'];
+LEGACY_AVATAR_IDS.forEach((id,i)=>LEGACY_AVATAR_MAP[id]=BA[i]);
 function avatarKey(value){const v=String(value||'');return BA.includes(v)?v:(LEGACY_AVATAR_MAP[v]||null)}
 function avatarId(value){return avatarKey(value)||BA[0]}
 function avatarSrc(value){const id=avatarId(value),item=AVATAR_OPTIONS.find(x=>x.id===id);return 'assets/avatars/'+(item?.file||AVATAR_OPTIONS[0].file)}
@@ -3169,12 +3192,29 @@ async function changeProfileAvatar(id){
   ME.a=id;ACC.profile={...(ACC.profile||{}),n:ME.n,a:id};AV=id;
   save();renderHeaderAvatar();renderProfile();
   if(status)status.textContent='Аватар успешно обновлён';
-  toast('Аватар профиля изменён!');
+  toast('Аватар профиля изменён!');if(!$('#avatarSettingsModal')?.hidden)closeAvatarSettings();
  }catch(err){
   if(status)status.textContent='Не удалось сохранить: '+err.message;
   toast('Не удалось изменить аватар: '+err.message);
  }
 }
+function openAvatarSettings(){
+ if(!ME)return;
+ const modal=$('#avatarSettingsModal');if(!modal)return;
+ const current=$('#avatarModalCurrent');
+ const item=AVATAR_OPTIONS.find(x=>x.id===avatarId(ME.a))||AVATAR_OPTIONS[0];
+ if(current)current.innerHTML=`<img src="${avatarSrc(item.id)}" alt="${escHtml(item.name)}"><div><b>Текущий аватар: ${escHtml(item.name)}</b><small>Нажми на другого персонажа, чтобы сменить его</small></div>`;
+ const status=$('#profileAvatarStatus');if(status)status.textContent='';
+ renderAvatarGrid('#avatarModalGrid',ME.a,changeProfileAvatar);
+ modal.hidden=false;modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+ $('#avatarModalClose')?.focus();
+}
+function closeAvatarSettings(){const modal=$('#avatarSettingsModal');if(!modal)return;modal.hidden=true;modal.setAttribute('aria-hidden','true');document.body.style.overflow='';$('#profileAvatarSettingsBtn')?.focus();}
+$('#profileCard')?.addEventListener('click',e=>{if(e.target.closest('#profileAvatarSettingsBtn'))openAvatarSettings()});
+$('#avatarModalClose')?.addEventListener('click',closeAvatarSettings);
+$('#avatarSettingsModal')?.addEventListener('click',e=>{if(e.target.id==='avatarSettingsModal')closeAvatarSettings()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#avatarSettingsModal')?.hidden)closeAvatarSettings()});
+
 renderRegistrationAvatars();$('#nick').value=ls.get('fc_last')||'';
 $('#lgo').onclick=signInCloudAccount;$('#registerBtn').onclick=registerCloudAccount;$('#forgotPasswordBtn').onclick=requestPasswordRecovery;$('#saveRecoveryPassword').onclick=saveRecoveredPassword;
 function setAuthMode(mode){const reg=mode==='register';$('#authLoginForm').dataset.mode=reg?'register':'login';
@@ -3243,8 +3283,7 @@ function renderProfileHistory(){
 }
 $('#historyFilters')?.addEventListener('click',e=>{const b=e.target.closest('[data-history-filter]');if(!b)return;PROFILE_HISTORY_FILTER=b.dataset.historyFilter;renderProfileHistory()});
 $('#profileHistoryList')?.addEventListener('click',e=>{const b=e.target.closest('[data-history-detail-toggle]');if(!b)return;const i=b.dataset.historyDetailToggle,detail=$(`#profileHistoryList [data-history-detail="${i}"]`);if(!detail)return;const opening=detail.hidden;detail.hidden=!opening;b.setAttribute('aria-expanded',String(opening));b.textContent=opening?'Свернуть⌃':'Подробнее⌄'});
-function renderProfile(){if(!ME||!ACC)return;const eq=ACC.equipped||{},frame=shopItem(eq.frame),bg=shopItem(eq.background),badge=shopItem(eq.badge),title=shopItem(eq.title),name=shopItem(eq.name),effect=shopItem(eq.effect),theme=shopItem(eq.theme);const profileEl=$('#profileCard');profileEl.style.setProperty('--pf-bg',bg?.preview||'linear-gradient(135deg,#38206d,#130c2d)');profileEl.style.setProperty('--pf-frame',frame?.frame||'#ffd400');profileEl.style.setProperty('--name-color',name?.color||'#fff');profileEl.style.boxShadow=effect?.shadow||'0 10px 30px #0005';profileEl.innerHTML=`${avatarMarkup(ME.a,'profile-avatar')}<div><h3>${escHtml(ME.n)}</h3>${title?`<div class="profile-title">${escHtml(title.name)}</div>`:''}${badge?`<span class="profile-badge">${escHtml(badge.symbol)} ${escHtml(badge.name)}</span>`:''}<div class="mut">Уровень ${levelInfo().level} · ${fmt(ACC.xp||0)} XP</div></div><img class="fan-profile" src="assets/mascot/fan-09-relaxed.webp" alt="Фан отдыхает в профиле" loading="lazy">`;
- renderAvatarGrid('#profileAvatarGrid',ME.a,changeProfileAvatar);
+function renderProfile(){if(!ME||!ACC)return;const eq=ACC.equipped||{},frame=shopItem(eq.frame),bg=shopItem(eq.background),badge=shopItem(eq.badge),title=shopItem(eq.title),name=shopItem(eq.name),effect=shopItem(eq.effect),theme=shopItem(eq.theme);const profileEl=$('#profileCard');profileEl.style.setProperty('--pf-bg',bg?.preview||'linear-gradient(135deg,#38206d,#130c2d)');profileEl.style.setProperty('--pf-frame',frame?.frame||'#ffd400');profileEl.style.setProperty('--name-color',name?.color||'#fff');profileEl.style.boxShadow=effect?.shadow||'0 10px 30px #0005';profileEl.innerHTML=`<div class="profile-avatar-wrap">${avatarMarkup(ME.a,'profile-avatar')}<button class="profile-avatar-settings-btn" id="profileAvatarSettingsBtn" type="button" aria-label="Настроить аватар" title="Изменить аватар">⚙</button></div><div><h3>${escHtml(ME.n)}</h3>${title?`<div class="profile-title">${escHtml(title.name)}</div>`:''}${badge?`<span class="profile-badge">${escHtml(badge.symbol)} ${escHtml(badge.name)}</span>`:''}<div class="mut">Уровень ${levelInfo().level} · ${fmt(ACC.xp||0)} XP</div></div><img class="fan-profile" src="assets/mascot/fan-09-relaxed.webp" alt="Фан отдыхает в профиле" loading="lazy">`;
  const st=ACC.stats||emptyStats();$('#profileStats').innerHTML=[[fmt(bal)+' · '+rubLabel(bal),'Баланс фантиков / ₽'],[st.casesOpened||0,'Открыто кейсов'],[st.rocketWins||0,'Выводы в ракете'],[st.doubleWins||0,'Победы Double'],[st.upgradesWon||0,'Успешные апгрейды'],[ACC.ownedCosmetics.length,'Косметика']].map(([v,l])=>`<div class="stat-card"><b>${v}</b><small>${l}</small></div>`).join('');checkAchievements();$('#achievementList').innerHTML=ACHIEVEMENTS.map(a=>`<div class="achievement ${ACC.achievements[a.id]?'':'locked'}">${ACC.achievements[a.id]?'🏅':'🔒'} <b>${a.name}</b><br><small>${a.desc}</small></div>`).join('');$('#collectionInfo').innerHTML=`<b>${ACC.collection.length} / ${CD.length}</b> уникальных конфет собрано.<br>На складе: ${INV.length} предметов.<br>Экипировано косметических предметов: ${Object.keys(eq).length}.`;$('#collectionGrid').innerHTML=ACC.collection.length?CD.filter(c=>ACC.collection.includes(c.id)).map(c=>card(c,'СОБРАНА')).join(''):'<p class=\"mut\">Пока пусто — открой кейс и найди первую конфету.</p>';renderProfileHistory();updateProgress();$('#fxToggle').textContent=document.body.classList.contains('low-fx')?'✨ Эффекты: облегчённые':'✨ Эффекты: полные';$('#soundVolume').value=ACC.settings.volume??70;$('#soundToggle').textContent=muted?'🔇 Звуки: выключены':'🔊 Звуки: включены';if(theme){document.documentElement.style.setProperty('--ac',theme.accent);document.documentElement.style.setProperty('--bg',theme.bg);document.documentElement.style.setProperty('--card',theme.card)}else{document.documentElement.style.setProperty('--ac','#ffd400');document.documentElement.style.setProperty('--bg','#0b0524');document.documentElement.style.setProperty('--card','#1a0f3d')}document.body.classList.toggle('low-fx',!!ACC.settings.lowFx)}
 function upgradeLevel(id){return ACC.upgrades?.[id]||0}
 const ACCOUNT_UPGRADES=[{id:'luck',name:'Талант апгрейдера',desc:'+1 процентный пункт к шансу улучшения за уровень.',costs:[3000,9000,27000,80000,240000],effect:l=>`Текущий бонус: +${l}%`},{id:'caseSaver',name:'Оптовый коллекционер',desc:'Снижает стоимость открытия всех кейсов.',costs:[2500,8000,25000,75000,220000],effect:l=>`Скидка на кейсы: ${l*3}%`},{id:'resale',name:'Торговая хватка',desc:'Даёт бонус к продаже конфет со склада.',costs:[4000,12000,36000,110000,330000],effect:l=>`Надбавка к продаже: ${l*3}%`}];
@@ -4316,5 +4355,15 @@ html.ui-a-icon-inventory nav .tab[data-t="inv"] .ui-nav-icon{
  
 }
 </style>
+
+
+<div class="avatar-modal-backdrop" id="avatarSettingsModal" hidden aria-hidden="true">
+ <section class="avatar-modal" role="dialog" aria-modal="true" aria-labelledby="avatarModalTitle">
+  <header class="avatar-modal-head"><div><h2 id="avatarModalTitle">Выбор аватара</h2><p>Выбери персонажа для своего профиля</p></div><button type="button" class="avatar-modal-close" id="avatarModalClose" aria-label="Закрыть">✕</button></header>
+  <div class="avatar-modal-current" id="avatarModalCurrent"></div>
+  <div class="avatar-grid avatar-modal-grid" id="avatarModalGrid"></div>
+  <p class="avatar-save-status" id="profileAvatarStatus" role="status" aria-live="polite"></p>
+ </section>
+</div>
 
 </body></html>
