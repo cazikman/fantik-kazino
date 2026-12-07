@@ -1286,7 +1286,7 @@ body:has(#profile:not([hidden])) #me{box-shadow:0 0 0 2px #ffd45a99}
 .profile-avatar-settings-btn:focus-visible,.avatar-modal-close:focus-visible{outline:2px solid #9bc8ff;outline-offset:3px}
 .avatar-modal-backdrop{position:fixed;inset:0;z-index:2500;display:flex;align-items:center;justify-content:center;padding:16px;background:#070514c9;backdrop-filter:blur(9px)}
 .avatar-modal-backdrop[hidden]{display:none}
-.avatar-modal{width:min(100%,520px);max-height:min(88vh,720px);overflow:auto;padding:20px;border:1px solid #7662b6;border-radius:22px;background:radial-gradient(ellipse at 10% 0%,#30235b 0%,#17132f 55%,#100d22 100%);box-shadow:0 28px 90px #000b,0 0 34px #8b65ff20;color:#f5f0ff}
+.avatar-modal{width:min(100%,520px);max-height:min(88vh,720px);overflow:auto;overflow-x:hidden;box-sizing:border-box;padding:20px;border:1px solid #7662b6;border-radius:22px;background:radial-gradient(ellipse at 10% 0%,#30235b 0%,#17132f 55%,#100d22 100%);box-shadow:0 28px 90px #000b,0 0 34px #8b65ff20;color:#f5f0ff}
 .avatar-modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:16px}
 .avatar-modal-head h2{margin:0;font-size:21px;color:#ffe29a}
 .avatar-modal-head p{margin:5px 0 0;color:#a99fc7;font-size:12px}
@@ -3207,12 +3207,12 @@ function openAvatarSettings(){
  const status=$('#profileAvatarStatus');if(status)status.textContent='';
  renderAvatarGrid('#avatarModalGrid',ME.a,changeProfileAvatar);
  modal.hidden=false;modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
- $('#avatarModalClose')?.focus();
+ modal.querySelector('.avatar-modal')?.scrollTo(0,0);$('#avatarModalClose')?.focus({preventScroll:true});
 }
 function closeAvatarSettings(){const modal=$('#avatarSettingsModal');if(!modal)return;modal.hidden=true;modal.setAttribute('aria-hidden','true');document.body.style.overflow='';$('#profileAvatarSettingsBtn')?.focus();}
 $('#profileCard')?.addEventListener('click',e=>{if(e.target.closest('#profileAvatarSettingsBtn'))openAvatarSettings()});
-$('#avatarModalClose')?.addEventListener('click',closeAvatarSettings);
-$('#avatarSettingsModal')?.addEventListener('click',e=>{if(e.target.id==='avatarSettingsModal')closeAvatarSettings()});
+document.addEventListener('click',e=>{if(e.target.closest('#avatarModalClose')||e.target.id==='avatarSettingsModal')closeAvatarSettings()});
+/* закрытие по крестику и по фону — делегированием выше: разметка окна стоит в конце страницы, после скрипта */
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#avatarSettingsModal')?.hidden)closeAvatarSettings()});
 
 renderRegistrationAvatars();$('#nick').value=ls.get('fc_last')||'';
@@ -3379,7 +3379,7 @@ async function refreshAdminStats(){
  try{const x=await cloudRpc('fantik_admin_live_stats',{});
   $('#adminStatPlayers').textContent=statFmt(x.registered_total);$('#adminStatNewPlayers').textContent=statFmt(x.registered_24h);$('#adminStatActive').textContent=statFmt(x.active_5m);$('#adminStatEvents').textContent=statFmt(x.events_1h);$('#adminStatOpens').textContent=statFmt(x.case_openings_24h);$('#adminStatSpent').textContent=statFmt(x.case_spent_24h)+' 🍬';$('#adminStatWallets').textContent=statFmt(x.wallet_balance_total)+' 🍬';$('#adminStatCustomItems').textContent=statFmt(x.custom_items_total);
   $('#adminStatsUpdated').textContent='Обновлено '+new Date().toLocaleTimeString('ru-RU');
-  const feed=Array.isArray(x.recent_activity)?x.recent_activity:[];$('#adminStatsFeed').innerHTML=feed.length?feed.map(a=>`<div class="admin-list-row"><div><strong>${escHtml(a.avatar||'🧑')} ${escHtml(a.username||'Игрок')} · ${escHtml(a.title||a.event_type||'Событие')}</strong><small>${escHtml(a.detail||'')} · ${new Date(a.created_at).toLocaleString('ru-RU')}${Number(a.amount)?' · '+statFmt(a.amount)+' 🍬':''}</small></div></div>`).join(''):'<p class="mut">За последнее время событий нет.</p>';
+  const feed=Array.isArray(x.recent_activity)?x.recent_activity:[];$('#adminStatsFeed').innerHTML=feed.length?feed.map(a=>`<div class="admin-list-row"><div><strong>${avatarMarkup(a.avatar||'🧑','feed-avatar-inline')} ${escHtml(a.username||'Игрок')} · ${escHtml(a.title||a.event_type||'Событие')}</strong><small>${escHtml(a.detail||'')} · ${new Date(a.created_at).toLocaleString('ru-RU')}${Number(a.amount)?' · '+statFmt(a.amount)+' 🍬':''}</small></div></div>`).join(''):'<p class="mut">За последнее время событий нет.</p>';
  }catch(e){$('#adminStatsUpdated').textContent='Ошибка обновления';console.warn('Admin stats:',e.message)}
 }
 async function refreshAdminCustomItems(){
@@ -4218,42 +4218,50 @@ header>.logo img,.logo img{width:clamp(340px,40vw,460px);max-width:min(64vw,460p
    Promo and account controls are positioned independently and never
    create or remove layout rows. */
 @media(min-width:1000px){
+  /* Правая часть шапки теперь в сетке: колонки подстраиваются под ширину
+     баланса, поэтому плашка «активность», баланс и кнопки не накладываются. */
   header{
-    display:block!important;
+    display:grid!important;
     position:relative!important;
     box-sizing:border-box;
     height:166px!important;
     min-height:166px!important;
     padding:0 18px!important;
+    grid-template-columns:minmax(0,1fr) auto auto!important;
+    grid-template-rows:auto auto!important;
+    grid-template-areas:"brand status balance" "brand actions actions"!important;
+    align-content:center!important;
+    align-items:center!important;
+    column-gap:14px!important;
+    row-gap:12px!important;
   }
   header>.logo{
-    position:absolute!important;
-    left:20px!important;
-    top:50%!important;
-    transform:translateY(-50%)!important;
+    position:static!important;
+    transform:none!important;
+    grid-area:brand;
+    align-self:center;
     min-width:0;
     margin:0!important;
   }
   header>.logo img,.logo img{
     display:block;
     width:clamp(390px,34vw,480px)!important;
-    max-width:40vw!important;
+    max-width:100%!important;
     max-height:142px!important;
     height:auto!important;
     object-fit:contain;
   }
-  /* Right-side controls form a compact group around the header's
-     vertical center: upper pair moves down, lower pair moves up. */
   header>.onl{
-    position:absolute!important;
-    top:38px!important;
-    right:244px!important;
+    position:static!important;
+    grid-area:status;
+    justify-self:end;
     white-space:nowrap;
   }
   header>.bal{
-    position:absolute!important;
-    top:34px!important;
-    right:16px!important;
+    position:static!important;
+    grid-area:balance;
+    justify-self:end;
+    margin:0!important;
     white-space:nowrap;
   }
   header>.daily-promo{
@@ -4267,11 +4275,12 @@ header>.logo img,.logo img{width:clamp(340px,40vw,460px);max-width:min(64vw,460p
   }
   header>.daily-promo[hidden]{display:none!important}
   header>.header-actions{
-    position:absolute!important;
-    right:16px!important;
-    bottom:38px!important;
+    position:static!important;
+    grid-area:actions;
+    justify-self:end;
     display:flex!important;
     justify-content:flex-end!important;
+    gap:12px!important;
     padding:0!important;
     border:0!important;
     margin:0!important;
@@ -4299,7 +4308,7 @@ header>.logo img,.logo img{width:clamp(340px,40vw,460px);max-width:min(64vw,460p
   header>.onl{grid-area:status;justify-self:end}
   header>.daily-promo{grid-area:promo;position:static!important;transform:none!important;justify-self:center;width:min(100%,420px)!important}
   header>.daily-promo[hidden]{display:none!important}
-  header>.header-actions{grid-area:actions;display:flex!important;justify-content:flex-end!important;padding:0!important;border:0!important}
+  header>.header-actions{grid-area:actions;display:flex!important;justify-content:flex-end!important;gap:10px!important;padding:0!important;border:0!important}
 }
 @media(max-width:599px){
   header{
@@ -4324,7 +4333,8 @@ header>.logo img,.logo img{width:clamp(340px,40vw,460px);max-width:min(64vw,460p
   header>.onl{grid-area:status;justify-self:start}
   header>.daily-promo{grid-area:promo;position:static!important;transform:none!important;justify-self:stretch;width:100%!important}
   header>.daily-promo[hidden]{display:none!important}
-  header>.header-actions{grid-area:actions;display:flex!important;justify-content:space-between!important;padding:0!important;border:0!important}
+  header>.header-actions{grid-area:actions;display:flex!important;justify-content:space-between!important;gap:8px!important;padding:0!important;border:0!important}
+  header>.header-actions button{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 @media(max-width:380px){
   header>.logo img,.logo img{width:min(65vw,260px)!important;max-height:72px!important}
@@ -4358,12 +4368,12 @@ html.ui-a-icon-inventory nav .tab[data-t="inv"] .ui-nav-icon{
 
 
 <div class="avatar-modal-backdrop" id="avatarSettingsModal" hidden aria-hidden="true">
- <section class="avatar-modal" role="dialog" aria-modal="true" aria-labelledby="avatarModalTitle">
-  <header class="avatar-modal-head"><div><h2 id="avatarModalTitle">Выбор аватара</h2><p>Выбери персонажа для своего профиля</p></div><button type="button" class="avatar-modal-close" id="avatarModalClose" aria-label="Закрыть">✕</button></header>
+ <div class="avatar-modal" role="dialog" aria-modal="true" aria-labelledby="avatarModalTitle">
+  <div class="avatar-modal-head"><div><h2 id="avatarModalTitle">Выбор аватара</h2><p>Выбери персонажа для своего профиля</p></div><button type="button" class="avatar-modal-close" id="avatarModalClose" aria-label="Закрыть">✕</button></div>
   <div class="avatar-modal-current" id="avatarModalCurrent"></div>
   <div class="avatar-grid avatar-modal-grid" id="avatarModalGrid"></div>
   <p class="avatar-save-status" id="profileAvatarStatus" role="status" aria-live="polite"></p>
- </section>
+ </div>
 </div>
 
 </body></html>
