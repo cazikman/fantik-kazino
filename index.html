@@ -1242,6 +1242,42 @@ body:has(#profile:not([hidden])) #me{box-shadow:0 0 0 2px #ffd45a99}
 .pf-note{margin:0;color:#8f98bb;font-size:11px;line-height:1.45}
 @media(max-width:760px){.pf-hero{grid-template-columns:1fr}}
 </style>
+<style id="fantik-avatar-system-v1">
+/* 3D character avatars */
+.avatar-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.avatar-choice{position:relative;display:grid;place-items:center;min-width:0;aspect-ratio:1;border:1px solid #ffffff20;border-radius:14px;padding:5px;background:linear-gradient(145deg,#1d2d4b,#101a30);cursor:pointer;transition:transform .16s,border-color .16s,background .16s}
+.avatar-choice img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 5px #0007)}
+.avatar-choice:hover{transform:translateY(-2px);border-color:#9bb8ff}
+.avatar-choice.on{border:2px solid #ffd166;background:linear-gradient(145deg,#3b3655,#1b2944);box-shadow:0 0 0 2px #ffd16633,0 6px 18px #0004}
+.avatar-choice.on:after{content:"✓";position:absolute;right:5px;top:5px;width:19px;height:19px;display:grid;place-items:center;border-radius:50%;background:#ffd166;color:#241708;font-size:12px;font-weight:1000}
+.avatar-choice:focus-visible{outline:2px solid #8cc9ff;outline-offset:3px}
+#avs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:6px 0}
+#avs .avatar-choice{width:100%;padding:4px;border-radius:12px;background:#1b2a47}
+.profile-avatar-settings{margin:14px 0;padding:16px;border:1px solid #ffffff18;border-radius:17px;background:linear-gradient(145deg,#172440f2,#101a30f5);box-shadow:0 12px 32px #0002}
+.profile-avatar-settings-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.profile-avatar-settings-head h3{margin:0 0 4px;font-size:17px}
+.profile-avatar-settings-head p{margin:0;font-size:12px}
+.avatar-change-hint{white-space:nowrap;padding:5px 9px;border-radius:20px;background:#263957;color:#dce7ff;font-size:10px;font-weight:900}
+.avatar-save-status{min-height:16px;margin:8px 0 0;font-size:12px;color:#a9bad8}
+.profile-avatar{object-fit:contain;padding:3px}
+#me{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.header-avatar{width:27px;height:27px;object-fit:contain;flex:none;vertical-align:middle;filter:drop-shadow(0 2px 3px #0007)}
+.profile-avatar{display:block}
+.feed-avatar-inline{width:20px;height:20px;object-fit:contain;vertical-align:middle;margin-right:4px;filter:drop-shadow(0 2px 3px #0008)}
+.live-avatar{width:22px;height:22px;object-fit:contain;vertical-align:middle;margin-right:5px;filter:drop-shadow(0 2px 3px #0008)}.avatar-fallback{display:inline-grid;place-items:center;min-width:22px;min-height:22px;vertical-align:middle;margin-right:5px;font-size:19px}
+.live-player-name{vertical-align:middle}
+@media(max-width:599px){
+ .avatar-grid{gap:6px}
+ .avatar-choice{border-radius:10px;padding:3px}
+ .profile-avatar-settings{padding:11px}
+ .profile-avatar-settings-head h3{font-size:15px}
+ .avatar-change-hint{font-size:9px;padding:4px 7px}
+ #avs{gap:6px}
+ #avs .avatar-choice{padding:3px}
+ .profile-avatar{width:64px;height:64px}
+ .header-avatar{width:24px;height:24px}
+}
+</style>
 </head>
 <body>
 <div id="bootSplash" role="status" aria-live="polite"><i></i><span>Входим в аккаунт…</span></div>
@@ -1351,7 +1387,13 @@ body:has(#profile:not([hidden])) #me{box-shadow:0 0 0 2px #ffd45a99}
    <div class="pf-actions"><button id="pfDeposit" class="pf-btn pf-dep" type="button">＋ Пополнить</button><button id="wdOpen" class="pf-btn pf-wd" type="button">⬆ Вывести</button></div>
    <p class="pf-note">Пополнение — кредит в банке или займ у друга. Вывод уходит чеком в Telegram-бот.</p>
   </div>
- </div><div class="profile-stats" id="profileStats"></div>
+ </div>
+ <div class="profile-avatar-settings">
+  <div class="profile-avatar-settings-head"><div><h3>Аватар профиля</h3><p class="mut">Выбирай персонажа — изменить его можно в любой момент</p></div><span class="avatar-change-hint">10 персонажей</span></div>
+  <div class="avatar-grid profile-avatar-grid" id="profileAvatarGrid"></div>
+  <p class="avatar-save-status" id="profileAvatarStatus" role="status" aria-live="polite"></p>
+ </div>
+ <div class="profile-stats" id="profileStats"></div>
  <div class="profile-code-panel">
   <div class="profile-code-card">
    <h3>🎟️ Активировать промокод</h3>
@@ -2639,28 +2681,51 @@ const TH={cases:()=>{if(!cbusy){rCases();if(pendingCaseItem||pendingCaseBatch.le
 $$('.tab').forEach(b=>b.addEventListener('click',()=>{if($('#caseArchiveModal')?.classList.contains('open'))closeCaseArchive();TH[b.dataset.t]&&TH[b.dataset.t]()}));
 /* ===== боты: «живой» сайт ===== */
 const BN=['PixelPilot','Северный_Ветер','K0smos','Лис_в_сети','Alt_F4','Громовержец','Mira_77','КиберКот','Неон_13','DriftKing','КапитанНоль','Vortex_404','ТихийШторм','Фантом','R00kie','СинийЭкран','Хром','Тень_Сервера','QuantumFox','NikaByte','Mr_Weekend','Картограф','ПрофессорХаос','Сова_на_связи','NightRider','Лунный_Пилот','ByteStorm','ZeroGravity','Вольт_7','ArcticWolf','Код_Красный','M4xima','ГородскойПризрак','NoScope','Комета_Х'];
-const BA=['🧑','👩','👴','🧔','👧','🤠','😎','🥷','🧙','🤖'];
+const AVATAR_OPTIONS=[
+ {id:'avatar-01-raccoon',name:'Енот',file:'avatar-01-raccoon.webp'},
+ {id:'avatar-02-fox',name:'Лиса',file:'avatar-02-fox.webp'},
+ {id:'avatar-03-cat',name:'Кот',file:'avatar-03-cat.webp'},
+ {id:'avatar-04-panda',name:'Панда',file:'avatar-04-panda.webp'},
+ {id:'avatar-05-wolf',name:'Волк',file:'avatar-05-wolf.webp'},
+ {id:'avatar-06-frog',name:'Лягушка',file:'avatar-06-frog.webp'},
+ {id:'avatar-07-penguin',name:'Пингвин',file:'avatar-07-penguin.webp'},
+ {id:'avatar-08-bear',name:'Медведь',file:'avatar-08-bear.webp'},
+ {id:'avatar-09-rabbit',name:'Кролик',file:'avatar-09-rabbit.webp'},
+ {id:'avatar-10-robot',name:'Робот',file:'avatar-10-robot.webp'}
+];
+const BA=AVATAR_OPTIONS.map(x=>x.id);
+const LEGACY_AVATARS=['🧑','👩','👴','🧔','👧','🤠','😎','🥷','🧙','🤖'];
+const LEGACY_AVATAR_MAP=Object.fromEntries(LEGACY_AVATARS.map((x,i)=>[x,BA[i]]));
+function avatarKey(value){const v=String(value||'');return BA.includes(v)?v:(LEGACY_AVATAR_MAP[v]||null)}
+function avatarId(value){return avatarKey(value)||BA[0]}
+function avatarSrc(value){const id=avatarId(value),item=AVATAR_OPTIONS.find(x=>x.id===id);return 'assets/avatars/'+(item?.file||AVATAR_OPTIONS[0].file)}
+function avatarMarkup(value,className=''){const id=avatarKey(value);if(!id)return `<span class="${className} avatar-fallback">${escHtml(String(value||'👤'))}</span>`;const item=AVATAR_OPTIONS.find(x=>x.id===id);return `<img class="${className}" src="${avatarSrc(id)}" alt="${escHtml(item?.name||'Аватар')}" loading="lazy" decoding="async">`}
+function renderAvatarGrid(container,selected,onPick){
+ const el=typeof container==='string'?$(container):container;if(!el)return;
+ el.innerHTML=AVATAR_OPTIONS.map(x=>`<button type="button" class="avatar-choice ${x.id===avatarId(selected)?'on':''}" data-avatar="${x.id}" aria-label="${x.name}" aria-pressed="${x.id===avatarId(selected)}" title="${x.name}"><img src="assets/avatars/${x.file}" alt="${x.name}" loading="lazy" decoding="async"></button>`).join('');
+ el.onclick=async e=>{const b=e.target.closest('[data-avatar]');if(!b)return;await onPick(b.dataset.avatar)};
+}
 let ON=1100+Math.floor(rnd()*900),RB=[],RE=0,DB=[],DE=0;
 const feedEl=$('#feedList');
 function feedLimit(){return Math.max(8,Math.min(26,Math.floor((window.innerHeight-50)/45)))}
 function trimFeed(){while(feedEl.children.length>feedLimit())feedEl.lastChild?.remove()}
 addEventListener('resize',trimFeed);
-function feed(t,p,candy=null,detail='Виртуальный игровой раунд'){const d=document.createElement('div');d.className='fe t'+tier(p);if(candy){d.innerHTML=`<img class='feed-img' loading='lazy' src='${candyArt(candy)}' alt=''><div class='feed-copy'><b>${escHtml(t)}</b><small>${escHtml(candy.n)} · 🍬 ${fmt(candy.p)}</small></div>`}else d.innerHTML=`<span class='feed-img' aria-hidden='true'>🎲</span><div class='feed-copy'><b>${escHtml(t)}</b><small>${escHtml(detail)}</small></div>`;feedEl.prepend(d);trimFeed()}
+function feed(t,p,candy=null,detail='Виртуальный игровой раунд',avatar=null){const d=document.createElement('div');d.className='fe t'+tier(p);const av=avatar?avatarMarkup(avatar,'feed-avatar-inline'):'';if(candy){d.innerHTML=`<img class='feed-img' loading='lazy' src='${candyArt(candy)}' alt=''><div class='feed-copy'><b>${av}${escHtml(t)}</b><small>${escHtml(candy.n)} · 🍬 ${fmt(candy.p)}</small></div>`}else d.innerHTML=`<span class='feed-img' aria-hidden='true'>🎲</span><div class='feed-copy'><b>${av}${escHtml(t)}</b><small>${escHtml(detail)}</small></div>`;feedEl.prepend(d);trimFeed()}
 let activityChannel=null,activitySeen=new Set();
 function renderActivityRow(row){
  if(!row||activitySeen.has(String(row.id)))return;
  activitySeen.add(String(row.id));
- const avatar=String(row.avatar||'🧑').slice(0,8),username=String(row.username||'Игрок').slice(0,16);
+ const avatar=String(row.avatar||BA[0]),username=String(row.username||'Игрок').slice(0,16);
  const amount=Math.max(0,Math.floor(Number(row.amount)||0));
  if(row.event_type==='case'){
   const candy={id:row.item_id||('activity-'+row.id),n:String(row.item_name||'Предмет'),p:amount,t:String(row.item_type||'')};
-  feed(`${avatar} ${username} открыл «${String(row.case_name||'Кейс')}»`,amount,candy);
+  feed(`${username} открыл «${String(row.case_name||'Кейс')}»`,amount,candy,'',avatar);
  }else if(row.event_type==='upgrade'){
   const candy={id:row.item_id||('activity-'+row.id),n:String(row.item_name||'Конфета'),p:amount,t:String(row.item_type||'')};
-  feed(`${avatar} ${username} успешно улучшил конфету`,amount,candy);
+  feed(`${username} успешно улучшил конфету`,amount,candy,'',avatar);
  }else{
   const title=String(row.title||'успешно сыграл');
-  feed(`${avatar} ${username} ${title}`,amount,null,String(row.detail||'Успешное действие')+(amount?' · 🍬 '+fmt(amount):''));
+  feed(`${username} ${title}`,amount,null,String(row.detail||'Успешное действие')+(amount?' · 🍬 '+fmt(amount):''),avatar);
  }
 }
 async function loadActivityHistory(){
@@ -2697,7 +2762,7 @@ function botEvt(){if(document.hidden)return;const n=pick(BN),a=pick(BA),x=rnd();
  feed(t,p);setTimeout(botEvt,2500+rnd()*3500)}
 function mkBot(L){let n,i=0;do{n=pick(BN)}while(L.some(b=>b.n==n)&&++i<20);return{n,a:pick(BA),b:Math.round(Math.pow(10,1.7+rnd()*2.1)/10)*10,st:0}}
 const tg=()=>Math.round((rnd()<.15?5+rnd()*25:1.1-Math.log(rnd())*1.1)*100)/100,dc=()=>pick(['b','b','b','b','b','b','g','g','g','g','g','y']);
-function rocketPlayerRows(){const name=ME?.n||'Вы',avatar=ME?.a||'👤',queued=Math.max(0,Number(AUTO_ROCKET.queuedBet)||0);if(queued)return[{a:avatar,n:'Вы · '+name,b:queued,st:0,me:true}];if(R.bet>0)return[{a:avatar,n:'Вы · '+name,b:R.bet,st:R.cashed?1:(R.on?0:2),t:R.m||1,w:R.cashed?Math.floor(R.bet*(R.m||1)):0,me:true}];return[]}function doublePlayerRows(){const name=ME?.n||'Вы',avatar=ME?.a||'👤';return Object.entries(D.b).filter(([,v])=>Number(v)>0).map(([c,v])=>({a:avatar,n:'Вы · '+name,b:Number(v),c,st:0,me:true}))}function live(el,L,dbl){const own=el.id==='rlive'?rocketPlayerRows():el.id==='dlive'?doublePlayerRows():[];const html=[...L,...own].sort((a,b)=>b.b-a.b).map(b=>`<div class='lr ${b.st==1?'w':b.st==2?'l':''}${b.me?' me':''}'><span>${b.a} ${b.n}</span><span>${dbl?{b:'🔵',g:'🟢',y:'🟡'}[b.c]+' ':''}🍬 ${fmt(b.b)}</span><span>${b.st==1?(dbl?'':'x'+(b.t||1).toFixed(2)+' ')+'+'+fmt((b.w||b.b)-b.b):b.st==2?'−'+fmt(b.b):'ставка'}</span></div>`).join('');if(el.dataset.lastMarkup!==html){el.innerHTML=html;el.dataset.lastMarkup=html}}
+function rocketPlayerRows(){const name=ME?.n||'Вы',avatar=ME?.a||'👤',queued=Math.max(0,Number(AUTO_ROCKET.queuedBet)||0);if(queued)return[{a:avatar,n:'Вы · '+name,b:queued,st:0,me:true}];if(R.bet>0)return[{a:avatar,n:'Вы · '+name,b:R.bet,st:R.cashed?1:(R.on?0:2),t:R.m||1,w:R.cashed?Math.floor(R.bet*(R.m||1)):0,me:true}];return[]}function doublePlayerRows(){const name=ME?.n||'Вы',avatar=ME?.a||'👤';return Object.entries(D.b).filter(([,v])=>Number(v)>0).map(([c,v])=>({a:avatar,n:'Вы · '+name,b:Number(v),c,st:0,me:true}))}function live(el,L,dbl){const own=el.id==='rlive'?rocketPlayerRows():el.id==='dlive'?doublePlayerRows():[];const html=[...L,...own].sort((a,b)=>b.b-a.b).map(b=>`<div class='lr ${b.st==1?'w':b.st==2?'l':''}${b.me?' me':''}'><span>${avatarMarkup(b.a,'live-avatar')}<span class='live-player-name'>${escHtml(b.n)}</span></span><span>${dbl?{b:'🔵',g:'🟢',y:'🟡'}[b.c]+' ':''}🍬 ${fmt(b.b)}</span><span>${b.st==1?(dbl?'':'x'+(b.t||1).toFixed(2)+' ')+'+'+fmt((b.w||b.b)-b.b):b.st==2?'−'+fmt(b.b):'ставка'}</span></div>`).join('');if(el.dataset.lastMarkup!==html){el.innerHTML=html;el.dataset.lastMarkup=html}}
 function botTick(m){let ch=0;for(const b of RB)if(!b.st&&m>=b.t){b.st=1;b.w=Math.floor(b.b*b.t);ch=1;if(b.w-b.b>=3000)feed(`${b.a} ${b.n} вывел ${fmt(b.w)} 🍬 на ${b.t.toFixed(2)}x`,b.w)}if(ch)live($('#rlive'),RB)}
 function botStart(){while(RB.length<6)RB.push(mkBot(RB));RB.forEach(b=>{b.t=tg();b.st=0});RE=0;live($('#rlive'),RB)}
 function botEnd(){RB.forEach(b=>{if(!b.st)b.st=2});RE=Date.now();live($('#rlive'),RB)}
@@ -2923,7 +2988,7 @@ async function completeCloudLogin(user){
  if(profileError)throw new Error('Не удалось загрузить профиль: '+profileError.message+' — проверь, что SQL-скрипт выполнен.');
  const {data:cloudSave,error:saveError}=await sb.from('player_saves').select('game_data').eq('user_id',user.id).maybeSingle();
  if(saveError)throw new Error('Не удалось загрузить облачное сохранение: '+saveError.message+' — проверь таблицу player_saves.');
- const n=profile.username, a=profile.avatar||'🧑';
+ const n=profile.username, a=avatarId(profile.avatar||user.user_metadata?.avatar||BA[0]);
  const local=readAccount(n);
  const initial=cloudSave?.game_data || local.account || {};
  authUser=user;
@@ -3087,10 +3152,30 @@ function eventTick(){if(!ME)return;const now=Date.now();if(authUser){const ev=AC
 function grTick(){if(!ME)return;if(!authUser)ensureTimedState();const now=Date.now(),ev=ACC.grandmaEvent||{nextAt:now+60000,endsAt:0},b=$('#gran');if(ev.endsAt&&now<ev.endsAt){const left=ev.endsAt-now;b.disabled=false;b.textContent=`👵 +10 000 · ${Math.floor(left/60000)}:${String(Math.floor(left/1000)%60).padStart(2,'0')}`}else{const left=Math.max(0,(ev.nextAt||now+60000)-now);b.disabled=true;b.textContent=`👵 через ${Math.floor(left/60000)}:${String(Math.floor(left/1000)%60).padStart(2,'0')}`}}
 async function claimGrandma(){if(!ME)return;if(authUser){try{const result=await cloudRpc('fantik_claim_grandma',{p_request_id:crypto.randomUUID()});bal=Number(result.balance);$('#bal').textContent=fmt(bal);$('#balRub').textContent=rubLabel(bal);recordAction('gift','Подарок бабушки',Number(result.reward)||10000);addXP(12);coin();await refreshEconomy();toast('Бабушка дала 10 000 🍬 и сказала: «не проиграй всё»')}catch(e){toast('Подарок пока недоступен: '+e.message)}return}ensureTimedState();const ev=ACC.grandmaEvent,now=Date.now();if(!ev.endsAt||now>=ev.endsAt){toast('Подарок бабушки пока недоступен — он появляется случайно и ненадолго');grTick();return}ACC.gran=now;setBal(10000);recordAction('gift','Подарок бабушки',10000);addXP(12);scheduleGrandma();coin();grTick();toast('Бабушка дала 10 000 🍬 и сказала: «не проиграй всё»');save()}
 async function claimTimedEvent(){if(!ME)return;if(authUser){try{const result=await cloudRpc('fantik_claim_timed_event',{p_request_id:crypto.randomUUID()});await refreshEconomy();if(result.type==='candy'){const c=CD.find(x=>x.id===result.item_id);if(c)ACC.collection=[...new Set([...(ACC.collection||[]),c.id])];recordAction('event','Подарок события: '+(result.item_name||'конфета'),Number(result.item_value)||0);addXP(25);toast('🎁 Событие: '+(result.item_name||'конфета')+' отправлена на склад')}else{recordAction('event',result.event_title||'Событие',Number(result.reward)||0);addXP(18);celebrate(Number(result.reward)||0,Number(result.reward)||0);toast('🎉 '+(result.event_title||'Событие')+': +'+fmt(Number(result.reward)||0)+' фантиков')}save()}catch(e){toast('Событие уже завершилось или награда недоступна: '+e.message)}return}const ev=ACC.timedEvent;if(!ev?.active||Date.now()>=ev.endsAt){eventTick();return}if(ev.type==='candy'){const c=pick(CD.filter(x=>x.p>=1200));giveItem(c);toast('🎁 Событие: '+c.n+' отправлена на склад');recordAction('event','Подарок события: '+c.n,c.p);addXP(25)}else{setBal(ev.reward);recordAction('event',ev.title,ev.reward);addXP(18);celebrate(ev.reward,ev.reward);toast('🎉 '+ev.title+': +'+fmt(ev.reward)+' фантиков')}ACC.timedEvent={active:false,nextAt:Date.now()+8*60000+Math.floor(rnd()*9*60000)};save();eventTick()}
-function login(n,a,user=null,initialAccount=null){if(ME)save();const loaded=readAccount(n);ME={n,a,id:user?.id||null,email:user?.email||null};ACC=normalizeAccount(initialAccount||loaded.account||{},n,a);saveRecovered=loaded.recovered;bal=ACC.balance;muted=!!ACC.settings.muted;applyFxMode();$('#mute').textContent=muted?'🔇':'🔊';uid=0;INV=ACC.inventory.map(v=>{const c=CD.find(x=>x.id===v.id);uid=Math.max(uid,v.uid||0);return c?{u:v.uid||++uid,c}:null}).filter(Boolean);uid=Math.max(uid,...INV.map(o=>o.u),0);SEL.clear();USEL.clear();$('#bal').textContent=fmt(bal);$('#balRub').textContent=rubLabel(bal);$('#me').textContent=a+' '+n;$('#login').hidden=true;if(window.endAuthRestore)endAuthRestore();$('#gran').disabled=false;if(!authUser)ensureTimedState();
+function renderHeaderAvatar(){if(!ME)return;$('#me').innerHTML=avatarMarkup(ME.a,'header-avatar')+`<span>${escHtml(ME.n)}</span>`}
+function login(n,a,user=null,initialAccount=null){a=avatarId(a);if(ME)save();const loaded=readAccount(n);ME={n,a,id:user?.id||null,email:user?.email||null};ACC=normalizeAccount(initialAccount||loaded.account||{},n,a);saveRecovered=loaded.recovered;bal=ACC.balance;muted=!!ACC.settings.muted;applyFxMode();$('#mute').textContent=muted?'🔇':'🔊';uid=0;INV=ACC.inventory.map(v=>{const c=CD.find(x=>x.id===v.id);uid=Math.max(uid,v.uid||0);return c?{u:v.uid||++uid,c}:null}).filter(Boolean);uid=Math.max(uid,...INV.map(o=>o.u),0);SEL.clear();USEL.clear();$('#bal').textContent=fmt(bal);$('#balRub').textContent=rubLabel(bal);renderHeaderAvatar();$('#login').hidden=true;if(window.endAuthRestore)endAuthRestore();$('#gran').disabled=false;if(!authUser)ensureTimedState();
  if(authUser){ACC.stagedDouble=null;ACC.pendingReward=null;ACC.pendingDouble=null;ACC.pendingRocket=null;D.b={b:0,g:0,y:0};D.current=null;}else{if(ACC.stagedDouble){const refund=Object.values(ACC.stagedDouble).reduce((a,b)=>a+Math.max(0,Number(b)||0),0);bal+=refund;ACC.stagedDouble=null;recordAction('double','Невращённые ставки возвращены после перезагрузки',refund)}if(ACC.pendingReward)awardPendingCase(ACC.pendingReward.id,true);if(ACC.pendingDouble)settlePendingDouble(ACC.pendingDouble);if(ACC.pendingRocket){const pr=ACC.pendingRocket;ACC.pendingRocket=null;if(pr.auto>0&&pr.auto<pr.crash){const payout=Math.floor(pr.bet*pr.auto);bal+=payout;$('#bal').textContent=fmt(bal);$('#balRub').textContent=rubLabel(bal);ACC.stats.rocketWins=(ACC.stats.rocketWins||0)+1;recordAction('rocket','Автовывод восстановлен после перезагрузки',payout)}else recordAction('rocket','Незавершённый раунд завершён при восстановлении',0);toast('Незавершённый раунд ракеты восстановлен по сохранённому результату');save()}}
  grTick();eventTick();rInv();rUp();renderAccountUpgrades();renderProfile();updateProgress();save();startAutoCasino();if(loaded.recovered)toast('Сохранение восстановлено из резервной копии');else if(loaded.exists&&!loaded.account)toast('⚠️ Старое сохранение повреждено, резервной копии нет. Создан новый профиль.');else toast('Добро пожаловать, '+n+'! 🍬')}
-let AV=ls.get('fc_av')||BA[0];$('#avs').innerHTML=BA.map(a=>`<button data-a='${a}' class='${a==AV?'on':''}'>${a}</button>`).join('');$$('#avs button').forEach(b=>b.onclick=()=>{AV=b.dataset.a;$$('#avs button').forEach(x=>x.classList.toggle('on',x==b))});$('#nick').value=ls.get('fc_last')||'';
+let AV=avatarId(ls.get('fc_av')||BA[0]);
+function renderRegistrationAvatars(){renderAvatarGrid('#avs',AV,id=>{AV=id;renderRegistrationAvatars()})}
+async function changeProfileAvatar(id){
+ id=avatarId(id);if(!ME||id===ME.a)return;
+ const status=$('#profileAvatarStatus');if(status)status.textContent='Сохраняю аватар…';
+ try{
+  if(authUser){
+   await cloudRpc('fantik_set_avatar',{p_avatar:id});
+   try{await sb.auth.updateUser({data:{avatar:id}})}catch(metaError){console.warn('Не удалось обновить metadata аватара:',metaError?.message)}
+  }
+  ME.a=id;ACC.profile={...(ACC.profile||{}),n:ME.n,a:id};AV=id;
+  save();renderHeaderAvatar();renderProfile();
+  if(status)status.textContent='Аватар успешно обновлён';
+  toast('Аватар профиля изменён!');
+ }catch(err){
+  if(status)status.textContent='Не удалось сохранить: '+err.message;
+  toast('Не удалось изменить аватар: '+err.message);
+ }
+}
+renderRegistrationAvatars();$('#nick').value=ls.get('fc_last')||'';
 $('#lgo').onclick=signInCloudAccount;$('#registerBtn').onclick=registerCloudAccount;$('#forgotPasswordBtn').onclick=requestPasswordRecovery;$('#saveRecoveryPassword').onclick=saveRecoveredPassword;
 function setAuthMode(mode){const reg=mode==='register';$('#authLoginForm').dataset.mode=reg?'register':'login';
  [['#authTabLogin',!reg],['#authTabRegister',reg]].forEach(([q,on])=>{$(q).classList.toggle('on',on);$(q).setAttribute('aria-selected',String(on))});
@@ -3158,7 +3243,8 @@ function renderProfileHistory(){
 }
 $('#historyFilters')?.addEventListener('click',e=>{const b=e.target.closest('[data-history-filter]');if(!b)return;PROFILE_HISTORY_FILTER=b.dataset.historyFilter;renderProfileHistory()});
 $('#profileHistoryList')?.addEventListener('click',e=>{const b=e.target.closest('[data-history-detail-toggle]');if(!b)return;const i=b.dataset.historyDetailToggle,detail=$(`#profileHistoryList [data-history-detail="${i}"]`);if(!detail)return;const opening=detail.hidden;detail.hidden=!opening;b.setAttribute('aria-expanded',String(opening));b.textContent=opening?'Свернуть⌃':'Подробнее⌄'});
-function renderProfile(){if(!ME||!ACC)return;const eq=ACC.equipped||{},frame=shopItem(eq.frame),bg=shopItem(eq.background),badge=shopItem(eq.badge),title=shopItem(eq.title),name=shopItem(eq.name),effect=shopItem(eq.effect),theme=shopItem(eq.theme);const profileEl=$('#profileCard');profileEl.style.setProperty('--pf-bg',bg?.preview||'linear-gradient(135deg,#38206d,#130c2d)');profileEl.style.setProperty('--pf-frame',frame?.frame||'#ffd400');profileEl.style.setProperty('--name-color',name?.color||'#fff');profileEl.style.boxShadow=effect?.shadow||'0 10px 30px #0005';profileEl.innerHTML=`<div class="profile-avatar">${ME.a||'🧑'}</div><div><h3>${ME.n}</h3>${title?`<div class="profile-title">${title.name}</div>`:''}${badge?`<span class="profile-badge">${badge.symbol} ${badge.name}</span>`:''}<div class="mut">Уровень ${levelInfo().level} · ${fmt(ACC.xp||0)} XP</div></div><img class="fan-profile" src="assets/mascot/fan-09-relaxed.webp" alt="Фан отдыхает в профиле" loading="lazy">`;
+function renderProfile(){if(!ME||!ACC)return;const eq=ACC.equipped||{},frame=shopItem(eq.frame),bg=shopItem(eq.background),badge=shopItem(eq.badge),title=shopItem(eq.title),name=shopItem(eq.name),effect=shopItem(eq.effect),theme=shopItem(eq.theme);const profileEl=$('#profileCard');profileEl.style.setProperty('--pf-bg',bg?.preview||'linear-gradient(135deg,#38206d,#130c2d)');profileEl.style.setProperty('--pf-frame',frame?.frame||'#ffd400');profileEl.style.setProperty('--name-color',name?.color||'#fff');profileEl.style.boxShadow=effect?.shadow||'0 10px 30px #0005';profileEl.innerHTML=`${avatarMarkup(ME.a,'profile-avatar')}<div><h3>${escHtml(ME.n)}</h3>${title?`<div class="profile-title">${escHtml(title.name)}</div>`:''}${badge?`<span class="profile-badge">${escHtml(badge.symbol)} ${escHtml(badge.name)}</span>`:''}<div class="mut">Уровень ${levelInfo().level} · ${fmt(ACC.xp||0)} XP</div></div><img class="fan-profile" src="assets/mascot/fan-09-relaxed.webp" alt="Фан отдыхает в профиле" loading="lazy">`;
+ renderAvatarGrid('#profileAvatarGrid',ME.a,changeProfileAvatar);
  const st=ACC.stats||emptyStats();$('#profileStats').innerHTML=[[fmt(bal)+' · '+rubLabel(bal),'Баланс фантиков / ₽'],[st.casesOpened||0,'Открыто кейсов'],[st.rocketWins||0,'Выводы в ракете'],[st.doubleWins||0,'Победы Double'],[st.upgradesWon||0,'Успешные апгрейды'],[ACC.ownedCosmetics.length,'Косметика']].map(([v,l])=>`<div class="stat-card"><b>${v}</b><small>${l}</small></div>`).join('');checkAchievements();$('#achievementList').innerHTML=ACHIEVEMENTS.map(a=>`<div class="achievement ${ACC.achievements[a.id]?'':'locked'}">${ACC.achievements[a.id]?'🏅':'🔒'} <b>${a.name}</b><br><small>${a.desc}</small></div>`).join('');$('#collectionInfo').innerHTML=`<b>${ACC.collection.length} / ${CD.length}</b> уникальных конфет собрано.<br>На складе: ${INV.length} предметов.<br>Экипировано косметических предметов: ${Object.keys(eq).length}.`;$('#collectionGrid').innerHTML=ACC.collection.length?CD.filter(c=>ACC.collection.includes(c.id)).map(c=>card(c,'СОБРАНА')).join(''):'<p class=\"mut\">Пока пусто — открой кейс и найди первую конфету.</p>';renderProfileHistory();updateProgress();$('#fxToggle').textContent=document.body.classList.contains('low-fx')?'✨ Эффекты: облегчённые':'✨ Эффекты: полные';$('#soundVolume').value=ACC.settings.volume??70;$('#soundToggle').textContent=muted?'🔇 Звуки: выключены':'🔊 Звуки: включены';if(theme){document.documentElement.style.setProperty('--ac',theme.accent);document.documentElement.style.setProperty('--bg',theme.bg);document.documentElement.style.setProperty('--card',theme.card)}else{document.documentElement.style.setProperty('--ac','#ffd400');document.documentElement.style.setProperty('--bg','#0b0524');document.documentElement.style.setProperty('--card','#1a0f3d')}document.body.classList.toggle('low-fx',!!ACC.settings.lowFx)}
 function upgradeLevel(id){return ACC.upgrades?.[id]||0}
 const ACCOUNT_UPGRADES=[{id:'luck',name:'Талант апгрейдера',desc:'+1 процентный пункт к шансу улучшения за уровень.',costs:[3000,9000,27000,80000,240000],effect:l=>`Текущий бонус: +${l}%`},{id:'caseSaver',name:'Оптовый коллекционер',desc:'Снижает стоимость открытия всех кейсов.',costs:[2500,8000,25000,75000,220000],effect:l=>`Скидка на кейсы: ${l*3}%`},{id:'resale',name:'Торговая хватка',desc:'Даёт бонус к продаже конфет со склада.',costs:[4000,12000,36000,110000,330000],effect:l=>`Надбавка к продаже: ${l*3}%`}];
