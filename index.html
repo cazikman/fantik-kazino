@@ -1302,6 +1302,201 @@ body:has(#profile:not([hidden])) #me{box-shadow:0 0 0 2px #ffd45a99}
 @media(max-width:420px){.avatar-modal{padding:15px;border-radius:18px}.avatar-modal-grid{gap:7px}.avatar-modal-grid .avatar-choice{padding:4px;border-radius:12px}.avatar-modal-head h2{font-size:18px}}
 </style>
 
+
+<style id="fantik-emerald-redesign">
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap');
+:root{
+ --bg:#10091f;--card:#1b1230;--tx:#f7f2ff;--mut:#b8acc8;
+ --ac:#13a66a;--gold:#efc65c;--emerald:#13a66a;
+ --emerald-deep:#0b7951;--panel:#1b1230;--panel2:#24183a;
+ --line:#ffffff18;--shadow:0 18px 48px #0007;
+ color-scheme:dark;
+}
+html{background:var(--bg)}
+body{
+ margin:0!important;padding:14px 18px 24px!important;min-height:100vh;
+ color:var(--tx)!important;
+ background:radial-gradient(ellipse at 75% -12%,#18583f55,transparent 38%),
+ radial-gradient(ellipse at 8% 0%,#4a2d6950,transparent 38%),
+ linear-gradient(155deg,#10091f 0%,#120d22 55%,#0c1719 100%)!important;
+ background-attachment:fixed!important;
+ font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+ letter-spacing:0!important;
+}
+header,nav,#eventbar,main,footer{max-width:none!important}
+header{
+ position:relative!important;z-index:25;display:flex!important;align-items:center!important;
+ flex-wrap:nowrap!important;gap:12px!important;
+ width:calc(100% - 266px)!important;margin:0 0 14px 252px!important;
+ padding:10px 14px!important;border:1px solid #d5b45b35!important;border-radius:17px!important;
+ background:linear-gradient(110deg,#1b1230ed,#18251fed)!important;
+ box-shadow:0 10px 28px #0004!important;backdrop-filter:blur(16px);
+}
+header>.logo{display:none!important}
+header .logo{flex:0 0 auto;max-width:180px}
+header .logo img{max-width:100%;height:auto;max-height:48px;object-fit:contain}
+header .onl{width:auto!important;flex:1 1 auto;order:0!important;padding:0!important;color:#b9adca!important}
+header .bal{
+ flex:0 0 auto!important;padding:7px 12px!important;border:1px solid #efc65c55!important;
+ border-radius:13px!important;background:linear-gradient(145deg,#2c2140,#211a30)!important;
+ color:#f8e6ad!important;box-shadow:inset 0 1px #fff1!important;
+}
+header .bal>span{font-weight:900;color:var(--gold)!important}
+header .bal small{display:block;color:#b9adca!important;font-size:10px}
+.header-actions{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.header-actions button,#gran,#depOpen,#me{
+ border-radius:11px!important;border:1px solid #ffffff20!important;
+ background:#2a203b!important;color:#eee7f6!important;font-weight:800!important;
+}
+#depOpen{background:linear-gradient(135deg,#19b879,#08764d)!important;border-color:#5ce0a7!important;color:#fff!important}
+#me{border-color:#efc65c77!important}
+#eventbar{
+ width:calc(100% - 266px)!important;margin:0 0 12px 252px!important;
+ border:1px solid #efc65c44!important;border-radius:15px!important;
+ background:linear-gradient(110deg,#2c2140,#172d27)!important;color:#f8f2e7!important;
+}
+nav{
+ position:fixed!important;z-index:40;left:14px!important;top:14px!important;bottom:204px!important;
+ width:222px!important;max-width:none!important;height:auto!important;margin:0!important;
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ flex-wrap:nowrap!important;gap:6px!important;overflow-y:auto!important;overflow-x:hidden!important;
+ padding:82px 11px 14px!important;border:1px solid #efc65c3b!important;border-radius:20px!important;
+ background:linear-gradient(180deg,#1b1230f5,#151126f5)!important;
+ box-shadow:0 16px 40px #0006!important;backdrop-filter:blur(18px);
+}
+nav:before{
+ content:"ФАНТИК-КАЗИНО";position:absolute;left:16px;right:12px;top:18px;height:48px;
+ display:flex;align-items:center;padding-left:52px;box-sizing:border-box;
+ color:#f3d37e;font:800 12px/1 Manrope,sans-serif;letter-spacing:.08em;
+ background:url("https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/logo.webp") left center/44px 44px no-repeat;
+}
+nav:after{
+ content:"ИГРОВОЙ КЛУБ";position:absolute;left:68px;top:47px;color:#a99bbd;
+ font:700 8px/1 Manrope,sans-serif;letter-spacing:.17em;pointer-events:none;
+}
+nav .tab{
+ width:100%!important;flex:0 0 auto!important;display:flex!important;align-items:center!important;
+ justify-content:flex-start!important;padding:12px 13px!important;border:1px solid transparent!important;
+ border-radius:12px!important;background:transparent!important;color:#c9bfd7!important;
+ font:700 12px/1.3 Manrope,sans-serif!important;text-align:left!important;
+ box-shadow:none!important;transition:background .18s,border-color .18s,color .18s,transform .18s!important;
+}
+nav .tab:hover{transform:translateX(2px)!important;background:#ffffff0b!important;border-color:#ffffff12!important;color:#fff!important}
+nav .tab.on{
+ background:linear-gradient(100deg,#145b46,#174632)!important;color:#effff7!important;
+ border-color:#3ec48c66!important;box-shadow:inset 3px 0 var(--gold),0 5px 16px #0002!important;
+}
+nav #mute{margin-top:auto!important;min-height:38px;border:1px solid #ffffff18!important;border-radius:11px!important;background:#ffffff0a!important;color:#d9cce8!important}
+nav .tab[data-t="profile"]{display:none!important}
+#feed{
+ left:14px!important;right:auto!important;top:auto!important;bottom:14px!important;
+ width:222px!important;height:176px!important;max-height:176px!important;
+ padding:10px!important;border:1px solid #ffffff17!important;border-radius:16px!important;
+ background:linear-gradient(180deg,#211832,#171126)!important;box-shadow:0 12px 32px #0005!important;
+}
+#feed .feed-head{color:var(--gold)!important;font-size:10px!important;letter-spacing:.12em}
+main{
+ width:calc(100% - 266px)!important;max-width:none!important;
+ margin:0 0 0 252px!important;padding:0 0 34px!important;min-width:0!important;
+}
+main>section{animation:sectionIn .22s ease-out}
+h1,h2,h3,h4{font-family:Manrope,system-ui,sans-serif}
+main>section>h2,main>section .section-title{font-family:Unbounded,Manrope,sans-serif}
+button{font-family:Manrope,system-ui,sans-serif}
+input,select,textarea{font-family:Manrope,system-ui,sans-serif}
+.lobby-hero{
+ position:relative;isolation:isolate;min-height:285px;display:flex;align-items:center;overflow:hidden;
+ padding:30px 34px;border:1px solid #d9b45c66;border-radius:22px;
+ background:radial-gradient(ellipse at 80% 50%,#176a4d77,transparent 38%),
+ radial-gradient(ellipse at 12% 0%,#62417a55,transparent 48%),
+ linear-gradient(115deg,#291b3f 0%,#19152c 58%,#102d27 100%);
+ box-shadow:var(--shadow);
+}
+.lobby-hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 35%,#fff1 58%,transparent 78%)}
+.lobby-hero-copy{position:relative;z-index:3;max-width:58%}
+.lobby-kicker{color:var(--gold);font-size:10px;font-weight:900;letter-spacing:.2em}
+.lobby-hero h1{margin:12px 0 10px;font:700 clamp(25px,3vw,40px)/1.12 Unbounded,Manrope,sans-serif;letter-spacing:-.045em}
+.lobby-hero p{max-width:450px;margin:0 0 20px;color:#d0c5d9;font-size:13px;line-height:1.7}
+.lobby-actions{display:flex;gap:9px;flex-wrap:wrap}
+.lobby-actions button{padding:12px 17px;border-radius:11px;font-size:12px;font-weight:900}
+.lobby-primary{border:1px solid #54d6a0;background:linear-gradient(135deg,#1db879,#08734b);color:white;box-shadow:0 8px 24px #0e9c6940}
+.lobby-secondary{border:1px solid #ffffff2b;background:#ffffff0b;color:#f5eef9}
+.lobby-fan{position:absolute;z-index:2;right:4%;bottom:-12px;width:43%;height:112%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 14px 22px #0008);animation:lobbyFloat 5s ease-in-out infinite}
+@keyframes lobbyFloat{50%{transform:translateY(-6px)}}
+.lobby-glow{position:absolute;right:5%;top:12%;width:35%;height:70%;border-radius:50%;background:#20bd7c24;filter:blur(45px);z-index:1;pointer-events:none}
+.lobby-section-head{display:flex;align-items:end;justify-content:space-between;margin:26px 2px 12px}
+.lobby-section-head h2{margin:0;font:700 17px/1.3 Unbounded,Manrope,sans-serif}
+.lobby-section-head p{margin:4px 0 0;color:var(--mut);font-size:11px}
+.lobby-games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lobby-game{display:flex;align-items:center;gap:11px;min-width:0;padding:14px;border:1px solid #ffffff17;border-radius:15px;background:linear-gradient(145deg,#251a38,#1a1428);color:var(--tx);text-align:left;transition:.18s}
+.lobby-game:hover,.lobby-shortcuts button:hover{transform:translateY(-2px);border-color:#efc65c66}
+.lobby-game-icon{width:46px;height:46px;display:grid;place-items:center;flex:none;border-radius:13px;background:linear-gradient(145deg,#244b3b,#193329);font-size:23px}
+.lobby-game b,.lobby-shortcuts b{display:block;font-size:12px}
+.lobby-game small,.lobby-shortcuts small{display:block;margin-top:3px;color:var(--mut);font-size:10px;line-height:1.4}
+.lobby-game i{margin-left:auto;color:var(--gold);font-size:18px;font-style:normal}
+.lobby-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.lobby-shortcuts button{min-width:0;padding:14px;border:1px solid #ffffff17;border-radius:15px;background:#1b142b;color:var(--tx);text-align:left;transition:.18s}
+.lobby-shortcuts button>span{display:block;margin-bottom:9px;font-size:22px}
+.lobby-event{display:flex;align-items:center;gap:14px;margin-top:15px;padding:13px 17px;border:1px solid #efc65c3a;border-radius:16px;background:linear-gradient(110deg,#30223f,#1a2c27)}
+.lobby-event img{width:68px;height:70px;object-fit:contain;flex:none}
+.lobby-event b{font-size:12px;color:var(--gold)}
+.lobby-event p{margin:4px 0 0;color:#c8bfd1;font-size:11px}
+.lobby-event button{margin-left:auto;flex:none;padding:9px 12px;border:1px solid #efc65c55;border-radius:10px;background:#ffffff08;color:#f7e7b6;font-size:11px;font-weight:800}
+#home[hidden]{display:none!important}
+@media(max-width:900px){
+ body{padding:10px 12px 88px!important}
+ header{width:100%!important;margin:0 0 10px!important;flex-wrap:wrap!important}
+ #eventbar{width:100%!important;margin:0 0 10px!important}
+ nav{left:10px!important;right:10px!important;top:auto!important;bottom:10px!important;width:auto!important;height:64px!important;
+  padding:6px 8px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-around!important;
+  overflow-x:auto!important;overflow-y:hidden!important;border-radius:16px!important}
+ nav:before,nav:after{display:none!important}
+ nav .tab{width:auto!important;min-width:max-content!important;padding:10px 11px!important;font-size:11px!important}
+ nav #mute{margin:0!important;min-width:40px!important}
+ #feed{display:none!important}
+ main{width:100%!important;margin:0!important;padding-bottom:15px!important}
+ .lobby-hero{min-height:245px;padding:24px 22px}
+ .lobby-hero-copy{max-width:62%}
+ .lobby-hero h1{font-size:clamp(22px,4vw,32px)}
+ .lobby-fan{right:-1%;width:47%;height:104%}
+ .lobby-games{grid-template-columns:1fr}
+ .lobby-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:599px){
+ body{padding:8px 9px 84px!important}
+ header{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"brand balance" "status status" "actions actions"!important;gap:7px 8px!important;padding:9px!important}
+ header>.logo{display:block!important;grid-area:brand!important;max-width:145px}
+ header>.onl{grid-area:status!important}
+ header>.bal{grid-area:balance!important;justify-self:end}
+ header .header-actions{grid-area:actions!important;justify-content:flex-end}
+ header .header-actions button{font-size:10px!important;padding:8px 9px!important}
+ header .bal img{width:30px!important;height:30px!important}
+ .lobby-hero{min-height:255px;padding:20px 16px;align-items:start}
+ .lobby-hero-copy{max-width:66%;padding-top:12px}
+ .lobby-hero h1{font-size:23px;line-height:1.2}
+ .lobby-hero p{font-size:11px;line-height:1.5;max-width:260px}
+ .lobby-fan{width:54%;height:88%;right:-5%;bottom:0}
+ .lobby-actions{gap:7px}
+ .lobby-actions button{padding:10px 11px;font-size:10px}
+ .lobby-section-head{margin-top:22px}
+ .lobby-games{gap:8px}
+ .lobby-game{padding:11px}
+ .lobby-shortcuts{gap:8px}
+ .lobby-shortcuts button{padding:11px}
+ .lobby-event{padding:10px;gap:8px}
+ .lobby-event img{width:52px;height:56px}
+ .lobby-event p{font-size:10px}
+ .lobby-event button{font-size:10px;padding:8px}
+}
+@media(max-width:380px){
+ .lobby-hero{min-height:240px}
+ .lobby-hero h1{font-size:20px}
+ .lobby-fan{width:56%;right:-8%}
+ .lobby-event button{display:none}
+}
+@media(prefers-reduced-motion:reduce){.lobby-fan{animation:none}}
+</style>
+
 </head>
 <body>
 <div id="bootSplash" role="status" aria-live="polite"><i></i><span>Входим в аккаунт…</span></div>
@@ -1311,10 +1506,43 @@ body:has(#profile:not([hidden])) #me{box-shadow:0 0 0 2px #ffd45a99}
 <div class="bal"><img src="assets/mascot/fan-06-coins.webp" alt="Фан с монетами" loading="lazy" style="width:42px;height:42px;object-fit:contain;vertical-align:middle;margin-right:3px">🍬 <span id="bal">5 000</span><small id="balRub">≈ 500,00 ₽</small></div>
 <div class="header-actions"><button id="gran">👵 подарок +10 000</button><button id="depOpen" type="button">💳 Пополнить</button><button id="me" type="button" title="Открыть профиль"></button></div></header>
 <div id="eventbar" hidden><div><b id="eventTitle">🎉 Событие</b><small id="eventDesc"></small></div><img src="assets/mascot/fan-12-wizard.webp" alt="Фан-волшебник" loading="lazy" style="width:62px;height:66px;object-fit:contain;flex:none"><div class="event-clock"><span id="eventTimer"></span><button id="eventClaim" disabled>Забрать</button></div></div>
-<nav><button class="tab on" data-t="rocket">🚀 Ракета</button><button class="tab" data-t="double">🎲 Дабл</button><button class="tab" data-t="cases">📦 Кейсы</button><button class="tab" data-t="up">⬆️ Развитие</button><button class="tab" data-t="inv">🎒 Склад</button><button class="tab" data-t="shop">🛍️ Магазин</button><button class="tab" data-t="profile">👤 Профиль</button><button class="tab" id="adminTab" data-t="admin" title="Доступно только подтверждённому администратору Supabase" hidden>👑 Админ-панель</button><button class="tab" data-t="about">ℹ️ О проекте</button><button id="mute">🔊</button></nav>
+<nav><button class="tab on" data-t="home">⌂ Главная</button><button class="tab" data-t="rocket">🚀 Ракета</button><button class="tab" data-t="double">🎲 Дабл</button><button class="tab" data-t="cases">📦 Кейсы</button><button class="tab" data-t="up">⬆️ Развитие</button><button class="tab" data-t="inv">🎒 Склад</button><button class="tab" data-t="shop">🛍️ Магазин</button><button class="tab" id="adminTab" data-t="admin" title="Доступно только подтверждённому администратору Supabase" hidden>👑 Админ-панель</button><button class="tab" data-t="about">ℹ️ О проекте</button><button id="mute">🔊</button></nav>
 <aside id="feed" aria-label="Лента активности игроков"><div class="feed-head"><b>ОТКРЫТИЯ ИГРОКОВ</b></div><div id="feedList"></div></aside>
 <main>
-<section id="rocket">
+<section id="home">
+ <div class="lobby-hero">
+  <div class="lobby-hero-copy">
+   <span class="lobby-kicker">ТВОЙ ИГРОВОЙ КЛУБ</span>
+   <h1>Добро пожаловать<br>в ФАНТИК-КАЗИНО!</h1>
+   <p>Фан уже приготовил для тебя кое-что интересное. Выбирай настроение и отправляйся за приключениями.</p>
+   <div class="lobby-actions">
+    <button class="lobby-primary" type="button" data-open-tab="cases">Открыть кейсы <span>→</span></button>
+    <button class="lobby-secondary" type="button" data-open-tab="rocket">Перейти к играм</button>
+   </div>
+  </div>
+  <img class="lobby-fan" src="assets/mascot/fan-03-thumbs-up.webp" alt="Фан приветствует игрока" fetchpriority="high">
+  <span class="lobby-glow"></span>
+ </div>
+ <div class="lobby-section-head"><div><h2>Играй по-своему</h2><p>Выбери режим и испытай удачу</p></div></div>
+ <div class="lobby-games">
+  <button class="lobby-game" type="button" data-open-tab="rocket"><span class="lobby-game-icon">🚀</span><span><b>Ракета</b><small>Поймай момент и забери выигрыш</small></span><i>→</i></button>
+  <button class="lobby-game" type="button" data-open-tab="double"><span class="lobby-game-icon">🎲</span><span><b>Дабл</b><small>Испытай удачу в раунде</small></span><i>→</i></button>
+  <button class="lobby-game" type="button" data-open-tab="up"><span class="lobby-game-icon">⬆️</span><span><b>Развитие</b><small>Улучши свой предмет</small></span><i>→</i></button>
+ </div>
+ <div class="lobby-section-head"><div><h2>Твои возможности</h2><p>Всё необходимое для игры — рядом</p></div></div>
+ <div class="lobby-shortcuts">
+  <button type="button" data-open-tab="cases"><span>📦</span><b>Кейсы</b><small>Открывай и собирай награды</small></button>
+  <button type="button" data-open-tab="inv"><span>🎒</span><b>Склад</b><small>Управляй своими предметами</small></button>
+  <button type="button" data-open-tab="shop"><span>🛍️</span><b>Магазин</b><small>Выбирай оформление и бонусы</small></button>
+  <button type="button" data-open-tab="about"><span>✦</span><b>Коллекции и клуб</b><small>Узнай больше о проекте</small></button>
+ </div>
+ <div class="lobby-event">
+  <img src="assets/mascot/fan-12-wizard.webp" alt="Фан-волшебник" loading="lazy">
+  <div><b>Фан приготовил кое-что особенное</b><p>Заглядывай в коллекции, следи за событиями и забирай доступные награды.</p></div>
+  <button type="button" id="lobbyEventMore">Подробнее →</button>
+ </div>
+</section>
+<section id="rocket" hidden>
  <div class="stage" id="stage"><canvas id="rc"></canvas><div id="mult">1.00x</div><div id="rmsg">Поставь фантики и взлетай!</div></div>
  <div class="hist" id="rhist"></div><div class="mut" id="rphase">Ожидание запуска…</div>
  <div class="ctl">
@@ -1846,6 +2074,8 @@ addEventListener('keydown',e=>{if(e.key=='Escape'&&mon)closeMega()});
 function getBet(sec){const v=Math.floor(+$(sec+" .bet").value);if(!(v>=1)){toast("Введи ставку");return 0}if(v>bal){toast("Не хватает фантиков — сходи к бабушке 👵");return 0}return v}
 $$(".q button").forEach(b=>b.onclick=()=>{const i=b.closest("section").querySelector(".bet"),m=b.dataset.m;i.value=m=="max"?Math.max(1,Math.floor(bal)):Math.max(1,Math.floor(i.value*m))});
 $$(".tab").forEach(b=>b.onclick=()=>{if(b.dataset.t!=="double")stopDoubleAudio();$$(".tab").forEach(x=>x.classList.toggle("on",x==b));$$("main section").forEach(s=>s.hidden=s.id!=b.dataset.t);if(b.dataset.t=="double")setPos(DS.i,DS.j,false);else if(b.dataset.t=="rocket")rdraw()});
+$$("[data-open-tab]").forEach(b=>b.addEventListener("click",()=>{$(`[data-t="${b.dataset.openTab}"]`)?.click()}));
+
 // Keep the navigation highlight in sync even when a section is opened by an in-page shortcut.
 function syncActiveNavigation(){
  const visibleSection=$$("main section").find(section=>!section.hidden);
@@ -3225,7 +3455,7 @@ $$('[data-auth-mode]').forEach(b=>b.onclick=()=>setAuthMode(b.dataset.authMode))
 ['authEmail','authPassword'].forEach(id=>$('#'+id).addEventListener('keydown',e=>{if(e.key==='Enter')signInCloudAccount()}));
 const logoutAccount=async()=>{const rocketStake=(R.on&&R.bet>0&&!R.cashed)||R.cashPending,doubleStake=D.busy&&Object.values(D.b).some(v=>Number(v)>0);if(rocketStake||doubleStake){toast('Дождись конца раунда — у тебя есть активная ставка');return}if(cbusy||ubusy){toast('Дождись завершения открытия кейса или апгрейда');return}if(!authUser||!sb)return;if(!confirm('Выйти из аккаунта? Незавершённый прогресс будет сохранён.'))return;save();const {error}=await sb.auth.signOut();if(error)toast('Не удалось выйти: '+error.message)};
 $('#logoutBtn').onclick=logoutAccount;
-$('#me').onclick=()=>{const t=document.querySelector('nav .tab[data-t="profile"]');if(t)t.click();scrollTo({top:0,behavior:'smooth'})};
+$('#me').onclick=()=>openProfilePage();
 (function(){const PB=$('#pfBal'),PR=$('#pfBalRub'),B=$('#bal'),R=$('#balRub'),sync=()=>{PB.textContent=B.textContent+' 🍬';PR.textContent=R.textContent};
  new MutationObserver(sync).observe(document.querySelector('.bal'),{childList:true,characterData:true,subtree:true});sync();
  $('#pfDeposit').onclick=()=>$('#depOpen').click()})();
@@ -4375,5 +4605,41 @@ html.ui-a-icon-inventory nav .tab[data-t="inv"] .ui-nav-icon{
   <p class="avatar-save-status" id="profileAvatarStatus" role="status" aria-live="polite"></p>
  </div>
 </div>
+
+
+<script>
+/* Исправленная навигация профиля и карточки события на главной. */
+function openProfilePage(targetCollections=false){
+  const profile=document.getElementById('profile');
+  if(!profile)return;
+  document.querySelectorAll('main section').forEach(section=>{section.hidden=section!==profile;});
+  document.querySelectorAll('nav .tab[data-t]').forEach(tab=>tab.classList.remove('on'));
+  if(typeof renderProfile==='function')renderProfile();
+  if(targetCollections){
+    const target=profile.querySelector('.profile-lower')||profile.querySelector('#collectionInfo')||profile;
+    requestAnimationFrame(()=>target.scrollIntoView({behavior:'smooth',block:'start'}));
+  }else{
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+}
+(function(){
+  const profileButton=document.getElementById('me');
+  if(profileButton){
+    profileButton.addEventListener('click',function(event){
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      openProfilePage(false);
+    },true);
+  }
+  const eventButton=document.getElementById('lobbyEventMore');
+  if(eventButton){
+    eventButton.addEventListener('click',function(event){
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      openProfilePage(true);
+    },true);
+  }
+})();
+</script>
 
 </body></html>
