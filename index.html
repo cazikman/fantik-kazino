@@ -1931,6 +1931,18 @@ input,select,textarea{font-family:Manrope,system-ui,sans-serif}
    </div>
   </div>
 
+  <div class="wd-field" id="wdLinkPanel" style="padding:13px;border:1px solid #26c99555;border-radius:15px;background:linear-gradient(145deg,#183d3b55,#17243b88);gap:9px">
+   <b style="color:#7df2c9">🔗 Привязка ЖИР-Банка</b>
+   <p id="wdLinkStatus" class="wd-hint" style="margin:0" role="status" aria-live="polite">Проверяем привязку банковского счёта…</p>
+   <button id="wdLinkCreate" type="button" style="width:100%">СОЗДАТЬ КОД ПРИВЯЗКИ</button>
+   <div id="wdLinkCodeWrap" hidden style="display:grid;gap:8px">
+    <input id="wdLinkCode" class="wd-input" readonly aria-label="Одноразовый код привязки" style="letter-spacing:2px;text-align:center">
+    <button id="wdLinkCopy" type="button">КОПИРОВАТЬ КОД</button>
+    <small class="wd-hint">Открой Telegram-бота ЖИР-Банка и отправь ему команду <b>/link КОД</b>. Код действует 10 минут и используется один раз.</small>
+   </div>
+   <button id="wdLinkCheck" type="button" style="width:100%;background:#20294a;border:1px solid #53618c;color:#dce5ff">ПРОВЕРИТЬ ПРИВЯЗКУ</button>
+  </div>
+
   <div class="wd-field">
    <label class="wd-label" for="wdAcc">НОМЕР СЧЁТА ЖИР</label>
    <input id="wdAcc" class="wd-input" inputmode="numeric" maxlength="19" placeholder="7701 3948 5210 8491" autocomplete="off">
@@ -2134,20 +2146,38 @@ $("#gran").onclick=()=>claimGrandma();
 
 (function(){
  const W=$('#withdraw'),A=$('#wdAcc'),M=$('#wdAmt'),G=$('#wdGo'),MSG=$('#wdMsg'),C=$('#wdCalc');let key='',rid='';
- const ERR={ACCOUNT_NOT_FOUND:'Такого счёта нет. Проверь номер в боте ЖИР-Банка.',BAD_AMOUNT:'Сумма — от 1 000 до 50 000 🍬.',TOO_FAST:'Слишком часто. Подожди 15 секунд.',DAILY_LIMIT:'Суточный лимит вывода (100 000 🍬) исчерпан.',ACCOUNT_BUSY:'Этот счёт принимает слишком много переводов. Попробуй позже.',AUTH_REQUIRED:'Нужно войти в облачный аккаунт.'};
+ const LS=$('#wdLinkStatus'),LC=$('#wdLinkCreate'),LW=$('#wdLinkCodeWrap'),LI=$('#wdLinkCode');
+ const ERR={ACCOUNT_NOT_LINKED:'Сначала привяжи свой счёт ЖИР-Банка к аккаунту сайта выше.',ACCOUNT_NOT_FOUND:'Такого счёта нет. Проверь номер в боте ЖИР-Банка.',BAD_AMOUNT:'Сумма — от 1 000 до 50 000 🍬.',TOO_FAST:'Слишком часто. Подожди 15 секунд.',DAILY_LIMIT:'Суточный лимит вывода (100 000 🍬) исчерпан.',ACCOUNT_BUSY:'Этот счёт принимает слишком много переводов. Попробуй позже.',AUTH_REQUIRED:'Нужно войти в облачный аккаунт.',BANK_ALREADY_LINKED:'К этому аккаунту уже привязан банковский счёт.'};
  const amt=()=>parseInt(M.value.replace(/\D/g,''),10)||0;
  const calc=()=>{const a=amt();if(a<1000||a>50000){C.textContent='';return}const f=Math.ceil(a*.05);C.textContent='Спишется '+fmt(a+f)+' 🍬 (комиссия 5%: '+fmt(f)+'). В чеке: '+rub(a)+' ₽';};
- const open=()=>{if(!ME)return;W.hidden=false;$('#wdBalance').textContent=fmt(bal)+' 🍬';MSG.textContent=authUser?'':'Вывод доступен только в облачном аккаунте.';A.focus()};
+ const linkStatus=async()=>{
+  LC.disabled=true;LC.hidden=false;LW.hidden=true;LI.value='';
+  if(!authUser){LS.textContent='Войди в облачный аккаунт сайта, чтобы привязать банковский счёт.';LC.hidden=true;A.value='';A.readOnly=true;return false}
+  LS.textContent='Проверяем привязку…';
+  try{
+   const r=await cloudRpc('fantik_bank_link_status',{});
+   if(r&&r.linked){LS.textContent='✅ Счёт привязан: '+r.account_no+' · '+(r.holder_name||'');A.value=String(r.account_no||'').replace(/(\d{4})(?=\d)/g,'$1 ');A.readOnly=true;LC.hidden=true;return true;}
+   LS.textContent='Счёт ещё не привязан. Создай код и отправь его Telegram-боту.';A.value='';A.readOnly=true;LC.disabled=false;return false;
+  }catch(e){LS.textContent='Не удалось проверить привязку: '+String(e.message||e);A.value='';A.readOnly=true;LC.disabled=false;return false;}
+ };
+ const open=()=>{if(!ME)return;W.hidden=false;$('#wdBalance').textContent=fmt(bal)+' 🍬';MSG.textContent=authUser?'':'Вывод доступен только в облачном аккаунте.';linkStatus();};
  const close=()=>{W.hidden=true};
+ LC.onclick=async()=>{
+  LC.disabled=true;LS.textContent='Создаём одноразовый код…';
+  try{const r=await cloudRpc('fantik_bank_link_create',{});LI.value=r.code;LW.hidden=false;LS.textContent='Код готов. Действует 10 минут. Отправь его боту командой /link КОД.';LC.hidden=true;}
+  catch(e){LS.textContent=String(e.message||e);LC.disabled=false;}
+ };
+ $('#wdLinkCopy').onclick=async()=>{const value=LI.value;try{await navigator.clipboard.writeText(value);$('#wdLinkCopy').textContent='СКОПИРОВАНО ✓'}catch{LI.focus();LI.select();$('#wdLinkCopy').textContent='ВЫДЕЛИ И СКОПИРУЙ КОД'}};
+ $('#wdLinkCheck').onclick=linkStatus;
  $('#wdOpen').onclick=open;$('#wdClose').onclick=close;W.addEventListener('click',e=>{if(e.target===W)close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!W.hidden)close()});
- A.addEventListener('input',()=>{A.value=A.value.replace(/\D/g,'').slice(0,16).replace(/(\d{4})(?=\d)/g,'$1 ')});
+ A.addEventListener('input',()=>{if(A.readOnly)return;A.value=A.value.replace(/\D/g,'').slice(0,16).replace(/(\d{4})(?=\d)/g,'$1 ')});
  M.addEventListener('input',calc);
  $('#wdQuick').addEventListener('click',e=>{const v=e.target.dataset?.v;if(v){M.value=v;calc()}});
  G.onclick=async()=>{
   if(!authUser){MSG.textContent='Вывод доступен только в облачном аккаунте.';return}
   const acc=A.value.replace(/\D/g,''),a=amt();
-  if(acc.length!==16){MSG.textContent='Номер счёта — 16 цифр из бота ЖИР-Банка.';return}
+  if(acc.length!==16){MSG.textContent='Сначала привяжи счёт ЖИР-Банка к аккаунту сайта.';return}
   if(a<1000||a>50000){MSG.textContent=ERR.BAD_AMOUNT;return}
   const k=acc+'|'+a;if(k!==key){key=k;rid=crypto.randomUUID()}
   G.disabled=true;MSG.textContent='Отправляем…';
