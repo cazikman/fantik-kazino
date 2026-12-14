@@ -1497,6 +1497,31 @@ input,select,textarea{font-family:Manrope,system-ui,sans-serif}
 @media(prefers-reduced-motion:reduce){.lobby-fan{animation:none}}
 </style>
 
+
+<style id="fantik-ui-polish-20261214">
+/* Bank linking is a compact onboarding step and disappears after a successful link. */
+#withdraw .wd-link-panel{display:grid;gap:8px;margin:0 0 12px;padding:10px 12px;border:1px solid #26c99555;border-radius:13px;background:linear-gradient(145deg,#183d3b44,#17243b66)}
+#withdraw .wd-link-panel[hidden],#withdraw #wdLinkCodeWrap[hidden]{display:none!important}
+#withdraw .wd-link-panel>b{font-size:12px;line-height:1.2;color:#7df2c9}
+#withdraw .wd-link-panel .wd-hint{margin:0;font-size:10px;line-height:1.4}
+#withdraw .wd-link-panel button{min-height:36px;padding:8px 10px;border-radius:9px;font-size:10px;letter-spacing:.035em}
+#withdraw .wd-link-code-wrap{display:grid;gap:7px}
+#withdraw .wd-link-code-wrap .wd-input{padding:9px 10px;font-size:14px}
+.profile-avatar-wrap{width:76px;height:76px}
+.profile-avatar-settings-btn{right:-3px;bottom:-3px;width:27px;height:27px;border:2px solid #17132f;border-radius:50%;background:linear-gradient(145deg,#ffe49a,#e7a936);color:#281b08;font-size:19px;font-weight:900;line-height:1;box-shadow:0 3px 10px #0007;transform:none!important}
+.profile-avatar-settings-btn:hover{transform:scale(1.08)!important;border-color:#fff1b8;background:linear-gradient(145deg,#fff0b8,#f0bd52)}
+.profile-avatar-settings-btn:active{transform:scale(.94)!important}
+/* Use the full brand mark in the desktop side navigation, preserving its aspect ratio. */
+@media(min-width:901px){
+ nav{padding-top:78px!important}
+ nav:before{left:13px;right:13px;top:10px;height:54px;padding:0;background-position:left center;background-size:contain;background-repeat:no-repeat;color:transparent;font-size:0;letter-spacing:0}
+ nav:after{left:15px;top:62px;font-size:7px;letter-spacing:.2em}
+ header{gap:8px!important;padding-left:10px!important;padding-right:10px!important}
+ header .onl{min-width:0}
+ .header-actions{gap:5px}
+}
+@media(max-width:599px){.profile-avatar-wrap{width:64px;height:64px}.profile-avatar-settings-btn{width:25px;height:25px;font-size:17px}}
+</style>
 </head>
 <body>
 <div id="bootSplash" role="status" aria-live="polite"><i></i><span>Входим в аккаунт…</span></div>
@@ -1931,11 +1956,11 @@ input,select,textarea{font-family:Manrope,system-ui,sans-serif}
    </div>
   </div>
 
-  <div class="wd-field" id="wdLinkPanel" style="padding:13px;border:1px solid #26c99555;border-radius:15px;background:linear-gradient(145deg,#183d3b55,#17243b88);gap:9px">
+  <div class="wd-field wd-link-panel" id="wdLinkPanel">
    <b style="color:#7df2c9">🔗 Привязка ЖИР-Банка</b>
    <p id="wdLinkStatus" class="wd-hint" style="margin:0" role="status" aria-live="polite">Проверяем привязку банковского счёта…</p>
    <button id="wdLinkCreate" type="button" style="width:100%">СОЗДАТЬ КОД ПРИВЯЗКИ</button>
-   <div id="wdLinkCodeWrap" hidden style="display:grid;gap:8px">
+   <div id="wdLinkCodeWrap" class="wd-link-code-wrap" hidden>
     <input id="wdLinkCode" class="wd-input" readonly aria-label="Одноразовый код привязки" style="letter-spacing:2px;text-align:center">
     <button id="wdLinkCopy" type="button">КОПИРОВАТЬ КОД</button>
     <small class="wd-hint">Открой Telegram-бота ЖИР-Банка и отправь ему команду <b>/link КОД</b>. Код действует 10 минут и используется один раз.</small>
@@ -2146,19 +2171,23 @@ $("#gran").onclick=()=>claimGrandma();
 
 (function(){
  const W=$('#withdraw'),A=$('#wdAcc'),M=$('#wdAmt'),G=$('#wdGo'),MSG=$('#wdMsg'),C=$('#wdCalc');let key='',rid='';
- const LS=$('#wdLinkStatus'),LC=$('#wdLinkCreate'),LW=$('#wdLinkCodeWrap'),LI=$('#wdLinkCode');
- const ERR={ACCOUNT_NOT_LINKED:'Сначала привяжи свой счёт ЖИР-Банка к аккаунту сайта выше.',ACCOUNT_NOT_FOUND:'Такого счёта нет. Проверь номер в боте ЖИР-Банка.',BAD_AMOUNT:'Сумма — от 1 000 до 50 000 🍬.',TOO_FAST:'Слишком часто. Подожди 15 секунд.',DAILY_LIMIT:'Суточный лимит вывода (100 000 🍬) исчерпан.',ACCOUNT_BUSY:'Этот счёт принимает слишком много переводов. Попробуй позже.',AUTH_REQUIRED:'Нужно войти в облачный аккаунт.',BANK_ALREADY_LINKED:'К этому аккаунту уже привязан банковский счёт.'};
+ const LS=$('#wdLinkStatus'),LC=$('#wdLinkCreate'),LW=$('#wdLinkCodeWrap'),LI=$('#wdLinkCode'),LP=$('#wdLinkPanel');
+ const ERR={ACCOUNT_NOT_LINKED:'Сначала привяжи свой счёт ЖИР-Банка к аккаунту сайта.',ACCOUNT_NOT_FOUND:'Такого счёта нет. Проверь номер в боте ЖИР-Банка.',BAD_AMOUNT:'Сумма — от 1 000 до 50 000 🍬.',TOO_FAST:'Слишком часто. Подожди 15 секунд.',DAILY_LIMIT:'Суточный лимит вывода (100 000 🍬) исчерпан.',ACCOUNT_BUSY:'Этот счёт принимает слишком много переводов. Попробуй позже.',AUTH_REQUIRED:'Нужно войти в облачный аккаунт.',BANK_ALREADY_LINKED:'К этому аккаунту уже привязан банковский счёт.'};
  const amt=()=>parseInt(M.value.replace(/\D/g,''),10)||0;
  const calc=()=>{const a=amt();if(a<1000||a>50000){C.textContent='';return}const f=Math.ceil(a*.05);C.textContent='Спишется '+fmt(a+f)+' 🍬 (комиссия 5%: '+fmt(f)+'). В чеке: '+rub(a)+' ₽';};
  const linkStatus=async()=>{
   LC.disabled=true;LC.hidden=false;LW.hidden=true;LI.value='';
-  if(!authUser){LS.textContent='Войди в облачный аккаунт сайта, чтобы привязать банковский счёт.';LC.hidden=true;A.value='';A.readOnly=true;return false}
+  LP.hidden=true;
+  if(!authUser){LP.hidden=false;LS.textContent='Войди в облачный аккаунт сайта, чтобы привязать банковский счёт.';LC.hidden=true;A.value='';A.readOnly=true;return false}
   LS.textContent='Проверяем привязку…';
   try{
    const r=await cloudRpc('fantik_bank_link_status',{});
-   if(r&&r.linked){LS.textContent='✅ Счёт привязан: '+r.account_no+' · '+(r.holder_name||'');A.value=String(r.account_no||'').replace(/(\d{4})(?=\d)/g,'$1 ');A.readOnly=true;LC.hidden=true;return true;}
-   LS.textContent='Счёт ещё не привязан. Создай код и отправь его Telegram-боту.';A.value='';A.readOnly=true;LC.disabled=false;return false;
-  }catch(e){LS.textContent='Не удалось проверить привязку: '+String(e.message||e);A.value='';A.readOnly=true;LC.disabled=false;return false;}
+   if(r&&r.linked){
+    A.value=String(r.account_no||'').replace(/(\d{4})(?=\d)/g,'$1 ');A.readOnly=true;
+    LP.hidden=true;LC.hidden=true;LW.hidden=true;return true;
+   }
+   LP.hidden=false;LS.textContent='Счёт ещё не привязан. Создай код и отправь его Telegram-боту.';A.value='';A.readOnly=true;LC.disabled=false;return false;
+  }catch(e){LP.hidden=false;LS.textContent='Не удалось проверить привязку: '+String(e.message||e);A.value='';A.readOnly=true;LC.disabled=false;return false;}
  };
  const open=()=>{if(!ME)return;W.hidden=false;$('#wdBalance').textContent=fmt(bal)+' 🍬';MSG.textContent=authUser?'':'Вывод доступен только в облачном аккаунте.';linkStatus();};
  const close=()=>{W.hidden=true};
@@ -3038,11 +3067,11 @@ async function publishActivity(requestId,eventType,title,detail,amount=0,caseInf
  }catch(e){console.warn('Не удалось добавить событие в общую ленту:',e.message)}
 }
 function botEvt(){if(document.hidden)return;const n=pick(BN),a=pick(BA),x=rnd();let t,p;
- if(x<.6){const k=pick(CS),c=roll(k);t=`${a} ${n} открыл «${k.n}»`;p=c.p;feed(t,p,c);setTimeout(botEvt,2500+rnd()*3500);return}
- else if(x<.75){const c=pick(CD.filter(c=>c.p>1500));t=`${a} ${n} апгрейднул конфету`;p=c.p;feed(t,p,c);setTimeout(botEvt,2500+rnd()*3500);return}
- else if(x<.9){const m=(2+rnd()*rnd()*40).toFixed(2);t=`${a} ${n} вывел на ${m}x в ракете`;p=m*200}
- else{t=`${a} ${n} поймал 🟡 жёлтое ×14`;p=3000}
- feed(t,p);setTimeout(botEvt,2500+rnd()*3500)}
+ if(x<.6){const k=pick(CS),c=roll(k);p=c.p;feed(n,p,c,'',a);setTimeout(botEvt,2500+rnd()*3500);return}
+ else if(x<.75){const c=pick(CD.filter(c=>c.p>1500));p=c.p;feed(n,p,c,'успешно улучшил конфету',a);setTimeout(botEvt,2500+rnd()*3500);return}
+ else if(x<.9){const m=(2+rnd()*rnd()*40).toFixed(2);t=`вывел на ${m}x в ракете`;p=m*200}
+ else{t='поймал 🟡 жёлтое ×14';p=3000}
+ feed(n,p,null,t,a);setTimeout(botEvt,2500+rnd()*3500)}
 function mkBot(L){let n,i=0;do{n=pick(BN)}while(L.some(b=>b.n==n)&&++i<20);return{n,a:pick(BA),b:Math.round(Math.pow(10,1.7+rnd()*2.1)/10)*10,st:0}}
 const tg=()=>Math.round((rnd()<.15?5+rnd()*25:1.1-Math.log(rnd())*1.1)*100)/100,dc=()=>pick(['b','b','b','b','b','b','g','g','g','g','g','y']);
 function rocketPlayerRows(){const name=ME?.n||'Вы',avatar=ME?.a||'👤',queued=Math.max(0,Number(AUTO_ROCKET.queuedBet)||0);if(queued)return[{a:avatar,n:'Вы · '+name,b:queued,st:0,me:true}];if(R.bet>0)return[{a:avatar,n:'Вы · '+name,b:R.bet,st:R.cashed?1:(R.on?0:2),t:R.m||1,w:R.cashed?Math.floor(R.bet*(R.m||1)):0,me:true}];return[]}function doublePlayerRows(){const name=ME?.n||'Вы',avatar=ME?.a||'👤';return Object.entries(D.b).filter(([,v])=>Number(v)>0).map(([c,v])=>({a:avatar,n:'Вы · '+name,b:Number(v),c,st:0,me:true}))}function live(el,L,dbl){const own=el.id==='rlive'?rocketPlayerRows():el.id==='dlive'?doublePlayerRows():[];const html=[...L,...own].sort((a,b)=>b.b-a.b).map(b=>`<div class='lr ${b.st==1?'w':b.st==2?'l':''}${b.me?' me':''}'><span>${avatarMarkup(b.a,'live-avatar')}<span class='live-player-name'>${escHtml(b.n)}</span></span><span>${dbl?{b:'🔵',g:'🟢',y:'🟡'}[b.c]+' ':''}🍬 ${fmt(b.b)}</span><span>${b.st==1?(dbl?'':'x'+(b.t||1).toFixed(2)+' ')+'+'+fmt((b.w||b.b)-b.b):b.st==2?'−'+fmt(b.b):'ставка'}</span></div>`).join('');if(el.dataset.lastMarkup!==html){el.innerHTML=html;el.dataset.lastMarkup=html}}
@@ -3543,7 +3572,7 @@ function renderProfileHistory(){
 }
 $('#historyFilters')?.addEventListener('click',e=>{const b=e.target.closest('[data-history-filter]');if(!b)return;PROFILE_HISTORY_FILTER=b.dataset.historyFilter;renderProfileHistory()});
 $('#profileHistoryList')?.addEventListener('click',e=>{const b=e.target.closest('[data-history-detail-toggle]');if(!b)return;const i=b.dataset.historyDetailToggle,detail=$(`#profileHistoryList [data-history-detail="${i}"]`);if(!detail)return;const opening=detail.hidden;detail.hidden=!opening;b.setAttribute('aria-expanded',String(opening));b.textContent=opening?'Свернуть⌃':'Подробнее⌄'});
-function renderProfile(){if(!ME||!ACC)return;const eq=ACC.equipped||{},frame=shopItem(eq.frame),bg=shopItem(eq.background),badge=shopItem(eq.badge),title=shopItem(eq.title),name=shopItem(eq.name),effect=shopItem(eq.effect),theme=shopItem(eq.theme);const profileEl=$('#profileCard');profileEl.style.setProperty('--pf-bg',bg?.preview||'linear-gradient(135deg,#38206d,#130c2d)');profileEl.style.setProperty('--pf-frame',frame?.frame||'#ffd400');profileEl.style.setProperty('--name-color',name?.color||'#fff');profileEl.style.boxShadow=effect?.shadow||'0 10px 30px #0005';profileEl.innerHTML=`<div class="profile-avatar-wrap">${avatarMarkup(ME.a,'profile-avatar')}<button class="profile-avatar-settings-btn" id="profileAvatarSettingsBtn" type="button" aria-label="Настроить аватар" title="Изменить аватар">⚙</button></div><div><h3>${escHtml(ME.n)}</h3>${title?`<div class="profile-title">${escHtml(title.name)}</div>`:''}${badge?`<span class="profile-badge">${escHtml(badge.symbol)} ${escHtml(badge.name)}</span>`:''}<div class="mut">Уровень ${levelInfo().level} · ${fmt(ACC.xp||0)} XP</div></div><img class="fan-profile" src="assets/mascot/fan-09-relaxed.webp" alt="Фан отдыхает в профиле" loading="lazy">`;
+function renderProfile(){if(!ME||!ACC)return;const eq=ACC.equipped||{},frame=shopItem(eq.frame),bg=shopItem(eq.background),badge=shopItem(eq.badge),title=shopItem(eq.title),name=shopItem(eq.name),effect=shopItem(eq.effect),theme=shopItem(eq.theme);const profileEl=$('#profileCard');profileEl.style.setProperty('--pf-bg',bg?.preview||'linear-gradient(135deg,#38206d,#130c2d)');profileEl.style.setProperty('--pf-frame',frame?.frame||'#ffd400');profileEl.style.setProperty('--name-color',name?.color||'#fff');profileEl.style.boxShadow=effect?.shadow||'0 10px 30px #0005';profileEl.innerHTML=`<div class="profile-avatar-wrap">${avatarMarkup(ME.a,'profile-avatar')}<button class="profile-avatar-settings-btn" id="profileAvatarSettingsBtn" type="button" aria-label="Настроить аватар" title="Изменить аватар">✎</button></div><div><h3>${escHtml(ME.n)}</h3>${title?`<div class="profile-title">${escHtml(title.name)}</div>`:''}${badge?`<span class="profile-badge">${escHtml(badge.symbol)} ${escHtml(badge.name)}</span>`:''}<div class="mut">Уровень ${levelInfo().level} · ${fmt(ACC.xp||0)} XP</div></div><img class="fan-profile" src="assets/mascot/fan-09-relaxed.webp" alt="Фан отдыхает в профиле" loading="lazy">`;
  const st=ACC.stats||emptyStats();$('#profileStats').innerHTML=[[fmt(bal)+' · '+rubLabel(bal),'Баланс фантиков / ₽'],[st.casesOpened||0,'Открыто кейсов'],[st.rocketWins||0,'Выводы в ракете'],[st.doubleWins||0,'Победы Double'],[st.upgradesWon||0,'Успешные апгрейды'],[ACC.ownedCosmetics.length,'Косметика']].map(([v,l])=>`<div class="stat-card"><b>${v}</b><small>${l}</small></div>`).join('');checkAchievements();$('#achievementList').innerHTML=ACHIEVEMENTS.map(a=>`<div class="achievement ${ACC.achievements[a.id]?'':'locked'}">${ACC.achievements[a.id]?'🏅':'🔒'} <b>${a.name}</b><br><small>${a.desc}</small></div>`).join('');$('#collectionInfo').innerHTML=`<b>${ACC.collection.length} / ${CD.length}</b> уникальных конфет собрано.<br>На складе: ${INV.length} предметов.<br>Экипировано косметических предметов: ${Object.keys(eq).length}.`;$('#collectionGrid').innerHTML=ACC.collection.length?CD.filter(c=>ACC.collection.includes(c.id)).map(c=>card(c,'СОБРАНА')).join(''):'<p class=\"mut\">Пока пусто — открой кейс и найди первую конфету.</p>';renderProfileHistory();updateProgress();$('#fxToggle').textContent=document.body.classList.contains('low-fx')?'✨ Эффекты: облегчённые':'✨ Эффекты: полные';$('#soundVolume').value=ACC.settings.volume??70;$('#soundToggle').textContent=muted?'🔇 Звуки: выключены':'🔊 Звуки: включены';if(theme){document.documentElement.style.setProperty('--ac',theme.accent);document.documentElement.style.setProperty('--bg',theme.bg);document.documentElement.style.setProperty('--card',theme.card)}else{document.documentElement.style.setProperty('--ac','#ffd400');document.documentElement.style.setProperty('--bg','#0b0524');document.documentElement.style.setProperty('--card','#1a0f3d')}document.body.classList.toggle('low-fx',!!ACC.settings.lowFx)}
 function upgradeLevel(id){return ACC.upgrades?.[id]||0}
 const ACCOUNT_UPGRADES=[{id:'luck',name:'Талант апгрейдера',desc:'+1 процентный пункт к шансу улучшения за уровень.',costs:[3000,9000,27000,80000,240000],effect:l=>`Текущий бонус: +${l}%`},{id:'caseSaver',name:'Оптовый коллекционер',desc:'Снижает стоимость открытия всех кейсов.',costs:[2500,8000,25000,75000,220000],effect:l=>`Скидка на кейсы: ${l*3}%`},{id:'resale',name:'Торговая хватка',desc:'Даёт бонус к продаже конфет со склада.',costs:[4000,12000,36000,110000,330000],effect:l=>`Надбавка к продаже: ${l*3}%`}];
