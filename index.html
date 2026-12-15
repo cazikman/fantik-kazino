@@ -1977,9 +1977,9 @@ input,select,textarea{font-family:Manrope,system-ui,sans-serif}
   <div class="wd-field">
    <div class="wd-amount-row">
     <label class="wd-label" for="wdAmt">СУММА ВЫВОДА</label>
-    <span class="wd-min">Мин. 1 000 · Макс. 50 000 🍬</span>
+    <span class="wd-min" id="wdLimit">Мин. 1 000 · Макс. 50 000 🍬</span>
    </div>
-   <input id="wdAmt" class="wd-input" inputmode="numeric" maxlength="7" placeholder="Введите сумму" autocomplete="off">
+   <input id="wdAmt" class="wd-input" inputmode="numeric" maxlength="20" placeholder="Введите сумму" autocomplete="off">
    <div id="wdQuick" class="wd-quick">
     <button type="button" data-v="1000">1 000</button>
     <button type="button" data-v="5000">5 000</button>
@@ -2174,7 +2174,8 @@ $("#gran").onclick=()=>claimGrandma();
  const LS=$('#wdLinkStatus'),LC=$('#wdLinkCreate'),LW=$('#wdLinkCodeWrap'),LI=$('#wdLinkCode'),LP=$('#wdLinkPanel');
  const ERR={ACCOUNT_NOT_LINKED:'Сначала привяжи свой счёт ЖИР-Банка к аккаунту сайта.',ACCOUNT_NOT_FOUND:'Такого счёта нет. Проверь номер в боте ЖИР-Банка.',BAD_AMOUNT:'Сумма — от 1 000 до 50 000 🍬.',TOO_FAST:'Слишком часто. Подожди 15 секунд.',DAILY_LIMIT:'Суточный лимит вывода (100 000 🍬) исчерпан.',ACCOUNT_BUSY:'Этот счёт принимает слишком много переводов. Попробуй позже.',AUTH_REQUIRED:'Нужно войти в облачный аккаунт.',BANK_ALREADY_LINKED:'К этому аккаунту уже привязан банковский счёт.'};
  const amt=()=>parseInt(M.value.replace(/\D/g,''),10)||0;
- const calc=()=>{const a=amt();if(a<1000||a>50000){C.textContent='';return}const f=Math.ceil(a*.05);C.textContent='Спишется '+fmt(a+f)+' 🍬 (комиссия 5%: '+fmt(f)+'). В чеке: '+rub(a)+' ₽';};
+ const updateLimit=()=>{const el=$('#wdLimit');if(el)el.textContent=IS_ADMIN?'Для администратора: без верхнего лимита 🍬':'Мин. 1 000 · Макс. 50 000 🍬'};
+ const calc=()=>{updateLimit();const a=amt();if(a<1000||(!IS_ADMIN&&a>50000)){C.textContent='';return}const f=Math.ceil(a*.05);C.textContent='Спишется '+fmt(a+f)+' 🍬 (комиссия 5%: '+fmt(f)+'). В чеке: '+rub(a)+' ₽';};
  const linkStatus=async()=>{
   LC.disabled=true;LC.hidden=false;LW.hidden=true;LI.value='';
   LP.hidden=true;
@@ -2189,7 +2190,7 @@ $("#gran").onclick=()=>claimGrandma();
    LP.hidden=false;LS.textContent='Счёт ещё не привязан. Создай код и отправь его Telegram-боту.';A.value='';A.readOnly=true;LC.disabled=false;return false;
   }catch(e){LP.hidden=false;LS.textContent='Не удалось проверить привязку: '+String(e.message||e);A.value='';A.readOnly=true;LC.disabled=false;return false;}
  };
- const open=()=>{if(!ME)return;W.hidden=false;$('#wdBalance').textContent=fmt(bal)+' 🍬';MSG.textContent=authUser?'':'Вывод доступен только в облачном аккаунте.';linkStatus();};
+ const open=()=>{if(!ME)return;W.hidden=false;$('#wdBalance').textContent=fmt(bal)+' 🍬';updateLimit();calc();MSG.textContent=authUser?'':'Вывод доступен только в облачном аккаунте.';linkStatus();};
  const close=()=>{W.hidden=true};
  LC.onclick=async()=>{
   LC.disabled=true;LS.textContent='Создаём одноразовый код…';
@@ -2201,13 +2202,13 @@ $("#gran").onclick=()=>claimGrandma();
  $('#wdOpen').onclick=open;$('#wdClose').onclick=close;W.addEventListener('click',e=>{if(e.target===W)close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!W.hidden)close()});
  A.addEventListener('input',()=>{if(A.readOnly)return;A.value=A.value.replace(/\D/g,'').slice(0,16).replace(/(\d{4})(?=\d)/g,'$1 ')});
- M.addEventListener('input',calc);
+ M.addEventListener('input',()=>{const digits=M.value.replace(/\D/g,'').slice(0,15);if(M.value!==digits)M.value=digits;calc();});
  $('#wdQuick').addEventListener('click',e=>{const v=e.target.dataset?.v;if(v){M.value=v;calc()}});
  G.onclick=async()=>{
   if(!authUser){MSG.textContent='Вывод доступен только в облачном аккаунте.';return}
   const acc=A.value.replace(/\D/g,''),a=amt();
   if(acc.length!==16){MSG.textContent='Сначала привяжи счёт ЖИР-Банка к аккаунту сайта.';return}
-  if(a<1000||a>50000){MSG.textContent=ERR.BAD_AMOUNT;return}
+  if(a<1000||(!IS_ADMIN&&a>50000)){MSG.textContent=IS_ADMIN?'Укажи положительную сумму не меньше 1 000 🍬.':ERR.BAD_AMOUNT;return}
   const k=acc+'|'+a;if(k!==key){key=k;rid=crypto.randomUUID()}
   G.disabled=true;MSG.textContent='Отправляем…';
   try{
