@@ -1862,7 +1862,13 @@ input,select,textarea{font-family:Manrope,system-ui,sans-serif}
 </section>
 </main>
 <footer>Это шуточная игра: фантики — только виртуальная валюта. Для удобства показан условный курс 10 фантиков = 1 ₽; это не реальные деньги, вывод доступен через подключённую систему ЖИР-Банк. Прогресс синхронизируется с облачным аккаунтом; локальная копия используется как резервная.<br>Настоящая синхронизация между устройствами требует серверного аккаунта.</footer>
-<div id="login"><div class="lcard"><div class="auth-brand"><img id="authLogo" alt="Фантик-Казино"></div>
+<div id="login"><div id="land">
+<div class="lp-top"><img src="assets/ui/logo.webp" alt="Фантик-Казино" width="200" height="70"><button type="button" data-go="login">Уже есть аккаунт</button></div>
+<section class="lp-hero"><div><h1>Казино, где проигрывают только фантики</h1><p>Кейсы, ракета и дабл. Настоящих денег нет, новичок получает 1 200 🍬.</p><button type="button" class="lp-cta" data-go="register">Начать играть</button></div><img src="assets/mascot/fan-01-celebrate.webp" alt="Фан празднует" width="360" height="360" fetchpriority="high"></section>
+<section><h2>Открывай кейсы, собирай коллекцию</h2><div class="lp-cases"><img src="https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/case-cover-01.webp?v=20261202" alt="Обложка кейса 1" width="200" height="200" loading="lazy"><img src="https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/case-cover-04.webp?v=20261202" alt="Обложка кейса 4" width="200" height="200" loading="lazy"><img src="https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/case-cover-07.webp?v=20261202" alt="Обложка кейса 7" width="200" height="200" loading="lazy"><img src="https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/case-cover-10.webp?v=20261202" alt="Обложка кейса 10" width="200" height="200" loading="lazy"><img src="https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/case-cover-13.webp?v=20261202" alt="Обложка кейса 13" width="200" height="200" loading="lazy"><img src="https://cdn.jsdelivr.net/gh/cazikman/fantik-kazino@main/assets/ui/case-cover-16.webp?v=20261202" alt="Обложка кейса 16" width="200" height="200" loading="lazy"></div></section>
+<section><h2>Три способа рискнуть фантиками</h2><div class="lp-games"><figure><img src="assets/landing/rocket.webp" alt="Экран игры «Ракета»" width="375" height="360" loading="lazy"><figcaption><h3>Ракета</h3><p>Забери выигрыш до взрыва.</p></figcaption></figure><figure><img src="assets/landing/double.webp" alt="Экран игры «Дабл»" width="375" height="360" loading="lazy"><figcaption><h3>Дабл</h3><p>Угадай цвет и умножь ставку.</p></figcaption></figure><figure><img src="assets/landing/up.webp" alt="Экран игры «Апгрейдер»" width="375" height="360" loading="lazy"><figcaption><h3>Апгрейдер</h3><p>Рискни предметом ради лучшего.</p></figcaption></figure></div></section>
+<section class="lp-end"><h2>Фан уже ждёт</h2><p>Иногда заглядывает бабушка и даёт ещё 10 000 🍬. Успей забрать подарок.</p><button type="button" class="lp-cta" data-go="register">Начать играть</button></section>
+</div><div class="lcard"><div class="auth-brand"><img id="authLogo" alt="Фантик-Казино"></div>
 <div id="authLoginForm" data-mode="login"><div class="auth-tabs" role="tablist" aria-label="Вход или регистрация"><button type="button" role="tab" id="authTabLogin" class="on" aria-selected="true" data-auth-mode="login">Вход</button><button type="button" role="tab" id="authTabRegister" aria-selected="false" data-auth-mode="register">Регистрация</button></div><p class="mut">Облачный аккаунт · вход с любого устройства</p><label class="only-register">Твой игровой ник<input id="nick" maxlength="16" placeholder="например, Player123" autocomplete="nickname"></label><div class="only-register"><span class="auth-field-label">Аватар</span><div class="avs" id="avs"></div></div><label>Email<input id="authEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com"></label><label>Пароль<input id="authPassword" type="password" minlength="8" autocomplete="current-password" placeholder="Минимум 8 символов"></label><button id="forgotPasswordBtn" type="button" class="only-login">Забыли пароль?</button><label class="only-register">Авторский код <span class="mut">(необязательно)</span><input id="registerAuthorCode" maxlength="32" placeholder="Если тебя пригласил автор" autocomplete="off" autocapitalize="characters"></label><p id="lerr" class="mut" role="status"></p><button id="lgo" class="big only-login">ВОЙТИ 🍬</button><button id="registerBtn" type="button" class="big only-register">СОЗДАТЬ АККАУНТ</button><p class="mut only-register">При первой регистрации локальный прогресс с таким же ником будет перенесён в облако, если он есть в этом браузере.</p></div>
 <div id="passwordRecovery" hidden><h2>🔐 Новый пароль</h2><p class="mut">Ссылка подтверждена. Придумай новый пароль для своего аккаунта.</p><label>Новый пароль<input id="recoveryPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Минимум 8 символов"></label><label>Повтори пароль<input id="recoveryPasswordConfirm" type="password" minlength="8" autocomplete="new-password" placeholder="Повтори новый пароль"></label><p id="recoveryMessage" class="mut" role="status">После сохранения ты войдёшь в свой аккаунт.</p><button id="saveRecoveryPassword" class="big" type="button">СОХРАНИТЬ НОВЫЙ ПАРОЛЬ</button></div>
 </div></div>
@@ -4702,4 +4708,56 @@ function openProfilePage(targetCollections=false){
 })();
 </script>
 
+<style id="mobile-fix">
+.mnav,#msheet{display:none}
+@media(max-width:700px){
+ nav .tab:not([data-t=home]):not([data-t=cases]):not([data-t=inv]),nav #mute{display:none!important}
+ nav .mnav{display:block}
+ nav .tab,nav .mnav{flex:1 1 0!important;min-width:0!important;min-height:44px;padding:8px 2px!important;font-size:11px!important}
+ nav .tab[data-t=home]{order:1}nav [data-m=games]{order:2}nav .tab[data-t=cases]{order:3}nav .tab[data-t=inv]{order:4}nav [data-m=more]{order:5}
+ #msheet:not([hidden]){display:grid;gap:8px;position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:1100;padding:10px;border-radius:18px;background:#1a0f3d;border:2px solid #57427e}
+ #msheet button{min-height:44px}
+ #rocket .stage{height:170px!important;min-height:0!important}
+ #rocket .hist{margin:6px 0}#rocket .ctl{gap:6px;padding:10px}#rocket input{padding:7px 10px}
+}
+</style>
+<div id="msheet" hidden></div>
+<script>
+(()=>{const nav=document.querySelector('nav'),sheet=document.getElementById('msheet');
+const groups={games:['rocket','double','up'],more:['shop','about','admin','mute']};
+const close=()=>sheet.hidden=true;
+for(const [k,label] of [['games','🎲 Игры'],['more','☰ Ещё']]){
+ const b=document.createElement('button');b.type='button';b.className='mnav';b.dataset.m=k;b.textContent=label;nav.append(b);
+ b.onclick=e=>{e.stopPropagation();if(!sheet.hidden&&sheet.dataset.k===k)return close();sheet.dataset.k=k;sheet.replaceChildren();
+  for(const id of groups[k]){const src=id==='mute'?document.getElementById('mute'):nav.querySelector('.tab[data-t="'+id+'"]');if(!src||src.hidden)continue;
+   const i=document.createElement('button');i.type='button';i.textContent=id==='mute'?src.textContent+' Звук':src.textContent;i.onclick=()=>{src.click();close()};sheet.append(i)}
+  sheet.hidden=false}}
+document.addEventListener('click',e=>{if(!sheet.contains(e.target))close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+})();
+</script>
+<style id="land-css">
+#login.guest:not([hidden]):not(:has(#passwordRecovery:not([hidden]))){display:block;padding:0 16px}
+#login:not(.guest) #land,#login:has(#passwordRecovery:not([hidden])) #land,#login.guest:not(:has(#passwordRecovery:not([hidden]))) .lcard{display:none}
+#land{max-width:1040px;margin:0 auto;padding-bottom:48px;text-align:left}
+#land section{margin-top:64px}#land .lp-hero{margin-top:16px;display:grid;gap:16px;align-items:center}
+#land h1{font-size:clamp(30px,6vw,56px);line-height:1.08;margin:0 0 12px}#land h2{font-size:clamp(22px,3.5vw,32px);margin:0 0 16px}#land h3{margin:0 0 4px;font-size:18px}
+#land p{margin:0 0 16px;line-height:1.5;color:#c3cbe3}
+#land img{max-width:100%;height:auto}.lp-hero>img{width:min(260px,70%);justify-self:center}
+.lp-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0}.lp-top img{width:150px}
+#land button{min-height:44px;background:transparent;border:1px solid #6475a7}
+#land .lp-cta{background:linear-gradient(135deg,#ffe18d,#ffb94f);color:#271b09;border:0;padding:14px 32px;font-size:18px;font-weight:900}
+#land :focus-visible,#lp-back:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.lp-cases{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.lp-cases img{width:100%;aspect-ratio:1;object-fit:contain}
+.lp-games{display:grid;gap:16px}#land figure{margin:0;background:#17223f;border-radius:16px;overflow:hidden}#land figure img{display:block;width:100%}figcaption{padding:16px}
+.lp-end{text-align:center}
+@media(min-width:760px){#land section{margin-top:96px}#land .lp-hero{margin-top:32px;grid-template-columns:1.2fr 1fr}.lp-hero>img{width:360px}.lp-cases{grid-template-columns:repeat(6,1fr)}.lp-games{grid-template-columns:repeat(3,1fr)}}
+</style>
+<script>
+(()=>{const box=document.getElementById('login'),card=box.querySelector('.lcard');
+if(!/type=recovery/.test(location.hash))box.classList.add('guest');
+const back=document.createElement('button');back.type='button';back.id='lp-back';back.textContent='← Назад';card.prepend(back);
+back.onclick=()=>{box.classList.add('guest');box.scrollTop=0};
+box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{box.classList.remove('guest');box.scrollTop=0;document.getElementById(b.dataset.go==='login'?'authTabLogin':'authTabRegister').click()});})();
+</script>
 </body></html>
